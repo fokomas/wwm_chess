@@ -1,0 +1,1499 @@
+[
+  {
+    "item_id": "item_001",
+    "icon": "assets/items/item_001.webp",
+    "name": "銳金環",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.1,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_002",
+    "icon": "assets/items/item_002.webp",
+    "name": "暗雪佩",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 1.0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_003",
+    "icon": "assets/items/item_003.webp",
+    "name": "陣雲冠",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 30,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_004",
+    "icon": "assets/items/item_004.webp",
+    "name": "鐵衣冑",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_005",
+    "icon": "assets/items/item_005.webp",
+    "name": "貫星玦",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.1,
+      "crit_dmg": 0.1,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_006",
+    "icon": "assets/items/item_006.webp",
+    "name": "乘風腕",
+    "category": "初品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.06,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_007",
+    "icon": "assets/items/item_007.webp",
+    "name": "隕砂環",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.35,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_008",
+    "icon": "assets/items/item_008.webp",
+    "name": "洗劍佩",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 1.0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者釋放技能後，回復10點俠氣。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_009",
+    "icon": "assets/items/item_009.webp",
+    "name": "執銳佩",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 1.0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者為【禦】定位弈子，則戰鬥開始時獲得20點俠氣，受傷時額外回復2點俠氣，每秒可觸發一次；攜帶者為非【禦】定位弈子，則每秒俠氣回復額外提升3點。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_010",
+    "icon": "assets/items/item_010.webp",
+    "name": "龍湫佩",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 1.0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每5秒提升30攻擊，最多獲得150攻擊，脫戰後移除。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_011",
+    "icon": "assets/items/item_011.webp",
+    "name": "寒潭佩",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0.5
+    },
+    "extra_stats": {
+      "mana_on_hit": 5.0
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻可額外回復俠氣。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_012",
+    "icon": "assets/items/item_012.webp",
+    "name": "孤峰冠",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0.15,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 50,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每2秒回復2.5%最大氣血。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_013",
+    "icon": "assets/items/item_013.webp",
+    "name": "高天冠",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0.15,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 50,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者受到來自普攻的傷害額外降低5%。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_014",
+    "icon": "assets/items/item_014.webp",
+    "name": "流雲冠",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0.15,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 50,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者受到來自技能的傷害額外降低5%。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_015",
+    "icon": "assets/items/item_015.webp",
+    "name": "玉龍冠",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 80,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每受到5次普攻即可提升3點防禦，最多獲得30防禦。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_016",
+    "icon": "assets/items/item_016.webp",
+    "name": "千山甲",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者氣血首次低於60%時，獲得50%最大氣血的護盾值，最多一次。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_017",
+    "icon": "assets/items/item_017.webp",
+    "name": "伏巒甲",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "開戰後，攜帶者附近的敵人會被施加持續10秒30%防禦削減。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_018",
+    "icon": "assets/items/item_018.webp",
+    "name": "鎮嶽甲",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 300,
+      "hp_pct": 0.08,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每隔2秒使附近的一名敵方弈子進入減療狀態。\n減療：受到的治療效果降低33%。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_019",
+    "icon": "assets/items/item_019.webp",
+    "name": "玉龍甲",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0.3,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_020",
+    "icon": "assets/items/item_020.webp",
+    "name": "殘月玦",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.15,
+      "crit_dmg": 0.2,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者的普攻會使敵方弈子進入流血狀態。\n流血：每秒造成25%攻擊傷害，最多可疊加10層。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_021",
+    "icon": "assets/items/item_021.webp",
+    "name": "霜月玦",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.15,
+      "crit_dmg": 0.2,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每次造成會心傷害時，都會獲得4%傷害加成，最多疊加5層。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_022",
+    "icon": "assets/items/item_022.webp",
+    "name": "冷月玦",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.15,
+      "crit_dmg": 0.2,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者的普攻和技能無視敵方弈子30%防禦。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_023",
+    "icon": "assets/items/item_023.webp",
+    "name": "滿月玦",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.25,
+      "crit_dmg": 0.5,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者增加大量會心機率和會心傷害。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_024",
+    "icon": "assets/items/item_024.webp",
+    "name": "摧城腕",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.06,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者的普攻和技能會使敵方弈子進入減療狀態。\n減療：受到的治療效果降低33%。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_025",
+    "icon": "assets/items/item_025.webp",
+    "name": "風止腕",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.06,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "開戰後，攜帶者獲得持續18秒的額外30%攻擊速度和霸體狀態。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_026",
+    "icon": "assets/items/item_026.webp",
+    "name": "溯已腕",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.06,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者高於50%氣血時提升50攻擊，低於50%氣血時提升30%氣血吸取。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_027",
+    "icon": "assets/items/item_027.webp",
+    "name": "驚風腕",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.06,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者的每次普攻提升4%攻擊速度，最多疊加25層。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_028",
+    "icon": "assets/items/item_028.webp",
+    "name": "碎星環",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.1,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者造成或承受傷害時獲得2%攻擊加成，最多疊加25層。疊滿層數後進入霸體。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_029",
+    "icon": "assets/items/item_029.webp",
+    "name": "庚明環",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.25,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者攻擊【禦】定位弈子額外獲得25%傷害增幅。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_030",
+    "icon": "assets/items/item_030.webp",
+    "name": "孤芒環",
+    "category": "成品裝備",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.1,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者擊敗敵方時獲得600%攻擊的護盾，最多一次。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_031",
+    "icon": "assets/items/item_031.webp",
+    "name": "寒香尋・柳葉如刀",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {
+      "range": 3
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者獲得額外普攻距離。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_032",
+    "icon": "assets/items/item_032.webp",
+    "name": "木盔",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.5,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {
+      "lifesteal": 0.5
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者獲得攻擊速度和氣血吸取，但是每秒損失5%氣血。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_033",
+    "icon": "assets/items/item_033.webp",
+    "name": "黎蓁蓁・素月護手",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.25,
+      "crit_dmg": 0.5,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "參與擊敗一個敵方弈子後，攜帶者下兩次傷害若觸發會心，則會增加50%會心傷害。\n田英攜帶時，擊敗弈子時獲得的下兩次額外會心傷害提升至60%。",
+    "conditional_bonus": {
+      "trigger": "田英攜帶時",
+      "stats": {
+        "crit_dmg_on_kill": 0.6
+      }
+    }
+  },
+  {
+    "item_id": "item_034",
+    "icon": "assets/items/item_034.webp",
+    "name": "烈言・丹忱吊腿",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0.3,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "開戰後，鄰格內無其他友方的弈子，提升400氣血、10%攻擊。\n山河永固弈子攜帶時，額外提升5%氣血。",
+    "conditional_bonus": {
+      "trigger": "山河永固弈子攜帶時",
+      "stats": {
+        "hp_pct": 0.05
+      }
+    }
+  },
+  {
+    "item_id": "item_035",
+    "icon": "assets/items/item_035.webp",
+    "name": "朱魚・紅袖甲",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 80,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者受到的50%傷害在4秒內持續扣除。\n汴京行弈子攜帶時，55%傷害會在4秒內持續扣除",
+    "conditional_bonus": {
+      "trigger": "汴京行弈子攜帶時",
+      "stats": {
+        "stagger_dmg_pct": 0.55
+      }
+    }
+  },
+  {
+    "item_id": "item_036",
+    "icon": "assets/items/item_036.webp",
+    "name": "天不收・辟邪行纏",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {
+      "max_mana": -10
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者的最大俠氣值縮減10。每次釋放技能會使最大俠氣值縮減10，直至最小值15。\n天不收攜帶時，最大俠氣值可縮減至10。",
+    "conditional_bonus": {
+      "trigger": "天不收攜帶時",
+      "stats": {
+        "min_max_mana": 10
+      }
+    }
+  },
+  {
+    "item_id": "item_037",
+    "icon": "assets/items/item_037.webp",
+    "name": "葉萬山・鐵心甲",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 80,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者開戰後及後續每2秒，鄰格每有一名敵人即可提升自身20點防禦，並治療相當於攜帶者200%防禦的氣血。\n葉萬山攜帶時，額外提升20點防禦。",
+    "conditional_bonus": {
+      "trigger": "葉萬山攜帶時",
+      "stats": {
+        "def": 20
+      }
+    }
+  },
+  {
+    "item_id": "item_038",
+    "icon": "assets/items/item_038.webp",
+    "name": "張義潮・八寶護心鏡",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {
+      "mana_on_hit": 5.0
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者每次普攻額外回復俠氣，釋放技能時會在4秒內回復40%最大氣血。\n邊關月弈子攜帶時，額外提升5%攻擊。",
+    "conditional_bonus": {
+      "trigger": "邊關月弈子攜帶時",
+      "stats": {
+        "atk_pct": 0.05
+      }
+    }
+  },
+  {
+    "item_id": "item_039",
+    "icon": "assets/items/item_039.webp",
+    "name": "墨枷",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 3000,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 200,
+      "aspd_pct": -0.2,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者獲得大量氣血和防禦，但是攻擊速度降低。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_040",
+    "icon": "assets/items/item_040.webp",
+    "name": "玄霄帖",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": -0.2,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {
+      "mana_on_hit": 20.0
+    },
+    "passive_name": null,
+    "passive_desc": "攜帶者每次攻擊回復大量俠氣，但是攻擊降低。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_041",
+    "icon": "assets/items/item_041.webp",
+    "name": "狂瀾酒罈",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.4,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者進入醉酒狀態，攻擊速度增加，攻擊機率降低20%傷害或增加200%傷害",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_042",
+    "icon": "assets/items/item_042.webp",
+    "name": "鵬・沉罪護手",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.35,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者控制敵方弈子時，對其造成30%最大氣血的傷害。\n鵬攜帶時，額外獲得5%攻擊。",
+    "conditional_bonus": {
+      "trigger": "鵬攜帶時",
+      "stats": {
+        "atk_pct": 0.05
+      }
+    }
+  },
+  {
+    "item_id": "item_043",
+    "icon": "assets/items/item_043.webp",
+    "name": "容鳶・飛鳶環",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.2,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻疊加6%攻擊速度。每攻擊5次提升2%攻擊。\n容鳶攜帶時，額外提升5%攻擊。",
+    "conditional_bonus": {
+      "trigger": "容鳶攜帶時",
+      "stats": {
+        "atk_pct": 0.05
+      }
+    }
+  },
+  {
+    "item_id": "item_044",
+    "icon": "assets/items/item_044.webp",
+    "name": "張萬師・藏袖小劍",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 1.0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者所有途徑中獲得的俠氣降低80%，但是提升100%攻擊速度。\n張萬師攜帶時額外獲得10%攻擊速度。",
+    "conditional_bonus": {
+      "trigger": "張萬師攜帶時",
+      "stats": {
+        "aspd_pct": 0.1
+      }
+    }
+  },
+  {
+    "item_id": "item_045",
+    "icon": "assets/items/item_045.webp",
+    "name": "妙善・錦瀾佛衣配鉤",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 3.0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者擊敗敵方弈子後，回復80%俠氣。\n田英攜帶時，擊敗敵方弈子後回復83%俠氣。",
+    "conditional_bonus": {
+      "trigger": "田英攜帶時",
+      "stats": {
+        "kill_mana_restore_pct": 0.83
+      }
+    }
+  },
+  {
+    "item_id": "item_046",
+    "icon": "assets/items/item_046.webp",
+    "name": "鄭鄂・金絲長命縷",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.25,
+      "crit_dmg": 0.5,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者攻擊相距4格或更遠的敵方弈子時，提升40%傷害增幅。\n鄭鄂攜帶時額外獲得10%攻擊速度。",
+    "conditional_bonus": {
+      "trigger": "鄭鄂攜帶時",
+      "stats": {
+        "aspd_pct": 0.1
+      }
+    }
+  },
+  {
+    "item_id": "item_047",
+    "icon": "assets/items/item_047.webp",
+    "name": "柳青衣・長生同鎖",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.35,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "開戰後，攜帶者與氣血最高的友方弈子相連，如果友方弈子陣亡，則攜帶者獲得10俠氣，提升40%攻擊。相連友軍施放技能時，攜帶者獲得6俠氣。攜帶者每6秒為相連友軍提供150%攻擊的護盾值。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_048",
+    "icon": "assets/items/item_048.webp",
+    "name": "神秘刺客・恩仇結",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.2,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻可疊加一層流血，最多疊加10層。\n攜帶者攻擊目標若存在滿層流血，會引爆流血造成50%最大氣血傷害並且清空流血效果。\n流血：每秒造成25%攻擊傷害，最多可疊加10層。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_049",
+    "icon": "assets/items/item_049.webp",
+    "name": "江無浪・蟬翼甲佩飾",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.5,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者提升攻擊速度，並免疫減療和遲緩。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_050",
+    "icon": "assets/items/item_050.webp",
+    "name": "飛鳶",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": -0.2,
+      "atk": 500,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者獲得大量攻擊，但是最大氣血降低。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_051",
+    "icon": "assets/items/item_051.webp",
+    "name": "搖風弩",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.1,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每秒獲得攻擊速度，最多疊加25次，但是每次攻擊對自身造成1.5%最大氣血的傷害。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_052",
+    "icon": "assets/items/item_052.webp",
+    "name": "手甲",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.6,
+      "crit_dmg": 0.6,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者獲得額外會心率和會心傷害，但造成會心時對自身造成3%最大氣血的傷害。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_053",
+    "icon": "assets/items/item_053.webp",
+    "name": "鴉・六材弓",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.35,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者每次釋放技能後，都會使下一次的技能傷害提高10%，最多疊五層。\n鴉攜帶時，最大俠氣值減少3點。",
+    "conditional_bonus": {
+      "trigger": "鴉攜帶時",
+      "stats": {
+        "max_mana": -3
+      }
+    }
+  },
+  {
+    "item_id": "item_054",
+    "icon": "assets/items/item_054.webp",
+    "name": "黑財神・金蟾弓",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0.25,
+      "crit_dmg": 0.5,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者的普攻和技能會處決低於12%最大氣血的目標。處決時有一定機率掉落1烏鷺幣。\n黑財神攜帶時，提升斬殺閾值至13%。",
+    "conditional_bonus": {
+      "trigger": "黑財神攜帶時",
+      "stats": {
+        "execute_threshold": 0.13
+      }
+    }
+  },
+  {
+    "item_id": "item_055",
+    "icon": "assets/items/item_055.webp",
+    "name": "龍五・暗淡舊刀",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 450,
+      "hp_pct": 0.3,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻對目標和附近一個敵方弈子造成8%最大氣血以及3%攻擊的額外傷害。\n田英攜帶時，提升至9%最大氣血以及3.5%攻擊。",
+    "conditional_bonus": {
+      "trigger": "田英攜帶時",
+      "stats": {
+        "on_hit_hp_dmg_pct": 0.09,
+        "on_hit_atk_dmg_pct": 0.035
+      }
+    }
+  },
+  {
+    "item_id": "item_056",
+    "icon": "assets/items/item_056.webp",
+    "name": "傅千里・霜雪橫刀",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0.35,
+      "def": 0,
+      "aspd_pct": 0,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻每3次對敵人造成40%攜帶者攻擊的額外傷害。",
+    "conditional_bonus": {
+      "trigger": null,
+      "stats": {}
+    }
+  },
+  {
+    "item_id": "item_057",
+    "icon": "assets/items/item_057.webp",
+    "name": "鄭鄂・漱冰濯雪扇",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": 0.2,
+      "crit_rate": 0,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者普攻造成傷害增加2%。並且每損失1%氣血，提升1%攻擊速度。\n鄭鄂攜帶時每損失1%氣血，提升1.1%攻擊速度。",
+    "conditional_bonus": {
+      "trigger": "鄭鄂攜帶時",
+      "stats": {
+        "aspd_per_1pct_missing_hp": 0.011
+      }
+    }
+  },
+  {
+    "item_id": "item_058",
+    "icon": "assets/items/item_058.webp",
+    "name": "渾鐵重槍・青",
+    "category": "前塵舊物",
+    "recipe": [],
+    "base_stats": {
+      "hp": 0,
+      "hp_pct": 0,
+      "atk": 0,
+      "atk_pct": 0,
+      "def": 0,
+      "aspd_pct": -0.5,
+      "crit_rate": -0.2,
+      "crit_dmg": 0,
+      "mana": 0
+    },
+    "extra_stats": {},
+    "passive_name": null,
+    "passive_desc": "攜帶者攻擊速度及會心率下降，但是每次普攻都會造成0.8秒暈眩。\n青攜帶時，攻擊速度和會心率下降幅度減少5%，暈眩時長提升至1秒。",
+    "conditional_bonus": {
+      "trigger": "青攜帶時",
+      "stats": {
+        "aspd_pct": 0.05,
+        "crit_rate": 0.05,
+        "stun_duration": 1.0
+      }
+    }
+  }
+]
