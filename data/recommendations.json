@@ -1,4 +1,5 @@
 {
+  "source_type":  "algorithmic_simulation",
   "unit_builds":  [
             {
               "unit_id":  "unit_001",

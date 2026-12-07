@@ -6,7 +6,8 @@
                      "T1":  "核心主力 / 極強",
                      "T2":  "合格過渡 / 陣容拼圖",
                      "T3":  "特定條件可用"
-                   }
+                   },
+        "source_type":  "algorithmic_simulation"
       },
   "groups":  [
           {

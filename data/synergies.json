@@ -3,7 +3,7 @@
     "synergy_id": "syn_001",
     "icon": "assets/synergies/syn_001.webp",
     "name": "戍鎧",
-    "type": null,
+    "type": "職業",
     "desc": "【戍鎧】弈子提升傷害減免，若存在護盾，則傷害減免加倍。",
     "tiers": [
       {
@@ -36,7 +36,7 @@
     "synergy_id": "syn_002",
     "icon": "assets/synergies/syn_002.webp",
     "name": "鐵壁",
-    "type": null,
+    "type": "職業",
     "desc": "【鐵壁】弈子提升氣血，非【鐵壁】弈子獲得30%效果。",
     "tiers": [
       {
@@ -69,7 +69,7 @@
     "synergy_id": "syn_003",
     "icon": "assets/synergies/syn_003.webp",
     "name": "千機並驅",
-    "type": null,
+    "type": "勢力",
     "desc": "眾械協發，應機而動。\n千機並驅弈子的總俠階將影響木螂、木牛、金人太簇的俠階，千機並驅弈子總俠階達到6、14時將提升上述機關弈子的俠階。提升所有千機並驅機關造物攻擊、防禦、氣血屬性。",
     "tiers": [
       {
@@ -102,7 +102,7 @@
     "synergy_id": "syn_004",
     "icon": "assets/synergies/syn_004.webp",
     "name": "邊關月",
-    "type": null,
+    "type": "勢力",
     "desc": "月照孤城，人望長安。\n相鄰弈子可透過擺出陣型獲得不同增益，非邊關月弈子獲得50%效果。每次小弈俠對戰獲勝時可獲得士氣，每層士氣增強2%陣型效果。",
     "tiers": [
       {
@@ -147,7 +147,7 @@
     "synergy_id": "syn_005",
     "icon": "assets/synergies/syn_005.webp",
     "name": "汴京行",
-    "type": null,
+    "type": "勢力",
     "desc": "擊敗敵人或回合失敗可為生金甌累積【暗金】層數，每4回合可選擇清空層數獲取獎勵或大肆累積。\n若選擇大肆累積，則後4回合【暗金】獲得層數翻倍。大肆累積期間獲得勝利，會失去該期間獲得的75%層數並直接獲得獎勵。\n汴京行弈子根據已清空的最高【暗金】層數，每10層可獲得0.2%攻擊、防禦、氣血屬性加成，最多獲得30%。\n大肆累積後即使勝利也不會獲得生金甌中的獎勵，且每次勝利後會獲得額外江湖奇珍。小弈俠對戰時，生金甌持續攻擊全場敵方弈子，每擊敗一個弈子可獲得5烏鶖幣",
     "tiers": [
       {
@@ -186,7 +186,7 @@
     "synergy_id": "syn_006",
     "icon": "assets/synergies/syn_006.webp",
     "name": "仙鄉宴",
-    "type": null,
+    "type": "勢力",
     "desc": "下馬賞花，醉仙同樂。\n神仙渡即將舉辦開罈宴，小弈俠對戰結束時，不同仙鄉宴弈子將依據自身階數推進開罈宴的進度。\n首次啟用獲得一定開罈宴進度，並且開罈宴開啟後將獲得不等年份離人淚。",
     "tiers": [
       {
@@ -228,7 +228,7 @@
     "synergy_id": "syn_007",
     "icon": "assets/synergies/syn_007.webp",
     "name": "風雲際會",
-    "type": null,
+    "type": "勢力",
     "desc": "群雄畢至，誰主浮沉。\n使用魁星子可指定風雲際會的魁首。\n每件已穿戴裝備使風雲際會弈子提升傷害加成，非風雲際會弈子提升75%。",
     "tiers": [
       {
@@ -269,7 +269,7 @@
     "synergy_id": "syn_008",
     "icon": "assets/synergies/syn_008.webp",
     "name": "浪淘沙",
-    "type": null,
+    "type": "勢力",
     "desc": "大浪淘沙，恩怨難盡。\n在一場對戰中，全體浪淘沙弈子合計達成條件一次，獲得一層【心念】。每層【心念】提供4%攻擊提升，最多可疊加10層，脫戰後消失。\n條件：\n失去3200氣血值\n攻擊8次\n造成6次會心傷害",
     "tiers": [
       {
@@ -302,7 +302,7 @@
     "synergy_id": "syn_009",
     "icon": "assets/synergies/syn_009.webp",
     "name": "山河永固",
-    "type": null,
+    "type": "勢力",
     "desc": "山河寸土，誓死不易。\n小弈俠對戰中，山河永固弈子開戰時所在格子會被收復。\n山河永固弈子開戰時處於已收復格子上會提升氣血（非山河永固弈子提升50%）且有額外效果，以及山河永固弈子提升已收復格子數*一定比例氣血、攻擊、防禦。",
     "tiers": [
       {
@@ -343,7 +343,7 @@
     "synergy_id": "syn_010",
     "icon": "assets/synergies/syn_010.webp",
     "name": "天工造物",
-    "type": null,
+    "type": "勢力",
     "desc": "天工造物，星火相承。\n啟用聯結後可獲得棘輪，將棘輪給予天工造物弈子後可提升其2%攻擊、防禦、氣血屬性。每個天工造物弈子獲得棘輪達到10個後可提供額外屬性。\n【萬墨蠍】：所有墨山道機關獸獲得15%額外減傷\n【鐵心蜈】：所有墨山道機關獸獲得10%會心機率和20%會心傷害\n【擎雲蛇】：所有墨山道機關獸獲得15%額外增傷\n【玭兮瑈兮】：所有墨山道機關獸每秒額外回復3點俠氣",
     "tiers": [
       {
@@ -364,7 +364,7 @@
     "synergy_id": "syn_011",
     "icon": "assets/synergies/syn_011.webp",
     "name": "易體",
-    "type": null,
+    "type": "勢力",
     "desc": "窮奇一脈，易體求強。",
     "tiers": [
       {
@@ -385,7 +385,7 @@
     "synergy_id": "syn_012",
     "icon": "assets/synergies/syn_012.webp",
     "name": "邪氣入體",
-    "type": null,
+    "type": "勢力",
     "desc": "邪氣之傷人也，令人病焉。\n邪氣入體弈子每攻擊或受擊3次，為隨機一個敵方目標施加隨機疾病，不會選擇已有疾病的目標。",
     "tiers": [
       {
@@ -412,7 +412,7 @@
     "synergy_id": "syn_013",
     "icon": "assets/synergies/syn_013.webp",
     "name": "滅世之歡",
-    "type": null,
+    "type": "勢力",
     "desc": "喋血為宴，啖骨為歡。\n擊敗對方弈子時，獲得3點歡愉；我方弈子被擊敗時獲得1點歡愉。每點歡愉可提升滅世之歡弈子0.3點攻擊，最多獲得120點攻擊。",
     "tiers": [
       {
@@ -439,7 +439,7 @@
     "synergy_id": "syn_014",
     "icon": "assets/synergies/syn_014.webp",
     "name": "聚寶盆",
-    "type": null,
+    "type": "專屬",
     "desc": "聚寶天下，錢能通神！",
     "tiers": [
       {
@@ -454,7 +454,7 @@
     "synergy_id": "syn_015",
     "icon": "assets/synergies/syn_015.webp",
     "name": "好彩頭",
-    "type": null,
+    "type": "專屬",
     "desc": "來個好彩頭！",
     "tiers": [
       {
@@ -469,7 +469,7 @@
     "synergy_id": "syn_016",
     "icon": "assets/synergies/syn_016.webp",
     "name": "鵝霸",
-    "type": null,
+    "type": "專屬",
     "desc": "鵝鵝鵝鵝鵝鵝鵝！",
     "tiers": [
       {
@@ -484,7 +484,7 @@
     "synergy_id": "syn_017",
     "icon": "assets/synergies/syn_017.webp",
     "name": "鳶影隨身",
-    "type": null,
+    "type": "專屬",
     "desc": "不伐，無罪之國。不奉，無道之君！",
     "tiers": [
       {
@@ -499,7 +499,7 @@
     "synergy_id": "syn_018",
     "icon": "assets/synergies/syn_018.webp",
     "name": "三身相",
-    "type": null,
+    "type": "專屬",
     "desc": "相由心生，隨意而動。",
     "tiers": [
       {
@@ -514,7 +514,7 @@
     "synergy_id": "syn_019",
     "icon": "assets/synergies/syn_019.webp",
     "name": "天下司南",
-    "type": null,
+    "type": "專屬",
     "desc": "為天下司南，百死不悔。\n鵬收集戰鬥數據增強自身。鵬參與戰鬥回合可逐步解鎖不同效果。解鎖全部效果後，每3回合提升5%氣血",
     "tiers": [
       {
@@ -529,7 +529,7 @@
     "synergy_id": "syn_020",
     "icon": "assets/synergies/syn_020.webp",
     "name": "甲士",
-    "type": null,
+    "type": "職業",
     "desc": "【甲士】弈子提升防禦，非【甲士】弈子獲得50%效果。",
     "tiers": [
       {
@@ -570,7 +570,7 @@
     "synergy_id": "syn_021",
     "icon": "assets/synergies/syn_021.webp",
     "name": "奇謀",
-    "type": null,
+    "type": "職業",
     "desc": "戰鬥開始時，前兩排【奇謀】弈子獲得護盾，後兩排【奇謀】弈子提升攻擊。非【奇謀】弈子可獲得50%效果。",
     "tiers": [
       {
@@ -605,7 +605,7 @@
     "synergy_id": "syn_022",
     "icon": "assets/synergies/syn_022.webp",
     "name": "氣海",
-    "type": null,
+    "type": "職業",
     "desc": "【氣海】弈子提升每秒俠氣回復。非【氣海】弈子獲得50%效果。",
     "tiers": [
       {
@@ -630,7 +630,7 @@
     "synergy_id": "syn_023",
     "icon": "assets/synergies/syn_023.webp",
     "name": "聚傷",
-    "type": null,
+    "type": "職業",
     "desc": "【聚傷】弈子提升攻擊，目標被【聚傷】弈子擊敗後，對目標周圍單位造成被擊殺目標一定氣血百分比的傷害。",
     "tiers": [
       {
@@ -671,7 +671,7 @@
     "synergy_id": "syn_024",
     "icon": "assets/synergies/syn_024.webp",
     "name": "穿雲",
-    "type": null,
+    "type": "職業",
     "desc": "【穿雲】弈子提升傷害增幅，並且距離攻擊目標越遠，傷害增幅越大。",
     "tiers": [
       {
@@ -704,7 +704,7 @@
     "synergy_id": "syn_025",
     "icon": "assets/synergies/syn_025.webp",
     "name": "飛芒",
-    "type": null,
+    "type": "職業",
     "desc": "【飛芒】弈子提升攻擊，隨戰鬥時長而提升效果，10秒後達到最大。",
     "tiers": [
       {
@@ -737,7 +737,7 @@
     "synergy_id": "syn_026",
     "icon": "assets/synergies/syn_026.webp",
     "name": "暗行",
-    "type": null,
+    "type": "職業",
     "desc": "【暗行】弈子提升會心率、會心傷害。",
     "tiers": [
       {
@@ -773,7 +773,7 @@
     "synergy_id": "syn_027",
     "icon": "assets/synergies/syn_027.webp",
     "name": "血隱",
-    "type": null,
+    "type": "職業",
     "desc": "【血隱】弈子提升氣血吸取。",
     "tiers": [
       {
@@ -806,7 +806,7 @@
     "synergy_id": "syn_028",
     "icon": "assets/synergies/syn_028.webp",
     "name": "烈刀",
-    "type": null,
+    "type": "職業",
     "desc": "【烈刀】弈子提升攻擊速度，並且在氣血低於50%時獲得更多。",
     "tiers": [
       {

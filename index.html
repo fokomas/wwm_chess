@@ -2681,6 +2681,243 @@ body {
   color: #ffffff;
 }
 
+/* === FOCUSED ENCYCLOPEDIA TABS (UNITS / ITEMS / VARIABLES) === */
+.split-ency-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 410px;
+  gap: 16px;
+  align-items: start;
+}
+.detail-inspector-col {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Integrated Top Synergy Quick-Filter Badge Bar */
+.syn-filter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+.syn-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.syn-group-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.syn-group-lbl {
+  min-width: 80px;
+  padding-top: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.syn-badge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.syn-filter-badge {
+  appearance: none;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-sub);
+  border-radius: 99px;
+  padding: 4px 9px 4px 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+.syn-filter-badge:hover {
+  border-color: var(--border-gold);
+  color: var(--text-main);
+  background: rgba(214, 178, 94, 0.08);
+}
+.syn-filter-badge.active {
+  background: linear-gradient(135deg, rgba(214, 178, 94, 0.24), rgba(214, 178, 94, 0.1));
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  box-shadow: 0 0 10px rgba(214, 178, 94, 0.18);
+}
+.syn-badge-tier-tag {
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--surface-inset);
+  color: var(--text-muted);
+}
+.syn-filter-badge.active .syn-badge-tier-tag {
+  background: rgba(214, 178, 94, 0.25);
+  color: var(--gold-bright);
+}
+.mob-syn-expand-btn {
+  display: none;
+}
+
+/* Expanded Synergy Buff Banner inside Units Tab */
+.syn-buff-banner {
+  background: linear-gradient(135deg, rgba(214, 178, 94, 0.1), rgba(46, 196, 182, 0.05));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+}
+.syn-buff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.syn-buff-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 7px;
+}
+.syn-buff-tier-card {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Item Crafting Tree */
+.craft-tree-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.craft-branch-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+.craft-branch-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+  transition: border-color 0.13s, background 0.13s;
+}
+.craft-branch-node:hover {
+  border-color: var(--gold);
+  background: rgba(214, 178, 94, 0.1);
+}
+
+/* Variables Encyclopedia */
+.var-coming-soon {
+  background: var(--surface-panel);
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.var-schema-pre {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-input);
+  border: 1px solid var(--border-soft);
+  color: var(--jade-text);
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.var-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.var-card {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-soft);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.var-card.var-tier-銀 { border-top-color: #94a3b8; }
+.var-card.var-tier-金 { border-top-color: #eab308; }
+.var-card.var-tier-彩 { border-top-color: #c084fc; }
+.var-tier-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.var-tier-pill.銀 { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.45); }
+.var-tier-pill.金 { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.48); }
+.var-tier-pill.彩 { background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(192, 132, 252, 0.24), rgba(244, 114, 182, 0.24)); color: #f5d0fe; border: 1px solid rgba(192, 132, 252, 0.55); }
+[data-theme="light"] .var-tier-pill.銀 { color: #334155; }
+[data-theme="light"] .var-tier-pill.金 { color: #a16207; }
+[data-theme="light"] .var-tier-pill.彩 { color: #7e22ce; }
+
+/* Subtle Algorithmic Simulation Attribution Tag */
+.source-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-inset);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.source-tag:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+/* Mobile-only structures (hidden on desktop >= 768px) */
+.mobile-bottom-nav,
+.mob-roster-wrap,
+.advisor-mobile-tabs,
+.bottom-sheet-backdrop {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 1600px) {
   .hex-board { --hex-w: 66px; --hex-h: 76px; --hex-gap: 5px; }
@@ -2701,27 +2938,427 @@ body {
     max-height: 68vh;
   }
 }
-@media (max-width: 1280px) {
-  .ency-layout { grid-template-columns: 230px minmax(0, 1fr) 360px; }
+@media (max-width: 1200px) {
+  .split-ency-layout { grid-template-columns: minmax(0, 1fr) 360px; }
 }
-@media (max-width: 1100px) {
-  .ency-layout { grid-template-columns: 1fr; }
-  .synergy-rail, .inspector-panel, .sim-picker-panel { position: static; max-height: none; }
+@media (max-width: 1024px) {
+  .split-ency-layout { grid-template-columns: 1fr; }
+  .detail-inspector-col, .sim-picker-panel { position: static; max-height: none; }
   .sim-workspace { grid-template-columns: 1fr; }
   .sim-workspace .picker-grid-5,
   .picker-grid-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .comps-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 640px) {
-  .hex-board { --hex-w: 48px; --hex-h: 56px; --hex-gap: 4px; }
-  .sim-workspace .picker-grid-5,
-  .picker-grid-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .advisor-bench-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* === MOBILE-FIRST ONE-HANDED UX (< 768px) === */
+@media (max-width: 767px) {
+  .topbar {
+    padding: 8px 12px;
+  }
+  .topbar-inner {
+    gap: 8px;
+  }
+  .brand-seal {
+    width: 32px;
+    height: 32px;
+  }
+  .brand-title {
+    font-size: 15px;
+    letter-spacing: 0.03em;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .nav-tabs {
+    display: none !important;
+  }
+  .toolbar-actions {
+    gap: 5px;
+    margin-left: auto;
+  }
+  .toolbar-actions .btn {
+    padding: 6px 9px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  #btnResetData {
+    display: none;
+  }
+
+  .main-wrap {
+    padding: 10px 10px calc(82px + env(safe-area-inset-bottom));
+  }
+
+  /* Bottom Fixed Tab Bar */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    background: var(--surface-topbar);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-gold);
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  }
+  .mob-nav-btn {
+    position: relative;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .mob-nav-btn.active {
+    color: var(--gold-bright);
+    background: rgba(214, 178, 94, 0.14);
+  }
+  .mob-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--jade);
+    color: #091117;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Touch Target Safety & Mobile Filter Horizontal Scroll */
+  .btn { min-height: 44px; }
+  .btn-xs { min-height: 38px; padding: 6px 10px; }
+  .filter-chip, .comp-cat-btn, .tier-persp-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    flex-shrink: 0;
+  }
+  .filter-panel {
+    padding: 10px;
+    gap: 8px;
+  }
+  .chip-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 3px;
+    max-width: 100%;
+  }
+
+  /* Synergy Quick-Filter Horizontal Scroll + Toggle Expand */
+  .mob-syn-expand-btn {
+    display: inline-flex;
+  }
+  .syn-group-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .syn-group-lbl {
+    padding-top: 0;
+    font-size: 11px;
+  }
+  .syn-badge-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  .syn-filter-box.mob-expanded .syn-badge-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .syn-filter-badge {
+    min-height: 40px;
+    padding: 5px 10px 5px 7px;
+  }
+
+  /* Mobile Compact 4-Col (or 3-Col <390px) Encyclopedia Grids + Hide Desktop Side Inspector */
+  .detail-inspector-col {
+    display: none;
+  }
+  #unitsMainGrid,
+  #itemsMainGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    padding: 8px;
+  }
+  #unitsMainGrid .entity-card,
+  #itemsMainGrid .entity-card {
+    padding: 7px 5px 6px;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    min-height: 88px;
+  }
+  #unitsMainGrid .mob-hide,
+  #itemsMainGrid .mob-hide {
+    display: none !important;
+  }
+  #unitsMainGrid .mob-card-inner,
+  #itemsMainGrid .mob-card-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px !important;
+    width: 100%;
+  }
+  #unitsMainGrid .card-name,
+  #itemsMainGrid .card-name {
+    font-size: 11.5px;
+    width: 100%;
+    text-align: center;
+  }
+  #unitsMainGrid .mob-only-meta {
+    display: block !important;
+  }
+
+  /* Slide-Up Bottom Sheet */
+  .bottom-sheet-backdrop.open {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(5, 7, 11, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .bottom-sheet {
+    width: 100%;
+    max-height: 86vh;
+    background: var(--bg-ink-2);
+    border-top: 1px solid var(--border-gold);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: sheetSlideUp 0.2s ease;
+  }
+  @keyframes sheetSlideUp {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-gold);
+    margin: 8px auto 2px;
+    flex-shrink: 0;
+  }
+  .sheet-head {
+    padding: 8px 14px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sheet-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .sheet-body {
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Mobile Simulator: 2x5 Roster + Horizontal Synergies + Swipeable Advisor */
+  .sim-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hex-board-scroll,
+  .sim-hex-hint,
+  #simPickerPanel {
+    display: none !important;
+  }
+  .sim-board-stage {
+    padding: 11px 10px 12px;
+  }
+  .lineup-title-input {
+    width: 145px;
+    font-size: 16px;
+  }
+  .mob-roster-wrap {
+    display: block;
+  }
+  .mob-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mob-slot-card {
+    appearance: none;
+    position: relative;
+    min-height: 86px;
+    min-width: 44px;
+    padding: 6px 3px 5px;
+    border-radius: 10px;
+    background: var(--surface-card);
+    border: 1.5px solid var(--cost-color, var(--border-soft));
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+  }
+  .mob-slot-card.empty {
+    border-style: dashed;
+    border-color: var(--border-subtle);
+    background: var(--surface-inset);
+    color: var(--text-muted);
+  }
+  .mob-slot-card.selected {
+    border-color: var(--gold-bright);
+    box-shadow: var(--shadow-glow);
+  }
+  .mob-slot-star {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+  .mob-slot-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mob-slot-eq-pips {
+    display: flex;
+    gap: 2px;
+    justify-content: center;
+  }
+  .mob-eq-pip {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    background: var(--surface-inset);
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+  }
+  .mob-eq-pip.filled {
+    border-style: solid;
+    border-color: var(--gold);
+  }
+  .mob-eq-pip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .syn-strip-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .syn-strip-pill {
+    flex-shrink: 0;
+  }
+
+  /* Mobile Advisor in-flow with Swipeable 3-Direction Cards */
+  .sim-advisor-panel {
+    position: static !important;
+    max-height: none !important;
+    order: 2;
+  }
+  .advisor-bench-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .bench-comp-btn {
+    min-height: 48px;
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  .advisor-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .adv-mob-tab {
+    appearance: none;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface-inset);
+    color: var(--text-sub);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+  .adv-mob-tab.active {
+    border-color: var(--gold);
+    background: rgba(214, 178, 94, 0.18);
+    color: var(--gold-bright);
+  }
+  .advisor-paths {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+  .advisor-card {
+    flex: 0 0 92%;
+    scroll-snap-align: center;
+  }
+  .advisor-unit-chip {
+    min-height: 40px;
+    padding: 4px 9px 4px 5px;
+  }
+
   .bar-row { grid-template-columns: 1fr; gap: 6px; }
   .comp-notes-grid { grid-template-columns: 1fr; }
   .tier-row { grid-template-columns: 1fr; }
   .tier-rank-col { flex-direction: row; gap: 10px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
   .tier-rank-count { margin-top: 0; margin-left: auto; }
+}
+@media (max-width: 390px) {
+  #unitsMainGrid,
+  #itemsMainGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 </style>
 </head>
@@ -2746,13 +3383,21 @@ body {
     </div>
 
     <nav class="nav-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="encyclopedia" type="button">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        全景圖鑑與關連透視
+      <button class="tab-btn active" data-tab="units" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        弈子圖鑑
+      </button>
+      <button class="tab-btn" data-tab="items" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        裝備圖鑑
+      </button>
+      <button class="tab-btn" data-tab="variables" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 7 19 17 12 22 5 17 5 7 12 2"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+        <span id="varsTabLabel">變數圖鑑</span>
       </button>
       <button class="tab-btn" data-tab="simulator" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span id="simTabLabel">隊伍編成與數值模擬器 (0/10)</span>
+        <span id="simTabLabel">隊伍模擬器 (0/10)</span>
       </button>
       <button class="tab-btn" data-tab="comps" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7l3-7z"/></svg>
@@ -2782,6 +3427,7 @@ body {
           <button class="dropdown-item" data-export="synergies" type="button"><span>匯出 synergies.json</span><span class="muted-note" id="expSynsCount"></span></button>
           <button class="dropdown-item" data-export="recommendations" type="button"><span>匯出 recommendations.json</span><span class="muted-note" id="expRecsCount"></span></button>
           <button class="dropdown-item" data-export="tier_lists" type="button"><span>匯出 tier_lists.json</span><span class="muted-note" id="expTiersCount"></span></button>
+          <button class="dropdown-item" data-export="variables" type="button"><span>匯出 variables.json</span><span class="muted-note" id="expVarsCount"></span></button>
           <button class="dropdown-item" data-export="all" type="button"><span>匯出整合包 (all_data.json)</span><span class="muted-note">UTF-8</span></button>
         </div>
       </div>
@@ -2793,70 +3439,121 @@ body {
 </header>
 
 <main class="main-wrap">
-  <!-- TAB 1: ENCYCLOPEDIA & RELATION GRAPH -->
-  <section id="tab-encyclopedia" class="tab-view active">
+  <!-- TAB 1A: UNITS ENCYCLOPEDIA -->
+  <section id="tab-units" class="tab-view active">
     <div class="filter-panel">
       <div class="filter-row">
         <div class="search-box">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="encySearch" class="input" type="text" placeholder="搜尋弈子、技能、聯結、裝備、被動、繁簡關鍵字 (如: 田英 / 铁壁 / 暴擊)...">
+          <input id="unitSearch" class="input" type="text" placeholder="搜尋弈子名稱、技能、定位、聯結、繁簡關鍵字 (如: 田英 / 铁壁 / 小十七)...">
         </div>
-        <select id="encySynSelect" class="select">
-          <option value="">全部聯結</option>
-        </select>
-        <button id="btnClearEncyFilters" class="btn" type="button">清除篩選</button>
-      </div>
-      <div class="filter-row" style="justify-content:space-between;">
-        <div class="chip-group" id="encyCostChips">
+        <div class="chip-group" id="unitCostChips">
           <span class="chip-label">費用</span>
         </div>
-        <div class="chip-group" id="encyRoleChips">
+        <div class="chip-group" id="unitRoleChips">
           <span class="chip-label">定位</span>
         </div>
-        <div class="chip-group" id="encyCatChips">
-          <span class="chip-label">裝備分類</span>
+        <button id="btnClearUnitFilters" class="btn" type="button">清除篩選</button>
+      </div>
+
+      <div class="syn-filter-box" id="unitSynFilterBox">
+        <div class="syn-filter-head">
+          <span class="chip-label" style="margin:0;">聯結（羈絆）快篩徽章欄 · 依勢力／職業／專屬與階梯排序</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btnClearUnitSyn" class="btn btn-xs" type="button" style="display:none;">取消聯結篩選 ✕</button>
+            <button id="btnMobileSynExpand" class="btn btn-xs mob-syn-expand-btn" type="button">展開全部聯結 ▾</button>
+          </div>
+        </div>
+        <div id="unitSynBadgeRows"></div>
+      </div>
+    </div>
+
+    <div id="unitSynBuffBanner" style="display:none;"></div>
+
+    <div class="split-ency-layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">弈子圖鑑</h2>
+          <span class="panel-meta num" id="unitsGridMeta">0 / 0</span>
+        </div>
+        <div class="card-grid" id="unitsMainGrid"></div>
+      </div>
+
+      <aside class="panel detail-inspector-col">
+        <div class="panel-head">
+          <h2 class="panel-title">弈子詳情與神裝路線</h2>
+          <span class="panel-meta" id="unitDetailMeta">點擊左側弈子查看</span>
+        </div>
+        <div class="inspector-body" id="unitDetailBody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 1B: ITEMS ENCYCLOPEDIA -->
+  <section id="tab-items" class="tab-view">
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="comp-cat-bar" id="itemCatTabs"></div>
+      </div>
+      <div class="filter-row">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="itemSearch" class="input" type="text" placeholder="搜尋裝備名稱、屬性、被動效果、專屬觸發對象...">
+        </div>
+        <button id="btnClearItemFilters" class="btn" type="button">清除篩選</button>
+      </div>
+      <div class="filter-row">
+        <div class="chip-group" id="itemStatChips">
+          <span class="chip-label">屬性篩選</span>
         </div>
       </div>
     </div>
 
-    <div class="ency-layout">
-      <!-- Left: Synergies Rail -->
-      <aside class="panel synergy-rail">
+    <div class="split-ency-layout">
+      <div class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">聯結一覽</h2>
-          <span class="panel-meta num" id="synRailMeta">0</span>
+          <h2 class="panel-title">裝備圖鑑</h2>
+          <span class="panel-meta num" id="itemsGridMeta">0 / 0</span>
         </div>
-        <div class="synergy-list" id="synergyRailList"></div>
-      </aside>
-
-      <!-- Center: Units & Items -->
-      <div class="center-col">
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">弈子圖鑑</h2>
-            <span class="panel-meta num" id="unitsGridMeta">0 / 0</span>
-          </div>
-          <div class="card-grid" id="encyUnitsGrid"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">裝備圖鑑</h2>
-            <span class="panel-meta num" id="itemsGridMeta">0 / 0</span>
-          </div>
-          <div class="item-grid" id="encyItemsGrid"></div>
-        </div>
+        <div class="item-grid" id="itemsMainGrid"></div>
       </div>
 
-      <!-- Right: Sticky Relation Inspector -->
-      <aside class="panel inspector-panel">
+      <aside class="panel detail-inspector-col">
         <div class="panel-head">
-          <h2 class="panel-title">關連透視面板</h2>
-          <span class="panel-meta" id="inspectorTypeLabel">點擊任意項目查看</span>
+          <h2 class="panel-title">裝備詳情與合成樹</h2>
+          <span class="panel-meta" id="itemDetailMeta">點擊左側裝備查看</span>
         </div>
-        <div class="inspector-body" id="inspectorBody"></div>
+        <div class="inspector-body" id="itemDetailBody"></div>
       </aside>
     </div>
+  </section>
+
+  <!-- TAB 1C: VARIABLES / AUGMENTS ENCYCLOPEDIA -->
+  <section id="tab-variables" class="tab-view">
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="varSearch" class="input" type="text" placeholder="搜尋局內變數、奇遇、強化符文名稱或效果描述...">
+        </div>
+        <select id="varSynSelect" class="select">
+          <option value="">全部適配聯結</option>
+        </select>
+        <button id="btnClearVarFilters" class="btn" type="button">清除篩選</button>
+        <button id="btnImportVariables" class="btn btn-jade" type="button">📥 匯入變數 JSON</button>
+      </div>
+      <div class="filter-row" style="justify-content:space-between;">
+        <div class="chip-group" id="varTierChips">
+          <span class="chip-label">階級</span>
+        </div>
+        <div class="chip-group" id="varCatChips">
+          <span class="chip-label">分類</span>
+        </div>
+        <span class="panel-meta num" id="varsMeta">0 筆變數</span>
+      </div>
+    </div>
+
+    <div id="variablesBody"></div>
   </section>
 
   <!-- TAB 2: TEAM BUILDER & STAT CALCULATOR (layout.jpg-inspired Hex Board + Right Picker) -->
@@ -2884,7 +3581,14 @@ body {
             <div class="hex-board" id="simHexBoard" aria-label="4x7 六角戰棋棋盤（支援拖放弈子與裝備）"></div>
           </div>
 
-          <div class="muted-note" style="text-align:center;font-size:11.5px;margin-top:4px;">
+          <div id="simMobileSlotsWrap" class="mob-roster-wrap">
+            <div class="mob-roster-grid" id="simMobileSlotsGrid"></div>
+            <div style="margin-top:8px;display:flex;gap:8px;">
+              <button class="btn btn-gold" id="btnMobAddUnit" type="button" style="flex:1;justify-content:center;">＋ 點擊新增弈子至空位</button>
+            </div>
+          </div>
+
+          <div class="muted-note sim-hex-hint" style="text-align:center;font-size:11.5px;margin-top:4px;">
             支援從右側直接<strong>拖放</strong>弈子／裝備至六角格（或點擊快速加入）；拖動場上弈子可換位，拖回右側清單可移出；點擊格頂星標切換 1★/2★/3★。
           </div>
 
@@ -3088,6 +3792,62 @@ body {
       <input id="modalItemSearch" class="input" style="flex:1;min-width:200px;" type="text" placeholder="搜尋裝備名稱、屬性、專屬觸發...">
     </div>
     <div class="modal-body" id="modalItemGrid"></div>
+  </div>
+</div>
+
+<!-- Mobile Fixed Bottom Navigation Bar (< 768px) -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" role="tablist" aria-label="手機版主導航列">
+  <button class="mob-nav-btn active" data-tab="units" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    <span>弈子</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="items" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span>裝備</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="variables" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 7 19 17 12 22 5 17 5 7 12 2"/></svg>
+    <span>變數</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="simulator" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>模擬器</span>
+    <span class="mob-nav-badge num" id="mobSimBadge" style="display:none;">0</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="comps" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7l3-7z"/></svg>
+    <span>陣容庫</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="tierlist" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><path d="M7 20V10"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg>
+    <span>強度榜</span>
+  </button>
+</nav>
+
+<!-- Mobile Encyclopedia Detail Bottom Sheet -->
+<div class="bottom-sheet-backdrop" id="mobileDetailSheet" role="dialog" aria-modal="true" aria-labelledby="mobileDetailTitle">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h3 class="panel-title" id="mobileDetailTitle" style="font-size:16px;">詳情</h3>
+      <button class="btn btn-xs sheet-close-btn" id="btnCloseMobileDetail" type="button">關閉 ✕</button>
+    </div>
+    <div class="sheet-body" id="mobileDetailBody"></div>
+  </div>
+</div>
+
+<!-- Mobile Simulator Unit Picker & Slot Editor Bottom Sheet -->
+<div class="bottom-sheet-backdrop" id="mobileSimSheet" role="dialog" aria-modal="true" aria-labelledby="mobileSimSheetTitle">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <h3 class="panel-title" id="mobileSimSheetTitle" style="font-size:16px;">隊伍編輯</h3>
+        <div class="muted-note" id="mobileSimSheetSub" style="font-size:11px;"></div>
+      </div>
+      <button class="btn btn-xs sheet-close-btn" id="btnCloseMobileSimSheet" type="button">關閉 ✕</button>
+    </div>
+    <div class="sheet-body" id="mobileSimSheetBody"></div>
   </div>
 </div>
 
@@ -8462,7 +9222,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_001",
     "icon": "assets/synergies/syn_001.webp",
     "name": "戍鎧",
-    "type": null,
+    "type": "職業",
     "desc": "【戍鎧】弈子提升傷害減免，若存在護盾，則傷害減免加倍。",
     "tiers": [
       {
@@ -8495,7 +9255,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_002",
     "icon": "assets/synergies/syn_002.webp",
     "name": "鐵壁",
-    "type": null,
+    "type": "職業",
     "desc": "【鐵壁】弈子提升氣血，非【鐵壁】弈子獲得30%效果。",
     "tiers": [
       {
@@ -8528,7 +9288,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_003",
     "icon": "assets/synergies/syn_003.webp",
     "name": "千機並驅",
-    "type": null,
+    "type": "勢力",
     "desc": "眾械協發，應機而動。\n千機並驅弈子的總俠階將影響木螂、木牛、金人太簇的俠階，千機並驅弈子總俠階達到6、14時將提升上述機關弈子的俠階。提升所有千機並驅機關造物攻擊、防禦、氣血屬性。",
     "tiers": [
       {
@@ -8561,7 +9321,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_004",
     "icon": "assets/synergies/syn_004.webp",
     "name": "邊關月",
-    "type": null,
+    "type": "勢力",
     "desc": "月照孤城，人望長安。\n相鄰弈子可透過擺出陣型獲得不同增益，非邊關月弈子獲得50%效果。每次小弈俠對戰獲勝時可獲得士氣，每層士氣增強2%陣型效果。",
     "tiers": [
       {
@@ -8606,7 +9366,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_005",
     "icon": "assets/synergies/syn_005.webp",
     "name": "汴京行",
-    "type": null,
+    "type": "勢力",
     "desc": "擊敗敵人或回合失敗可為生金甌累積【暗金】層數，每4回合可選擇清空層數獲取獎勵或大肆累積。\n若選擇大肆累積，則後4回合【暗金】獲得層數翻倍。大肆累積期間獲得勝利，會失去該期間獲得的75%層數並直接獲得獎勵。\n汴京行弈子根據已清空的最高【暗金】層數，每10層可獲得0.2%攻擊、防禦、氣血屬性加成，最多獲得30%。\n大肆累積後即使勝利也不會獲得生金甌中的獎勵，且每次勝利後會獲得額外江湖奇珍。小弈俠對戰時，生金甌持續攻擊全場敵方弈子，每擊敗一個弈子可獲得5烏鶖幣",
     "tiers": [
       {
@@ -8645,7 +9405,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_006",
     "icon": "assets/synergies/syn_006.webp",
     "name": "仙鄉宴",
-    "type": null,
+    "type": "勢力",
     "desc": "下馬賞花，醉仙同樂。\n神仙渡即將舉辦開罈宴，小弈俠對戰結束時，不同仙鄉宴弈子將依據自身階數推進開罈宴的進度。\n首次啟用獲得一定開罈宴進度，並且開罈宴開啟後將獲得不等年份離人淚。",
     "tiers": [
       {
@@ -8687,7 +9447,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_007",
     "icon": "assets/synergies/syn_007.webp",
     "name": "風雲際會",
-    "type": null,
+    "type": "勢力",
     "desc": "群雄畢至，誰主浮沉。\n使用魁星子可指定風雲際會的魁首。\n每件已穿戴裝備使風雲際會弈子提升傷害加成，非風雲際會弈子提升75%。",
     "tiers": [
       {
@@ -8728,7 +9488,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_008",
     "icon": "assets/synergies/syn_008.webp",
     "name": "浪淘沙",
-    "type": null,
+    "type": "勢力",
     "desc": "大浪淘沙，恩怨難盡。\n在一場對戰中，全體浪淘沙弈子合計達成條件一次，獲得一層【心念】。每層【心念】提供4%攻擊提升，最多可疊加10層，脫戰後消失。\n條件：\n失去3200氣血值\n攻擊8次\n造成6次會心傷害",
     "tiers": [
       {
@@ -8761,7 +9521,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_009",
     "icon": "assets/synergies/syn_009.webp",
     "name": "山河永固",
-    "type": null,
+    "type": "勢力",
     "desc": "山河寸土，誓死不易。\n小弈俠對戰中，山河永固弈子開戰時所在格子會被收復。\n山河永固弈子開戰時處於已收復格子上會提升氣血（非山河永固弈子提升50%）且有額外效果，以及山河永固弈子提升已收復格子數*一定比例氣血、攻擊、防禦。",
     "tiers": [
       {
@@ -8802,7 +9562,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_010",
     "icon": "assets/synergies/syn_010.webp",
     "name": "天工造物",
-    "type": null,
+    "type": "勢力",
     "desc": "天工造物，星火相承。\n啟用聯結後可獲得棘輪，將棘輪給予天工造物弈子後可提升其2%攻擊、防禦、氣血屬性。每個天工造物弈子獲得棘輪達到10個後可提供額外屬性。\n【萬墨蠍】：所有墨山道機關獸獲得15%額外減傷\n【鐵心蜈】：所有墨山道機關獸獲得10%會心機率和20%會心傷害\n【擎雲蛇】：所有墨山道機關獸獲得15%額外增傷\n【玭兮瑈兮】：所有墨山道機關獸每秒額外回復3點俠氣",
     "tiers": [
       {
@@ -8823,7 +9583,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_011",
     "icon": "assets/synergies/syn_011.webp",
     "name": "易體",
-    "type": null,
+    "type": "勢力",
     "desc": "窮奇一脈，易體求強。",
     "tiers": [
       {
@@ -8844,7 +9604,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_012",
     "icon": "assets/synergies/syn_012.webp",
     "name": "邪氣入體",
-    "type": null,
+    "type": "勢力",
     "desc": "邪氣之傷人也，令人病焉。\n邪氣入體弈子每攻擊或受擊3次，為隨機一個敵方目標施加隨機疾病，不會選擇已有疾病的目標。",
     "tiers": [
       {
@@ -8871,7 +9631,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_013",
     "icon": "assets/synergies/syn_013.webp",
     "name": "滅世之歡",
-    "type": null,
+    "type": "勢力",
     "desc": "喋血為宴，啖骨為歡。\n擊敗對方弈子時，獲得3點歡愉；我方弈子被擊敗時獲得1點歡愉。每點歡愉可提升滅世之歡弈子0.3點攻擊，最多獲得120點攻擊。",
     "tiers": [
       {
@@ -8898,7 +9658,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_014",
     "icon": "assets/synergies/syn_014.webp",
     "name": "聚寶盆",
-    "type": null,
+    "type": "專屬",
     "desc": "聚寶天下，錢能通神！",
     "tiers": [
       {
@@ -8913,7 +9673,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_015",
     "icon": "assets/synergies/syn_015.webp",
     "name": "好彩頭",
-    "type": null,
+    "type": "專屬",
     "desc": "來個好彩頭！",
     "tiers": [
       {
@@ -8928,7 +9688,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_016",
     "icon": "assets/synergies/syn_016.webp",
     "name": "鵝霸",
-    "type": null,
+    "type": "專屬",
     "desc": "鵝鵝鵝鵝鵝鵝鵝！",
     "tiers": [
       {
@@ -8943,7 +9703,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_017",
     "icon": "assets/synergies/syn_017.webp",
     "name": "鳶影隨身",
-    "type": null,
+    "type": "專屬",
     "desc": "不伐，無罪之國。不奉，無道之君！",
     "tiers": [
       {
@@ -8958,7 +9718,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_018",
     "icon": "assets/synergies/syn_018.webp",
     "name": "三身相",
-    "type": null,
+    "type": "專屬",
     "desc": "相由心生，隨意而動。",
     "tiers": [
       {
@@ -8973,7 +9733,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_019",
     "icon": "assets/synergies/syn_019.webp",
     "name": "天下司南",
-    "type": null,
+    "type": "專屬",
     "desc": "為天下司南，百死不悔。\n鵬收集戰鬥數據增強自身。鵬參與戰鬥回合可逐步解鎖不同效果。解鎖全部效果後，每3回合提升5%氣血",
     "tiers": [
       {
@@ -8988,7 +9748,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_020",
     "icon": "assets/synergies/syn_020.webp",
     "name": "甲士",
-    "type": null,
+    "type": "職業",
     "desc": "【甲士】弈子提升防禦，非【甲士】弈子獲得50%效果。",
     "tiers": [
       {
@@ -9029,7 +9789,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_021",
     "icon": "assets/synergies/syn_021.webp",
     "name": "奇謀",
-    "type": null,
+    "type": "職業",
     "desc": "戰鬥開始時，前兩排【奇謀】弈子獲得護盾，後兩排【奇謀】弈子提升攻擊。非【奇謀】弈子可獲得50%效果。",
     "tiers": [
       {
@@ -9064,7 +9824,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_022",
     "icon": "assets/synergies/syn_022.webp",
     "name": "氣海",
-    "type": null,
+    "type": "職業",
     "desc": "【氣海】弈子提升每秒俠氣回復。非【氣海】弈子獲得50%效果。",
     "tiers": [
       {
@@ -9089,7 +9849,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_023",
     "icon": "assets/synergies/syn_023.webp",
     "name": "聚傷",
-    "type": null,
+    "type": "職業",
     "desc": "【聚傷】弈子提升攻擊，目標被【聚傷】弈子擊敗後，對目標周圍單位造成被擊殺目標一定氣血百分比的傷害。",
     "tiers": [
       {
@@ -9130,7 +9890,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_024",
     "icon": "assets/synergies/syn_024.webp",
     "name": "穿雲",
-    "type": null,
+    "type": "職業",
     "desc": "【穿雲】弈子提升傷害增幅，並且距離攻擊目標越遠，傷害增幅越大。",
     "tiers": [
       {
@@ -9163,7 +9923,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_025",
     "icon": "assets/synergies/syn_025.webp",
     "name": "飛芒",
-    "type": null,
+    "type": "職業",
     "desc": "【飛芒】弈子提升攻擊，隨戰鬥時長而提升效果，10秒後達到最大。",
     "tiers": [
       {
@@ -9196,7 +9956,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_026",
     "icon": "assets/synergies/syn_026.webp",
     "name": "暗行",
-    "type": null,
+    "type": "職業",
     "desc": "【暗行】弈子提升會心率、會心傷害。",
     "tiers": [
       {
@@ -9232,7 +9992,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_027",
     "icon": "assets/synergies/syn_027.webp",
     "name": "血隱",
-    "type": null,
+    "type": "職業",
     "desc": "【血隱】弈子提升氣血吸取。",
     "tiers": [
       {
@@ -9265,7 +10025,7 @@ const EMBEDDED_SYNERGIES = [
     "synergy_id": "syn_028",
     "icon": "assets/synergies/syn_028.webp",
     "name": "烈刀",
-    "type": null,
+    "type": "職業",
     "desc": "【烈刀】弈子提升攻擊速度，並且在氣血低於50%時獲得更多。",
     "tiers": [
       {
@@ -9294,8 +10054,9 @@ const EMBEDDED_SYNERGIES = [
       }
     ]
   }
-];
+]];
 const EMBEDDED_RECOMMENDATIONS = {
+  "source_type": "algorithmic_simulation",
   "unit_builds":  [
             {
               "unit_id":  "unit_001",
@@ -24078,6 +24839,7 @@ const EMBEDDED_RECOMMENDATIONS = {
 const EMBEDDED_TIER_LISTS = {
   "meta":  {
         "version":  "1.0",
+        "source_type":  "algorithmic_simulation",
         "tier_definitions":  {
                      "T0":  "版本答案 / 必搶",
                      "T1":  "核心主力 / 極強",
@@ -27681,6 +28443,7 @@ const EMBEDDED_TIER_LISTS = {
             }
           ]
 };
+const VARIABLES_DATA = [];
 
 (function () {
   "use strict";
@@ -27760,7 +28523,8 @@ const EMBEDDED_TIER_LISTS = {
     items: [],
     units: [],
     synergies: [],
-    recommendations: { unit_builds: [], team_comps: [] },
+    variables: [],
+    recommendations: { source_type: "algorithmic_simulation", unit_builds: [], team_comps: [] },
     tierLists: { meta: {}, groups: [], perspectives: [] },
     maps: {
       unitById: new Map(),
@@ -27768,6 +28532,7 @@ const EMBEDDED_TIER_LISTS = {
       itemByName: new Map(),
       synByName: new Map(),
       synById: new Map(),
+      varById: new Map(),
       nameCounts: new Map(),
       buildsInto: new Map(), // item_id -> Item[]
       buildsByUnitId: new Map(),
@@ -27775,16 +28540,41 @@ const EMBEDDED_TIER_LISTS = {
       compMeta: new Map(),
       tierPerspById: new Map()
     },
-    activeTab: "encyclopedia",
+    activeTab: "units",
     theme: "dark",
-    ency: {
+    unitEncy: {
       search: "",
       cost: "",
       role: "",
       synergy: "",
-      category: "",
+      selectedId: "",
       selectedBuildIdx: 0,
-      selected: { type: "unit", id: "" }
+      mobileSynExpanded: false
+    },
+    itemEncy: {
+      search: "",
+      category: "",
+      statFilter: "",
+      selectedId: ""
+    },
+    varEncy: {
+      search: "",
+      tier: "",
+      category: "",
+      synergy: ""
+    },
+    mobileSheet: {
+      open: false,
+      kind: "",
+      id: ""
+    },
+    mobileSimSheet: {
+      open: false,
+      mode: "pickUnit",
+      slotId: null,
+      search: "",
+      cost: "",
+      syn: ""
     },
     comps: {
       search: "",
@@ -27814,6 +28604,7 @@ const EMBEDDED_TIER_LISTS = {
       poolSyn: "",
       benchItems: [], // loose component item_id list on bench
       advisorCollapsed: false,
+      advisorMobileDir: 0,
       lastAdvisorSnapshot: null,
       modal: {
         open: false,
@@ -27824,6 +28615,89 @@ const EMBEDDED_TIER_LISTS = {
       }
     }
   };
+
+  let importTargetTab = null;
+
+  // === Synergy Taxonomy & Canonical Deterministic Ordering ===
+  const SYNERGY_CLASS_NAMES = new Set([
+    "戍鎧", "鐵壁", "甲士", "奇謀", "氣海", "聚傷",
+    "穿雲", "飛芒", "暗行", "血隱", "烈刀"
+  ]);
+
+  function inferSynergyType(syn) {
+    if (!syn) return "勢力";
+    if (syn.type === "勢力" || syn.type === "職業" || syn.type === "專屬") return syn.type;
+    if (getSynergyMaxTier(syn) === 1) return "專屬";
+    return SYNERGY_CLASS_NAMES.has(syn.name) ? "職業" : "勢力";
+  }
+
+  function getSynergyMaxTier(syn) {
+    const tiers = (syn && Array.isArray(syn.tiers)) ? syn.tiers : [];
+    let max = 0;
+    for (const t of tiers) {
+      const c = Number(t.count) || 0;
+      if (c > max) max = c;
+    }
+    return max;
+  }
+
+  function compareSynergiesCanonical(a, b) {
+    const typeRank = (t) => (t === "勢力" ? 0 : (t === "職業" ? 1 : 2));
+    const ta = typeRank(inferSynergyType(a));
+    const tb = typeRank(inferSynergyType(b));
+    if (ta !== tb) return ta - tb;
+    const maxA = getSynergyMaxTier(a);
+    const maxB = getSynergyMaxTier(b);
+    if (maxB !== maxA) return maxB - maxA;
+    const lenA = (a && a.tiers ? a.tiers.length : 0);
+    const lenB = (b && b.tiers ? b.tiers.length : 0);
+    if (lenB !== lenA) return lenB - lenA;
+    const cmpName = String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "zh-Hant");
+    if (cmpName !== 0) return cmpName;
+    return String((a && a.synergy_id) || "").localeCompare(String((b && b.synergy_id) || ""));
+  }
+
+  function getGroupedSynergies() {
+    const factions = [];
+    const classes = [];
+    const uniques = [];
+    for (const s of state.synergies) {
+      const tp = inferSynergyType(s);
+      if (tp === "職業") classes.push(s);
+      else if (tp === "專屬") uniques.push(s);
+      else factions.push(s);
+    }
+    return { factions, classes, uniques };
+  }
+
+  function buildGroupedSynSelectOptions(allLabel) {
+    const { factions, classes, uniques } = getGroupedSynergies();
+    const fmtOpt = (s) => {
+      const maxT = getSynergyMaxTier(s);
+      return `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}（${maxT}人）</option>`;
+    };
+    const parts = [`<option value="">${escapeHtml(allLabel || "全部聯結")}</option>`];
+    if (factions.length) {
+      parts.push(`<optgroup label="門派 / 勢力類聯結">${factions.map(fmtOpt).join("")}</optgroup>`);
+    }
+    if (classes.length) {
+      parts.push(`<optgroup label="職業 / 定位類聯結">${classes.map(fmtOpt).join("")}</optgroup>`);
+    }
+    if (uniques.length) {
+      parts.push(`<optgroup label="專屬 / 獨行類聯結">${uniques.map(fmtOpt).join("")}</optgroup>`);
+    }
+    return parts.join("");
+  }
+
+  function renderSourceBadge(sourceType, referenceUrl, referenceLabel) {
+    if (referenceUrl) {
+      return `<a class="source-tag" href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(referenceLabel || "攻略來源 ↗")}</a>`;
+    }
+    if (sourceType === "algorithmic_simulation") {
+      return `<span class="source-tag" title="由本地面板、技能機制與羈絆權重自動計算推演，未引用外部攻略網頁">數值機制推演</span>`;
+    }
+    return "";
+  }
 
   // === Helpers ===
   function deepClone(obj) {
@@ -27996,21 +28870,28 @@ const EMBEDDED_TIER_LISTS = {
   }
 
   // === Index / Lookup Rebuilding ===
-  function loadData(items, units, synergies, recommendations, tierLists, isInitial) {
+  function loadData(items, units, synergies, recommendations, tierLists, isInitial, variables) {
     state.items = deepClone(items || []);
     state.units = deepClone(units || []);
-    state.synergies = deepClone(synergies || []);
-    const recSrc = recommendations || state.recommendations || { unit_builds: [], team_comps: [] };
+    state.synergies = deepClone(synergies || []).map(s => ({ ...s, type: inferSynergyType(s) }));
+    state.synergies.sort(compareSynergiesCanonical);
+
+    const varSrc = variables !== undefined ? variables : (isInitial ? VARIABLES_DATA : state.variables);
+    state.variables = deepClone(Array.isArray(varSrc) ? varSrc : []);
+
+    const recSrc = recommendations || state.recommendations || { source_type: "algorithmic_simulation", unit_builds: [], team_comps: [] };
     state.recommendations = {
+      source_type: recSrc.source_type || "algorithmic_simulation",
       unit_builds: deepClone(recSrc.unit_builds || []),
       team_comps: deepClone(recSrc.team_comps || [])
     };
     const tierSrc = tierLists || state.tierLists || { meta: {}, groups: [], perspectives: [] };
     state.tierLists = {
-      meta: deepClone(tierSrc.meta || {}),
+      meta: deepClone(tierSrc.meta || { source_type: "algorithmic_simulation" }),
       groups: deepClone(tierSrc.groups || []),
       perspectives: deepClone(tierSrc.perspectives || [])
     };
+    if (!state.tierLists.meta.source_type) state.tierLists.meta.source_type = "algorithmic_simulation";
 
     const m = state.maps;
     m.unitById.clear();
@@ -28018,6 +28899,7 @@ const EMBEDDED_TIER_LISTS = {
     m.itemByName.clear();
     m.synByName.clear();
     m.synById.clear();
+    m.varById.clear();
     m.nameCounts.clear();
     m.buildsInto.clear();
     m.buildsByUnitId.clear();
@@ -28047,6 +28929,9 @@ const EMBEDDED_TIER_LISTS = {
     for (const s of state.synergies) {
       m.synByName.set(s.name, s);
       m.synById.set(s.synergy_id, s);
+    }
+    for (const v of state.variables) {
+      if (v && (v.var_id || v.name)) m.varById.set(v.var_id || v.name, v);
     }
     for (const ub of state.recommendations.unit_builds) {
       if (ub && ub.unit_id) m.buildsByUnitId.set(ub.unit_id, ub.builds || []);
@@ -28089,16 +28974,13 @@ const EMBEDDED_TIER_LISTS = {
       }
     }
 
-    // Ensure valid inspector selection
-    const sel = state.ency.selected;
-    const validSel =
-      (sel.type === "unit" && m.unitById.has(sel.id)) ||
-      (sel.type === "item" && m.itemById.has(sel.id)) ||
-      (sel.type === "synergy" && m.synByName.has(sel.id));
-    if (!validSel) {
-      if (state.units.length > 0) state.ency.selected = { type: "unit", id: state.units[0].unit_id };
-      else if (state.synergies.length > 0) state.ency.selected = { type: "synergy", id: state.synergies[0].name };
-      else if (state.items.length > 0) state.ency.selected = { type: "item", id: state.items[0].item_id };
+    // Ensure valid selections in focused encyclopedias
+    if (!m.unitById.has(state.unitEncy.selectedId)) {
+      state.unitEncy.selectedId = state.units.length > 0 ? state.units[0].unit_id : "";
+      state.unitEncy.selectedBuildIdx = 0;
+    }
+    if (!m.itemById.has(state.itemEncy.selectedId)) {
+      state.itemEncy.selectedId = state.items.length > 0 ? state.items[0].item_id : "";
     }
 
     populateSelectOptions();
@@ -28108,6 +28990,7 @@ const EMBEDDED_TIER_LISTS = {
   function populateSelectOptions() {
     const compCnt = state.recommendations.team_comps.length;
     const perspCnt = state.tierLists.perspectives.length;
+    const varCnt = state.variables.length;
     const countText = `${state.units.length} 弈子 · ${state.synergies.length} 聯結 · ${state.items.length} 裝備 · ${compCnt} 陣容 · ${perspCnt} 榜單`;
     document.getElementById("headerCountPill").textContent = countText;
     document.getElementById("expItemsCount").textContent = `${state.items.length} 筆`;
@@ -28115,21 +28998,28 @@ const EMBEDDED_TIER_LISTS = {
     document.getElementById("expSynsCount").textContent = `${state.synergies.length} 筆`;
     document.getElementById("expRecsCount").textContent = `${compCnt} 套陣容`;
     document.getElementById("expTiersCount").textContent = `${perspCnt} 榜單`;
+    const expVarsEl = document.getElementById("expVarsCount");
+    if (expVarsEl) expVarsEl.textContent = `${varCnt} 筆`;
+    const varsLbl = document.getElementById("varsTabLabel");
+    if (varsLbl) varsLbl.textContent = varCnt > 0 ? `變數圖鑑 (${varCnt})` : "變數圖鑑";
     document.getElementById("compsTabLabel").textContent = `推薦陣容庫 (${compCnt})`;
     document.getElementById("tierTabLabel").textContent = `強度榜 (${perspCnt})`;
 
-    const synOptions = ['<option value="">全部聯結</option>']
-      .concat(state.synergies.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`))
-      .join("");
-    const encySynSel = document.getElementById("encySynSelect");
     const poolSynSel = document.getElementById("poolSynFilter");
     const compsSynSel = document.getElementById("compsSynSelect");
-    encySynSel.innerHTML = synOptions;
-    encySynSel.value = state.ency.synergy;
-    poolSynSel.innerHTML = synOptions;
-    poolSynSel.value = state.sim.poolSyn;
-    compsSynSel.innerHTML = synOptions.replace("全部聯結", "包含全部聯結");
-    compsSynSel.value = state.comps.synergy;
+    const varSynSel = document.getElementById("varSynSelect");
+    if (poolSynSel) {
+      poolSynSel.innerHTML = buildGroupedSynSelectOptions("全部聯結");
+      poolSynSel.value = state.sim.poolSyn;
+    }
+    if (compsSynSel) {
+      compsSynSel.innerHTML = buildGroupedSynSelectOptions("包含全部聯結");
+      compsSynSel.value = state.comps.synergy;
+    }
+    if (varSynSel) {
+      varSynSel.innerHTML = buildGroupedSynSelectOptions("全部適配聯結");
+      varSynSel.value = state.varEncy.synergy;
+    }
 
     const compsUnitSel = document.getElementById("compsUnitSelect");
     if (compsUnitSel) {
@@ -28329,80 +29219,123 @@ const EMBEDDED_TIER_LISTS = {
       .slice(0, 8);
   }
 
-  // === Tab 1: Filtering & Rendering ===
-  function renderFilterChips() {
-    // Cost chips
-    const costWrap = document.getElementById("encyCostChips");
+  // === Tab 1A: Units Encyclopedia & Integrated Synergy Filter ===
+  function renderUnitsTab() {
+    const costWrap = document.getElementById("unitCostChips");
     const costVals = ["", "1", "2", "3", "4", "5"];
-    costWrap.innerHTML = '<span class="chip-label">費用</span>' + costVals.map(v => {
-      const active = state.ency.cost === v ? "active" : "";
-      const label = v === "" ? "全部" : `${v}費`;
-      return `<button class="filter-chip ${active}" data-cost="${v}" type="button">${label}</button>`;
-    }).join("");
-
-    // Role chips
-    const roleWrap = document.getElementById("encyRoleChips");
-    const roleVals = [{ key: "", label: "全部" }].concat(ROLES.map(r => ({ key: r.key, label: r.key })));
-    roleWrap.innerHTML = '<span class="chip-label">定位</span>' + roleVals.map(r => {
-      const active = state.ency.role === r.key ? "active" : "";
-      return `<button class="filter-chip ${active}" data-role="${r.key}" type="button">${r.label}</button>`;
-    }).join("");
-
-    // Category chips
-    const catWrap = document.getElementById("encyCatChips");
-    const catVals = [""].concat(ITEM_CATEGORIES);
-    catWrap.innerHTML = '<span class="chip-label">裝備分類</span>' + catVals.map(c => {
-      const active = state.ency.category === c ? "active" : "";
-      const label = c === "" ? "全部" : c;
-      return `<button class="filter-chip ${active}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(label)}</button>`;
-    }).join("");
-  }
-
-  function renderEncyclopedia() {
-    renderFilterChips();
-    const q = normalizeSearch(state.ency.search.trim());
-
-    // 1. Synergy rail
-    const synCounts = new Map();
-    for (const u of state.units) {
-      for (const sName of (u.synergies || [])) {
-        synCounts.set(sName, (synCounts.get(sName) || 0) + 1);
-      }
-    }
-    const filteredSyns = state.synergies.filter(s => {
-      if (!q) return true;
-      const hay = normalizeSearch([s.name, s.desc, ...(s.tiers || []).map(t => t.effect_desc)].join(" "));
-      return hay.includes(q);
-    });
-    document.getElementById("synRailMeta").textContent = `${filteredSyns.length} / ${state.synergies.length}`;
-    const railEl = document.getElementById("synergyRailList");
-    if (filteredSyns.length === 0) {
-      railEl.innerHTML = '<div class="empty-state">無符合聯結</div>';
-    } else {
-      railEl.innerHTML = filteredSyns.map(s => {
-        const isActiveFilter = state.ency.synergy === s.name;
-        const isSelectedInsp = state.ency.selected.type === "synergy" && state.ency.selected.id === s.name;
-        const tierStr = (s.tiers || []).map(t => t.count).join("/");
-        const cnt = synCounts.get(s.name) || 0;
-        return `
-          <button class="syn-rail-item ${isActiveFilter || isSelectedInsp ? "active" : ""}" data-syn="${escapeHtml(s.name)}" type="button">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              ${renderSynIcon(s, "sm")}
-              <div style="min-width:0;">
-                <div class="syn-rail-name">${escapeHtml(s.name)}</div>
-                <div class="syn-rail-tiers num">${tierStr ? tierStr + " 人" : ""}</div>
-              </div>
-            </div>
-            <span class="syn-rail-count num">${cnt} 弈子</span>
-          </button>`;
+    if (costWrap) {
+      costWrap.innerHTML = '<span class="chip-label">費用</span>' + costVals.map(v => {
+        const active = state.unitEncy.cost === v ? "active" : "";
+        const label = v === "" ? "全部" : `${v}費`;
+        return `<button class="filter-chip ${active}" data-unit-cost="${v}" type="button">${label}</button>`;
       }).join("");
     }
 
-    // 2. Units grid
-    const activeSynFilter = state.ency.synergy;
+    const roleWrap = document.getElementById("unitRoleChips");
+    const roleVals = [{ key: "", label: "全部" }].concat(ROLES.map(r => ({ key: r.key, label: r.key })));
+    if (roleWrap) {
+      roleWrap.innerHTML = '<span class="chip-label">定位</span>' + roleVals.map(r => {
+        const active = state.unitEncy.role === r.key ? "active" : "";
+        return `<button class="filter-chip ${active}" data-unit-role="${r.key}" type="button">${r.label}</button>`;
+      }).join("");
+    }
+
+    // Integrated Top Synergy Quick-Filter Badge Bar (Grouped: 勢力 vs 職業, Ordered by Max Tier desc)
+    const synBox = document.getElementById("unitSynFilterBox");
+    const synRowsEl = document.getElementById("unitSynBadgeRows");
+    const clearSynBtn = document.getElementById("btnClearUnitSyn");
+    const expSynBtn = document.getElementById("btnMobileSynExpand");
+    if (synBox) synBox.classList.toggle("mob-expanded", !!state.unitEncy.mobileSynExpanded);
+    if (clearSynBtn) clearSynBtn.style.display = state.unitEncy.synergy ? "inline-flex" : "none";
+    if (expSynBtn) expSynBtn.textContent = state.unitEncy.mobileSynExpanded ? "收合聯結 ▴" : "展開全部聯結 ▾";
+
+    if (synRowsEl) {
+      const { factions, classes, uniques } = getGroupedSynergies();
+      const renderBadge = (s) => {
+        const isAct = state.unitEncy.synergy === s.name;
+        const tierStr = (s.tiers || []).map(t => t.count).join("/");
+        return `
+          <button class="syn-filter-badge ${isAct ? "active" : ""}" data-unit-syn="${escapeHtml(s.name)}" type="button" title="${escapeHtml(s.name)}（${tierStr}人）">
+            ${renderSynIcon(s, "xs")}
+            <span>${escapeHtml(s.name)}</span>
+            ${tierStr ? `<span class="syn-badge-tier-tag num">${escapeHtml(tierStr)}</span>` : ""}
+          </button>`;
+      };
+      synRowsEl.innerHTML = `
+        <div class="syn-group-row" style="margin-bottom:5px;">
+          <span class="syn-group-lbl">門派 / 勢力</span>
+          <div class="syn-badge-strip">${factions.map(renderBadge).join("")}</div>
+        </div>
+        <div class="syn-group-row" style="margin-bottom:5px;">
+          <span class="syn-group-lbl">職業 / 定位</span>
+          <div class="syn-badge-strip">${classes.map(renderBadge).join("")}</div>
+        </div>
+        ${uniques.length ? `
+        <div class="syn-group-row">
+          <span class="syn-group-lbl">專屬 / 獨行</span>
+          <div class="syn-badge-strip">${uniques.map(renderBadge).join("")}</div>
+        </div>` : ""}`;
+    }
+
+    // Expanded Synergy Buff Banner
+    const bannerEl = document.getElementById("unitSynBuffBanner");
+    if (bannerEl) {
+      const activeSyn = state.unitEncy.synergy ? state.maps.synByName.get(state.unitEncy.synergy) : null;
+      if (!activeSyn) {
+        bannerEl.style.display = "none";
+        bannerEl.innerHTML = "";
+      } else {
+        bannerEl.style.display = "block";
+        const ratio = parseNonSynergyRatio(activeSyn);
+        const hasAllAllies = (activeSyn.tiers || []).some(t => t.target === "all_allies");
+        const synUnitsCount = state.units.filter(u => (u.synergies || []).includes(activeSyn.name)).length;
+        const tiersHtml = (activeSyn.tiers || []).map(t => {
+          const targetLabel = t.target === "all_allies" ? "全隊友軍" : (t.target === "self" ? "自身" : "本聯結弈子");
+          const bonuses = Object.entries(t.stat_bonus || {});
+          return `
+            <div class="syn-buff-tier-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <strong style="color:var(--gold-bright);font-size:12.5px;" class="num">${t.count} 弈子啟用</strong>
+                <span class="stat-pill muted" style="font-size:10px;">${targetLabel}</span>
+              </div>
+              ${bonuses.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${
+                bonuses.map(([k, v]) => {
+                  const f = formatStatEntry(k, v);
+                  return `<span class="stat-pill ${f.negative ? "neg" : "gold"}" style="font-size:10.5px;">${escapeHtml(f.text)}</span>`;
+                }).join("")
+              }</div>` : ""}
+              <div style="font-size:11.5px;color:var(--text-sub);line-height:1.45;">${escapeHtml(t.effect_desc || "")}</div>
+            </div>`;
+        }).join("");
+
+        bannerEl.innerHTML = `
+          <div class="syn-buff-banner">
+            <div class="syn-buff-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                ${renderSynIcon(activeSyn, "md")}
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong style="font-family:var(--font-serif);font-size:17px;color:var(--gold-bright);">${escapeHtml(activeSyn.name)}</strong>
+                    <span class="stat-pill gold" style="font-size:10.5px;">${escapeHtml(inferSynergyType(activeSyn))}聯結</span>
+                    <span class="count-pill num">${synUnitsCount} 名所屬弈子</span>
+                    ${hasAllAllies ? `<span class="stat-pill" style="font-size:10.5px;">非本聯結友軍享 ${Math.round(ratio * 100)}% 效果</span>` : ""}
+                  </div>
+                  ${activeSyn.desc ? `<div class="muted-note" style="font-size:12px;margin-top:3px;">${escapeHtml(activeSyn.desc)}</div>` : ""}
+                </div>
+              </div>
+              <button class="btn btn-xs" data-unit-syn="" type="button">收合橫幅 ✕</button>
+            </div>
+            <div class="syn-buff-tiers">${tiersHtml}</div>
+          </div>`;
+      }
+    }
+
+    // Filtered Units Grid
+    const q = normalizeSearch(state.unitEncy.search.trim());
+    const activeSynFilter = state.unitEncy.synergy;
     const filteredUnits = state.units.filter(u => {
-      if (state.ency.cost && String(u.cost) !== state.ency.cost) return false;
-      if (state.ency.role && roleShort(u.quality) !== state.ency.role) return false;
+      if (state.unitEncy.cost && String(u.cost) !== state.unitEncy.cost) return false;
+      if (state.unitEncy.role && roleShort(u.quality) !== state.unitEncy.role) return false;
       if (activeSynFilter && !(u.synergies || []).includes(activeSynFilter)) return false;
       if (q) {
         const sk = u.skill || {};
@@ -28415,49 +29348,296 @@ const EMBEDDED_TIER_LISTS = {
       }
       return true;
     });
-    document.getElementById("unitsGridMeta").textContent = `${filteredUnits.length} / ${state.units.length}`;
-    const unitsGrid = document.getElementById("encyUnitsGrid");
-    if (filteredUnits.length === 0) {
-      unitsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">沒有符合篩選條件的弈子</div>';
-    } else {
-      unitsGrid.innerHTML = filteredUnits.map(u => {
-        const r = roleShort(u.quality);
-        const dis = getUnitDisambig(u);
-        const isSelected = state.ency.selected.type === "unit" && state.ency.selected.id === u.unit_id;
-        const isSynHighlighted = !isSelected && state.ency.selected.type === "synergy" && (u.synergies || []).includes(state.ency.selected.id);
-        const hp1 = valAtStar(u.stats.hp, 1);
-        const atk1 = valAtStar(u.stats.atk, 1);
-        const synHtml = (u.synergies || []).map(sn =>
-          `<span class="syn-chip ${sn === activeSynFilter || sn === state.ency.selected.id ? "lit" : ""}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`
-        ).join("");
-        return `
-          <div class="entity-card cost-${u.cost} ${isSelected ? "selected" : ""} ${isSynHighlighted ? "highlighted" : ""}" data-select-unit="${escapeHtml(u.unit_id)}">
-            <div style="display:flex;align-items:center;gap:9px;">
-              ${renderUnitIcon(u, "md")}
-              <div style="min-width:0;flex:1;">
-                <div class="card-top" style="align-items:center;">
-                  <div class="card-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(u.name)}</div>
-                  <span class="cost-badge num">${u.cost}費</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;">
-                  <span class="role-badge role-${r}">${escapeHtml(r)}</span>
-                  ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
+
+    const metaEl = document.getElementById("unitsGridMeta");
+    if (metaEl) metaEl.textContent = `${filteredUnits.length} / ${state.units.length}`;
+
+    const unitsGrid = document.getElementById("unitsMainGrid");
+    if (unitsGrid) {
+      if (filteredUnits.length === 0) {
+        unitsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">沒有符合篩選條件的弈子</div>';
+      } else {
+        unitsGrid.innerHTML = filteredUnits.map(u => {
+          const r = roleShort(u.quality);
+          const dis = getUnitDisambig(u);
+          const isSelected = state.unitEncy.selectedId === u.unit_id;
+          const hp1 = valAtStar(u.stats.hp, 1);
+          const atk1 = valAtStar(u.stats.atk, 1);
+          const synHtml = (u.synergies || []).map(sn =>
+            `<span class="syn-chip ${sn === activeSynFilter ? "lit" : ""}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`
+          ).join("");
+          return `
+            <div class="entity-card cost-${u.cost} ${isSelected ? "selected" : ""}" data-select-unit="${escapeHtml(u.unit_id)}">
+              <div class="mob-card-inner" style="display:flex;align-items:center;gap:9px;">
+                ${renderUnitIcon(u, "md")}
+                <div style="min-width:0;flex:1;width:100%;">
+                  <div class="card-top" style="align-items:center;">
+                    <div class="card-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(u.name)}</div>
+                    <span class="cost-badge num mob-hide">${u.cost}費</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;justify-content:flex-start;" class="mob-hide">
+                    <span class="role-badge role-${r}">${escapeHtml(r)}</span>
+                    ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="muted-note" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">技能：${escapeHtml(u.skill ? u.skill.name : "")}</div>
-            <div class="syn-chips">${synHtml}</div>
-            <div class="card-stats-mini num">
-              <span>1★氣血 ${formatNum(hp1)}</span>
-              <span>攻擊 ${formatNum(atk1)}</span>
+              <div class="muted-note mob-hide" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">技能：${escapeHtml(u.skill ? u.skill.name : "")}</div>
+              <div class="syn-chips mob-hide">${synHtml}</div>
+              <div class="card-stats-mini num mob-hide">
+                <span>1★氣血 ${formatNum(hp1)}</span>
+                <span>攻擊 ${formatNum(atk1)}</span>
+              </div>
+              <div style="font-size:10px;color:var(--cost-color, var(--gold));font-weight:700;display:none;" class="mob-only-meta num">${u.cost}費 · ${escapeHtml(r)}</div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    renderUnitDetailPanel();
+  }
+
+  function renderUnitDetailHtml(u) {
+    if (!u) return '<div class="empty-state">請選擇弈子</div>';
+    const r = roleShort(u.quality);
+    const dis = getUnitDisambig(u);
+    const baseCritDmg = u.stats && u.stats.crit_dmg != null ? u.stats.crit_dmg : 1.5;
+    const sk = u.skill || {};
+    const manaInit = sk.mana && sk.mana.initial != null ? sk.mana.initial : 0;
+    const manaMaxText = sk.mana
+      ? (Array.isArray(sk.mana.max) ? sk.mana.max.join(" / ") : (sk.mana.max != null ? sk.mana.max : 0))
+      : "0";
+
+    const tiersHtml = (sk.tiers || []).map(t => {
+      const vals = Object.entries(t.values || {});
+      return `
+        <div class="tier-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <strong style="color:var(--gold-bright);" class="num">${t.star}★ 數值</strong>
+          </div>
+          ${vals.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${
+            vals.map(([k, v]) => `<span class="stat-pill muted">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join("")
+          }</div>` : ""}
+          ${t.note ? `<div class="muted-note" style="font-size:11.5px;">${escapeHtml(t.note)}</div>` : (vals.length === 0 ? '<div class="muted-note">暫無詳細數值</div>' : "")}
+        </div>`;
+    }).join("");
+
+    const builds = state.maps.buildsByUnitId.get(u.unit_id) || [];
+    let buildsHtml = "";
+    if (builds.length > 0) {
+      const bIdx = Math.min(Math.max(0, state.unitEncy.selectedBuildIdx || 0), builds.length - 1);
+      const curBuild = builds[bIdx];
+      const coreCards = (curBuild.core_items || []).map(inm => {
+        const it = state.maps.itemByName.get(inm);
+        if (!it) return `<div class="build-item-box"><span style="font-size:11.5px;">${escapeHtml(inm)}</span></div>`;
+        const isExcl = it.conditional_bonus && doesTriggerMatchUnit(it.conditional_bonus.trigger, u);
+        return `
+          <div class="build-item-box" data-jump-item="${escapeHtml(it.item_id)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(u.unit_id)}">
+            ${renderItemIcon(it, "sm")}
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-main);line-height:1.2;">${isExcl ? "★ " : ""}${escapeHtml(it.name)}</div>
+            <span class="cat-badge ${escapeHtml(it.category)}" style="font-size:9.5px;padding:0 5px;">${escapeHtml(it.category)}</span>
+          </div>`;
+      }).join("");
+      const altChips = (curBuild.alternative_items || []).map(inm => {
+        const it = state.maps.itemByName.get(inm);
+        if (!it) return `<span class="stat-pill muted">${escapeHtml(inm)}</span>`;
+        return `<span class="syn-chip clickable" data-jump-item="${escapeHtml(it.item_id)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(u.unit_id)}">${renderItemIcon(it, "xs")}${escapeHtml(it.name)}</span>`;
+      }).join("");
+      buildsHtml = `
+        <div class="build-tabs">
+          ${builds.map((b, idx) => `<button class="build-tab-btn ${idx === bIdx ? "active" : ""}" data-build-idx="${idx}" type="button">${escapeHtml(b.build_name)}</button>`).join("")}
+        </div>
+        <div class="build-core-row">${coreCards}</div>
+        ${altChips ? `<div style="margin-bottom:8px;"><span class="muted-note" style="font-size:11px;margin-right:6px;">替代裝備：</span><span style="display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;">${altChips}</span></div>` : ""}
+        <div class="tier-box" style="margin-bottom:9px;font-size:12px;color:var(--text-sub);line-height:1.55;">
+          <strong style="color:var(--gold);display:block;margin-bottom:3px;">技能與裝備配合原理</strong>
+          ${escapeHtml(curBuild.synergy_reason || "")}
+        </div>
+        <button class="btn btn-gold" style="width:100%;justify-content:center;" data-apply-build="${escapeHtml(u.unit_id)}:${bIdx}" type="button">
+          ⚡ 一鍵將【${escapeHtml(curBuild.build_name)}】套用至模擬器
+        </button>`;
+    } else {
+      const recItems = getRecommendedItemsForUnit(u);
+      buildsHtml = ITEM_CATEGORIES.map(cat => {
+        const arr = recItems[cat] || [];
+        return `
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(cat)}</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              ${arr.map(({ item, exclusive }) => {
+                const topStats = collectItemStatEntries(item).slice(0, 2).map(([k, v]) => formatStatEntry(k, v).text).join(" · ");
+                return `
+                <div class="mini-link-card" data-jump-item="${escapeHtml(item.item_id)}" title="${escapeHtml(buildItemHoverTitle(item))}">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    ${renderItemIcon(item, "xs")}
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <span style="font-weight:600;font-size:12.5px;">${escapeHtml(item.name)}</span>
+                        ${exclusive ? '<span class="exclusive-tag">★ 專屬</span>' : ""}
+                      </div>
+                      ${topStats ? `<div class="muted-note" style="font-size:10.5px;">${escapeHtml(topStats)}</div>` : ""}
+                    </div>
+                  </div>
+                  <span class="muted-note" style="font-size:11px;flex-shrink:0;">查看 →</span>
+                </div>`;
+              }).join("")}
             </div>
           </div>`;
       }).join("");
     }
 
-    // 3. Items grid
+    const synRoutesHtml = (u.synergies || []).map(sn => {
+      const syn = state.maps.synByName.get(sn);
+      const tierStr = syn ? (syn.tiers || []).map(t => t.count).join(" / ") + " 人" : "";
+      const mates = state.units.filter(x => x.unit_id !== u.unit_id && (x.synergies || []).includes(sn));
+      return `
+        <div class="tier-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>
+            <span class="muted-note num">門檻: ${escapeHtml(tierStr)}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${mates.map(m => {
+              const md = getUnitDisambig(m);
+              return `<span class="syn-chip clickable" data-jump-unit="${escapeHtml(m.unit_id)}">${renderUnitIcon(m, "mini")}${escapeHtml(m.name)}${md ? " (" + escapeHtml(roleShort(m.quality)) + ")" : ""} · ${m.cost}費</span>`;
+            }).join("") || '<span class="muted-note">獨立聯結</span>'}
+          </div>
+        </div>`;
+    }).join("");
+
+    const srcBadge = renderSourceBadge(state.recommendations.source_type);
+
+    return `
+      <div class="inspector-section">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+            ${renderUnitIcon(u, "lg")}
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <h3 style="margin:0;font-family:var(--font-serif);font-size:20px;color:var(--gold-bright);">${escapeHtml(u.name)}</h3>
+                ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
+                <span class="cost-badge cost-${u.cost} num">${u.cost} 費</span>
+                <span class="role-badge role-${r}">${escapeHtml(u.quality)}</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-xs" data-add-unit="${escapeHtml(u.unit_id)}" type="button" style="flex-shrink:0;">+ 加入模擬器</button>
+        </div>
+        <div class="syn-chips">
+          ${(u.synergies || []).map(sn => `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title"><span>基礎屬性與星級成長</span><span class="muted-note">單位ID: ${escapeHtml(u.unit_id)}</span></h4>
+        <table class="stat-table num">
+          <thead><tr><th>屬性</th><th>1★</th><th>2★</th><th>3★</th></tr></thead>
+          <tbody>
+            <tr><td>氣血 (HP)</td><td>${formatNum(valAtStar(u.stats.hp, 1))}</td><td>${formatNum(valAtStar(u.stats.hp, 2))}</td><td>${formatNum(valAtStar(u.stats.hp, 3))}</td></tr>
+            <tr><td>攻擊 (ATK)</td><td>${formatNum(valAtStar(u.stats.atk, 1))}</td><td>${formatNum(valAtStar(u.stats.atk, 2))}</td><td>${formatNum(valAtStar(u.stats.atk, 3))}</td></tr>
+            <tr><td>最大俠氣</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 1))}</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 2))}</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 3))}</td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+          <span class="stat-pill muted num">防禦 ${formatNum(u.stats.def)}</span>
+          <span class="stat-pill muted num">攻速 ${u.stats.aspd}</span>
+          <span class="stat-pill muted num">射程 ${u.stats.range} 格</span>
+          <span class="stat-pill muted num">會心率 ${formatPct(u.stats.crit_rate)}</span>
+          <span class="stat-pill muted num">會心倍率 ${Math.round(baseCritDmg * 100)}%</span>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title">
+          <span>技能：${escapeHtml(sk.name || "無")}</span>
+          <span class="stat-pill gold">${escapeHtml(sk.type || "主動")} · 俠氣 ${manaInit} / ${escapeHtml(manaMaxText)}</span>
+        </h4>
+        <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;margin-bottom:9px;">${escapeHtml(sk.desc || "")}</div>
+        ${tiersHtml}
+      </div>
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title"><span>多流派神裝配置</span><span style="display:inline-flex;align-items:center;gap:5px;">${srcBadge}<span class="muted-note num">${builds.length ? builds.length + " 套流派" : "自動適配"}</span></span></h4>
+        ${buildsHtml}
+      </div>
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title">推薦聯結路線與同道弈子</h4>
+        ${synRoutesHtml}
+      </div>`;
+  }
+
+  function renderUnitDetailPanel() {
+    const u = state.maps.unitById.get(state.unitEncy.selectedId);
+    const html = renderUnitDetailHtml(u);
+    const desktopBody = document.getElementById("unitDetailBody");
+    const desktopMeta = document.getElementById("unitDetailMeta");
+    if (desktopBody) desktopBody.innerHTML = html;
+    if (desktopMeta) desktopMeta.textContent = u ? `${u.name} · ${u.cost}費` : "點擊左側弈子查看";
+    if (state.mobileSheet.open && state.mobileSheet.kind === "unit") {
+      const mBody = document.getElementById("mobileDetailBody");
+      const mTitle = document.getElementById("mobileDetailTitle");
+      if (mBody) mBody.innerHTML = html;
+      if (mTitle) mTitle.textContent = u ? `${u.name}（${u.cost}費 ${roleShort(u.quality)}）` : "弈子詳情";
+    }
+  }
+
+  // === Tab 1B: Items Encyclopedia & Craft Tree ===
+  const ITEM_STAT_FILTERS = [
+    { key: "", label: "全部屬性" },
+    { key: "atk", label: "攻擊提升" },
+    { key: "aspd", label: "攻速提速" },
+    { key: "crit", label: "會心 / 暴傷" },
+    { key: "hp", label: "氣血 / 護盾" },
+    { key: "def", label: "防禦 / 減傷" },
+    { key: "mana", label: "回氣 / 法系" },
+    { key: "lifesteal", label: "吸血 / 減療" },
+    { key: "exclusive", label: "含專屬觸發" }
+  ];
+
+  function itemMatchesStatFilter(it, filterKey) {
+    if (!filterKey) return true;
+    const stats = Object.assign({}, it.base_stats || {}, it.extra_stats || {}, (it.conditional_bonus && it.conditional_bonus.stats) || {});
+    const desc = String(it.passive_desc || "");
+    switch (filterKey) {
+      case "atk": return (stats.atk || 0) > 0 || (stats.atk_pct || 0) > 0 || (stats.dmg_amp || 0) > 0 || /攻擊|傷害加成/.test(desc);
+      case "aspd": return (stats.aspd_pct || 0) > 0 || /攻速|攻擊速度/.test(desc);
+      case "crit": return (stats.crit_rate || 0) > 0 || (stats.crit_dmg || 0) > 0 || /會心/.test(desc);
+      case "hp": return (stats.hp || 0) > 0 || (stats.hp_pct || 0) > 0 || /護盾|氣血/.test(desc);
+      case "def": return (stats.def || 0) > 0 || (stats.damage_reduction || 0) > 0 || /防禦|減傷|降低/.test(desc);
+      case "mana": return (stats.mana || 0) > 0 || (stats.mana_on_hit || 0) > 0 || (stats.max_mana || 0) < 0 || /俠氣|技能/.test(desc);
+      case "lifesteal": return (stats.lifesteal || 0) > 0 || /吸取|吸血|減療|回復/.test(desc);
+      case "exclusive": return !!(it.conditional_bonus && it.conditional_bonus.trigger);
+      default: return true;
+    }
+  }
+
+  function renderItemsTab() {
+    const catWrap = document.getElementById("itemCatTabs");
+    const catCounts = new Map();
+    for (const it of state.items) catCounts.set(it.category, (catCounts.get(it.category) || 0) + 1);
+    if (catWrap) {
+      const catVals = [""].concat(ITEM_CATEGORIES);
+      catWrap.innerHTML = '<span class="chip-label">分類</span>' + catVals.map(c => {
+        const cnt = c ? (catCounts.get(c) || 0) : state.items.length;
+        const active = state.itemEncy.category === c ? "active" : "";
+        return `<button class="comp-cat-btn ${active}" data-item-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部")} <span class="num" style="opacity:0.8;">(${cnt})</span></button>`;
+      }).join("");
+    }
+
+    const statWrap = document.getElementById("itemStatChips");
+    if (statWrap) {
+      statWrap.innerHTML = '<span class="chip-label">屬性篩選</span>' + ITEM_STAT_FILTERS.map(f => {
+        const active = state.itemEncy.statFilter === f.key ? "active" : "";
+        return `<button class="filter-chip ${active}" data-item-stat="${escapeHtml(f.key)}" type="button">${escapeHtml(f.label)}</button>`;
+      }).join("");
+    }
+
+    const q = normalizeSearch(state.itemEncy.search.trim());
     const filteredItems = state.items.filter(it => {
-      if (state.ency.category && it.category !== state.ency.category) return false;
+      if (state.itemEncy.category && it.category !== state.itemEncy.category) return false;
+      if (!itemMatchesStatFilter(it, state.itemEncy.statFilter)) return false;
       if (q) {
         const statTexts = collectItemStatEntries(it).map(([k, v]) => formatStatEntry(k, v).text);
         const cond = it.conditional_bonus || {};
@@ -28469,411 +29649,449 @@ const EMBEDDED_TIER_LISTS = {
       }
       return true;
     });
-    document.getElementById("itemsGridMeta").textContent = `${filteredItems.length} / ${state.items.length}`;
-    const itemsGrid = document.getElementById("encyItemsGrid");
-    if (filteredItems.length === 0) {
-      itemsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">沒有符合篩選條件的裝備</div>';
-    } else {
-      itemsGrid.innerHTML = filteredItems.map(it => {
-        const isSelected = state.ency.selected.type === "item" && state.ency.selected.id === it.item_id;
-        const statEntries = collectItemStatEntries(it).slice(0, 3);
-        const hasExcl = it.conditional_bonus && it.conditional_bonus.trigger;
-        return `
-          <div class="entity-card cat-${escapeHtml(it.category)} ${isSelected ? "selected" : ""}" data-select-item="${escapeHtml(it.item_id)}" title="${escapeHtml(buildItemHoverTitle(it))}">
-            <div style="display:flex;align-items:center;gap:10px;">
-              ${renderItemIcon(it, "md")}
-              <div style="min-width:0;flex:1;">
-                <div class="card-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(it.name)}</div>
-                <div style="margin-top:3px;"><span class="cat-badge ${escapeHtml(it.category)}">${escapeHtml(it.category)}</span></div>
-              </div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;">
-              ${statEntries.map(([k, v]) => {
-                const f = formatStatEntry(k, v);
-                return `<span class="stat-pill ${f.negative ? "neg" : ""}">${escapeHtml(f.text)}</span>`;
-              }).join("")}
-            </div>
-            ${hasExcl ? `<div><span class="exclusive-tag">★ ${escapeHtml(it.conditional_bonus.trigger)}</span></div>` : ""}
-            ${it.passive_desc ? `<div class="muted-note" style="font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(it.passive_desc)}</div>` : ""}
-          </div>`;
-      }).join("");
-    }
 
-    renderInspector();
-  }
+    const metaEl = document.getElementById("itemsGridMeta");
+    if (metaEl) metaEl.textContent = `${filteredItems.length} / ${state.items.length}`;
 
-  function renderInspector() {
-    const body = document.getElementById("inspectorBody");
-    const typeLabel = document.getElementById("inspectorTypeLabel");
-    const sel = state.ency.selected;
-
-    if (sel.type === "synergy") {
-      const syn = state.maps.synByName.get(sel.id);
-      if (!syn) { body.innerHTML = '<div class="empty-state">請選擇聯結</div>'; return; }
-      typeLabel.textContent = "聯結詳情";
-      const ratio = parseNonSynergyRatio(syn);
-      const hasAllAllies = (syn.tiers || []).some(t => t.target === "all_allies");
-      const units = state.units.filter(u => (u.synergies || []).includes(syn.name));
-
-      const tiersHtml = (syn.tiers || []).map(t => {
-        const targetLabel = t.target === "all_allies" ? "全隊友軍" : (t.target === "self" ? "自身" : "本聯結弈子");
-        const bonuses = Object.entries(t.stat_bonus || {});
-        return `
-          <div class="tier-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
-              <strong style="color:var(--gold-bright);" class="num">${t.count} 弈子啟用</strong>
-              <span class="stat-pill muted">${targetLabel}</span>
-            </div>
-            ${bonuses.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;">${
-              bonuses.map(([k, v]) => {
-                const f = formatStatEntry(k, v);
-                return `<span class="stat-pill ${f.negative ? "neg" : "gold"}">${escapeHtml(f.text)}</span>`;
-              }).join("")
-            }</div>` : ""}
-            <div style="font-size:12px;color:var(--text-sub);white-space:pre-line;">${escapeHtml(t.effect_desc || "")}</div>
-          </div>`;
-      }).join("");
-
-      const unitsHtml = units.map(u => {
-        const r = roleShort(u.quality);
-        const dis = getUnitDisambig(u);
-        return `
-          <div class="mini-link-card" data-jump-unit="${escapeHtml(u.unit_id)}">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              ${renderUnitIcon(u, "xs")}
-              <div style="min-width:0;">
-                <span style="font-weight:600;">${escapeHtml(u.name)}</span>
-                ${dis ? `<span class="disambig-badge" style="margin-left:4px;">${escapeHtml(dis)}</span>` : ""}
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-              <span class="role-badge role-${r}">${r}</span>
-              <span class="cost-badge cost-${u.cost} num">${u.cost}費</span>
-            </div>
-          </div>`;
-      }).join("");
-
-      body.innerHTML = `
-        <div class="inspector-section">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              ${renderSynIcon(syn, "lg")}
-              <h3 style="margin:0;font-family:var(--font-serif);font-size:19px;color:var(--gold-bright);">${escapeHtml(syn.name)}</h3>
-            </div>
-            <span class="count-pill num">${units.length} 名所屬弈子</span>
-          </div>
-          ${hasAllAllies ? `<div style="margin-bottom:8px;"><span class="stat-pill gold">全隊友軍生效 · 非本聯結友軍獲得 ${Math.round(ratio * 100)}% 效果</span></div>` : ""}
-          <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;">${escapeHtml(syn.desc || "")}</div>
-        </div>
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">聯結階級效果</h4>
-          ${tiersHtml || '<div class="muted-note">無階級資料</div>'}
-        </div>
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title"><span>所屬弈子（點擊跳轉）</span><span class="num">${units.length} 名</span></h4>
-          <div style="display:flex;flex-direction:column;gap:6px;">${unitsHtml || '<div class="muted-note">暫無所屬弈子</div>'}</div>
-        </div>`;
-      return;
-    }
-
-    if (sel.type === "unit") {
-      const u = state.maps.unitById.get(sel.id);
-      if (!u) { body.innerHTML = '<div class="empty-state">請選擇弈子</div>'; return; }
-      typeLabel.textContent = "弈子透視";
-      const r = roleShort(u.quality);
-      const dis = getUnitDisambig(u);
-      const baseCritDmg = u.stats && u.stats.crit_dmg != null ? u.stats.crit_dmg : 1.5;
-      const sk = u.skill || {};
-      const manaInit = sk.mana && sk.mana.initial != null ? sk.mana.initial : 0;
-      const manaMaxText = sk.mana
-        ? (Array.isArray(sk.mana.max) ? sk.mana.max.join(" / ") : (sk.mana.max != null ? sk.mana.max : 0))
-        : "0";
-
-      const tiersHtml = (sk.tiers || []).map(t => {
-        const vals = Object.entries(t.values || {});
-        return `
-          <div class="tier-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-              <strong style="color:var(--gold-bright);" class="num">${t.star}★ 數值</strong>
-            </div>
-            ${vals.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${
-              vals.map(([k, v]) => `<span class="stat-pill muted">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join("")
-            }</div>` : ""}
-            ${t.note ? `<div class="muted-note" style="font-size:11.5px;">${escapeHtml(t.note)}</div>` : (vals.length === 0 ? '<div class="muted-note">暫無詳細數值</div>' : "")}
-          </div>`;
-      }).join("");
-
-      const builds = state.maps.buildsByUnitId.get(u.unit_id) || [];
-      let buildsHtml = "";
-      if (builds.length > 0) {
-        const bIdx = Math.min(Math.max(0, state.ency.selectedBuildIdx || 0), builds.length - 1);
-        const curBuild = builds[bIdx];
-        const coreCards = (curBuild.core_items || []).map(inm => {
-          const it = state.maps.itemByName.get(inm);
-          if (!it) return `<div class="build-item-box"><span style="font-size:11.5px;">${escapeHtml(inm)}</span></div>`;
-          const isExcl = it.conditional_bonus && doesTriggerMatchUnit(it.conditional_bonus.trigger, u);
-          return `
-            <div class="build-item-box" data-jump-item="${escapeHtml(it.item_id)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(u.unit_id)}">
-              ${renderItemIcon(it, "sm")}
-              <div style="font-size:11.5px;font-weight:700;color:var(--text-main);line-height:1.2;">${isExcl ? "★ " : ""}${escapeHtml(it.name)}</div>
-              <span class="cat-badge ${escapeHtml(it.category)}" style="font-size:9.5px;padding:0 5px;">${escapeHtml(it.category)}</span>
-            </div>`;
-        }).join("");
-        const altChips = (curBuild.alternative_items || []).map(inm => {
-          const it = state.maps.itemByName.get(inm);
-          if (!it) return `<span class="stat-pill muted">${escapeHtml(inm)}</span>`;
-          return `<span class="syn-chip clickable" data-jump-item="${escapeHtml(it.item_id)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(u.unit_id)}">${renderItemIcon(it, "xs")}${escapeHtml(it.name)}</span>`;
-        }).join("");
-        buildsHtml = `
-          <div class="build-tabs">
-            ${builds.map((b, idx) => `<button class="build-tab-btn ${idx === bIdx ? "active" : ""}" data-build-idx="${idx}" type="button">${escapeHtml(b.build_name)}</button>`).join("")}
-          </div>
-          <div class="build-core-row">${coreCards}</div>
-          ${altChips ? `<div style="margin-bottom:8px;"><span class="muted-note" style="font-size:11px;margin-right:6px;">替代裝備：</span><span style="display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;">${altChips}</span></div>` : ""}
-          <div class="tier-box" style="margin-bottom:9px;font-size:12px;color:var(--text-sub);line-height:1.55;">
-            <strong style="color:var(--gold);display:block;margin-bottom:3px;">技能與裝備配合原理</strong>
-            ${escapeHtml(curBuild.synergy_reason || "")}
-          </div>
-          <button class="btn btn-gold" style="width:100%;justify-content:center;" data-apply-build="${escapeHtml(u.unit_id)}:${bIdx}" type="button">
-            ⚡ 一鍵將【${escapeHtml(curBuild.build_name)}】套用至模擬器
-          </button>`;
+    const itemsGrid = document.getElementById("itemsMainGrid");
+    if (itemsGrid) {
+      if (filteredItems.length === 0) {
+        itemsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">沒有符合篩選條件的裝備</div>';
       } else {
-        const recItems = getRecommendedItemsForUnit(u);
-        buildsHtml = ITEM_CATEGORIES.map(cat => {
-          const arr = recItems[cat] || [];
+        itemsGrid.innerHTML = filteredItems.map(it => {
+          const isSelected = state.itemEncy.selectedId === it.item_id;
+          const statEntries = collectItemStatEntries(it).slice(0, 3);
+          const hasExcl = it.conditional_bonus && it.conditional_bonus.trigger;
           return `
-            <div style="margin-bottom:8px;">
-              <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(cat)}</div>
-              <div style="display:flex;flex-direction:column;gap:5px;">
-                ${arr.map(({ item, exclusive }) => {
-                  const topStats = collectItemStatEntries(item).slice(0, 2).map(([k, v]) => formatStatEntry(k, v).text).join(" · ");
-                  return `
-                  <div class="mini-link-card" data-jump-item="${escapeHtml(item.item_id)}" title="${escapeHtml(buildItemHoverTitle(item))}">
-                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                      ${renderItemIcon(item, "xs")}
-                      <div style="min-width:0;">
-                        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                          <span style="font-weight:600;font-size:12.5px;">${escapeHtml(item.name)}</span>
-                          ${exclusive ? '<span class="exclusive-tag">★ 專屬</span>' : ""}
-                        </div>
-                        ${topStats ? `<div class="muted-note" style="font-size:10.5px;">${escapeHtml(topStats)}</div>` : ""}
-                      </div>
-                    </div>
-                    <span class="muted-note" style="font-size:11px;flex-shrink:0;">查看 →</span>
-                  </div>`;
+            <div class="entity-card cat-${escapeHtml(it.category)} ${isSelected ? "selected" : ""}" data-select-item="${escapeHtml(it.item_id)}" title="${escapeHtml(buildItemHoverTitle(it))}">
+              <div class="mob-card-inner" style="display:flex;align-items:center;gap:10px;">
+                ${renderItemIcon(it, "md")}
+                <div style="min-width:0;flex:1;width:100%;">
+                  <div class="card-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(it.name)}</div>
+                  <div style="margin-top:3px;" class="mob-hide"><span class="cat-badge ${escapeHtml(it.category)}">${escapeHtml(it.category)}</span></div>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;" class="mob-hide">
+                ${statEntries.map(([k, v]) => {
+                  const f = formatStatEntry(k, v);
+                  return `<span class="stat-pill ${f.negative ? "neg" : ""}">${escapeHtml(f.text)}</span>`;
                 }).join("")}
               </div>
+              ${hasExcl ? `<div class="mob-hide"><span class="exclusive-tag">★ ${escapeHtml(it.conditional_bonus.trigger)}</span></div>` : ""}
+              ${it.passive_desc ? `<div class="muted-note mob-hide" style="font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(it.passive_desc)}</div>` : ""}
             </div>`;
         }).join("");
       }
-
-      const synRoutesHtml = (u.synergies || []).map(sn => {
-        const syn = state.maps.synByName.get(sn);
-        const tierStr = syn ? (syn.tiers || []).map(t => t.count).join(" / ") + " 人" : "";
-        const mates = state.units.filter(x => x.unit_id !== u.unit_id && (x.synergies || []).includes(sn));
-        return `
-          <div class="tier-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>
-              <span class="muted-note num">門檻: ${escapeHtml(tierStr)}</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;">
-              ${mates.map(m => {
-                const md = getUnitDisambig(m);
-                return `<span class="syn-chip clickable" data-jump-unit="${escapeHtml(m.unit_id)}">${renderUnitIcon(m, "mini")}${escapeHtml(m.name)}${md ? " (" + escapeHtml(roleShort(m.quality)) + ")" : ""} · ${m.cost}費</span>`;
-              }).join("") || '<span class="muted-note">獨立聯結</span>'}
-            </div>
-          </div>`;
-      }).join("");
-
-      body.innerHTML = `
-        <div class="inspector-section">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-              ${renderUnitIcon(u, "lg")}
-              <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                  <h3 style="margin:0;font-family:var(--font-serif);font-size:20px;color:var(--gold-bright);">${escapeHtml(u.name)}</h3>
-                  ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
-                  <span class="cost-badge cost-${u.cost} num">${u.cost} 費</span>
-                  <span class="role-badge role-${r}">${escapeHtml(u.quality)}</span>
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-gold btn-xs" id="btnInspAddUnit" data-add-unit="${escapeHtml(u.unit_id)}" type="button" style="flex-shrink:0;">+ 加入模擬器</button>
-          </div>
-          <div class="syn-chips">
-            ${(u.synergies || []).map(sn => `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`).join("")}
-          </div>
-        </div>
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title"><span>基礎屬性與星級成長</span><span class="muted-note">單位ID: ${escapeHtml(u.unit_id)}</span></h4>
-          <table class="stat-table num">
-            <thead><tr><th>屬性</th><th>1★</th><th>2★</th><th>3★</th></tr></thead>
-            <tbody>
-              <tr><td>氣血 (HP)</td><td>${formatNum(valAtStar(u.stats.hp, 1))}</td><td>${formatNum(valAtStar(u.stats.hp, 2))}</td><td>${formatNum(valAtStar(u.stats.hp, 3))}</td></tr>
-              <tr><td>攻擊 (ATK)</td><td>${formatNum(valAtStar(u.stats.atk, 1))}</td><td>${formatNum(valAtStar(u.stats.atk, 2))}</td><td>${formatNum(valAtStar(u.stats.atk, 3))}</td></tr>
-              <tr><td>最大俠氣</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 1))}</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 2))}</td><td>${formatNum(valAtStar(sk.mana ? sk.mana.max : 0, 3))}</td></tr>
-            </tbody>
-          </table>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
-            <span class="stat-pill muted num">防禦 ${formatNum(u.stats.def)}</span>
-            <span class="stat-pill muted num">攻速 ${u.stats.aspd}</span>
-            <span class="stat-pill muted num">射程 ${u.stats.range} 格</span>
-            <span class="stat-pill muted num">會心率 ${formatPct(u.stats.crit_rate)}</span>
-            <span class="stat-pill muted num">會心倍率 ${Math.round(baseCritDmg * 100)}%</span>
-          </div>
-        </div>
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">
-            <span>技能：${escapeHtml(sk.name || "無")}</span>
-            <span class="stat-pill gold">${escapeHtml(sk.type || "主動")} · 俠氣 ${manaInit} / ${escapeHtml(manaMaxText)}</span>
-          </h4>
-          <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;margin-bottom:9px;">${escapeHtml(sk.desc || "")}</div>
-          ${tiersHtml}
-        </div>
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title"><span>多流派神裝配置</span><span class="muted-note num">${builds.length ? builds.length + " 套流派" : "自動屬性適配"}</span></h4>
-          ${buildsHtml}
-        </div>
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">推薦聯結路線與同道弈子</h4>
-          ${synRoutesHtml}
-        </div>`;
-      return;
     }
 
-    if (sel.type === "item") {
-      const it = state.maps.itemById.get(sel.id);
-      if (!it) { body.innerHTML = '<div class="empty-state">請選擇裝備</div>'; return; }
-      typeLabel.textContent = "裝備透視";
-      const statEntries = collectItemStatEntries(it);
-      const cond = it.conditional_bonus || {};
-      const condStats = Object.entries(cond.stats || {});
+    renderItemDetailPanel();
+  }
 
-      // Bi-directional synthesis recipes
-      const ingredients = (it.recipe || []).map(ref => state.maps.itemById.get(ref) || state.maps.itemByName.get(ref) || { name: ref, item_id: null });
-      const buildsInto = state.maps.buildsInto.get(it.item_id) || [];
-      const hasAnyRecipe = ingredients.length > 0 || buildsInto.length > 0;
+  function renderItemDetailHtml(it) {
+    if (!it) return '<div class="empty-state">請選擇裝備</div>';
+    const statEntries = collectItemStatEntries(it);
+    const cond = it.conditional_bonus || {};
+    const condStats = Object.entries(cond.stats || {});
 
-      const bestUnits = getRecommendedUnitsForItem(it);
+    // Explicit recipe OR Family craft tree (初品 ↔ 成品)
+    const ingredients = (it.recipe || []).map(ref => state.maps.itemById.get(ref) || state.maps.itemByName.get(ref) || { name: ref, item_id: null });
+    const explicitBuildsInto = state.maps.buildsInto.get(it.item_id) || [];
 
-      body.innerHTML = `
-        <div class="inspector-section">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            ${renderItemIcon(it, "lg")}
-            <div style="min-width:0;flex:1;">
-              <h3 style="margin:0;font-family:var(--font-serif);font-size:19px;color:var(--gold-bright);">${escapeHtml(it.name)}</h3>
-              <div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span class="cat-badge ${escapeHtml(it.category)}">${escapeHtml(it.category)}</span>
-                <span class="muted-note num">${escapeHtml(it.item_id)}</span>
+    let craftTreeHtml = "";
+    if (ingredients.length > 0 || explicitBuildsInto.length > 0) {
+      craftTreeHtml = `
+        ${ingredients.length ? `
+          <div style="margin-bottom:8px;">
+            <div class="muted-note" style="margin-bottom:5px;">合成公式（點擊材料跳轉）：</div>
+            <div class="recipe-formula-row">
+              ${ingredients.map((ing, idx) => `
+                ${idx > 0 ? '<span class="recipe-op">+</span>' : ""}
+                <div class="recipe-node" ${ing.item_id ? `data-jump-item="${escapeHtml(ing.item_id)}"` : ""}>
+                  ${renderItemIcon(ing, "xs")}
+                  <span>${escapeHtml(ing.name)}</span>
+                </div>
+              `).join("")}
+              <span class="recipe-op">=</span>
+              <div class="recipe-node" style="border-color:var(--gold);cursor:default;">
+                ${renderItemIcon(it, "xs")}
+                <span style="color:var(--gold-bright);font-weight:700;">${escapeHtml(it.name)}</span>
               </div>
             </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;">
-            ${statEntries.map(([k, v]) => {
-              const f = formatStatEntry(k, v);
-              return `<span class="stat-pill ${f.negative ? "neg" : ""}">${escapeHtml(f.text)}</span>`;
-            }).join("") || '<span class="muted-note">無基礎屬性加成</span>'}
-          </div>
-        </div>
-
-        ${(it.passive_desc || it.passive_name) ? `
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">${escapeHtml(it.passive_name || "裝備效果")}</h4>
-          <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;">${escapeHtml(it.passive_desc || "")}</div>
-        </div>` : ""}
-
-        ${cond.trigger ? `
-        <div class="inspector-section" style="border-color:rgba(214,178,94,0.45);background:rgba(214,178,94,0.06);">
-          <h4 class="inspector-sec-title"><span>★ 專屬觸發條件</span><span class="exclusive-tag">${escapeHtml(cond.trigger)}</span></h4>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;">
-            ${condStats.map(([k, v]) => {
-              const f = formatStatEntry(k, v);
-              return `<span class="stat-pill gold">${escapeHtml(f.text)}</span>`;
-            }).join("")}
-          </div>
-        </div>` : ""}
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">雙向合成配方</h4>
-          ${!hasAnyRecipe ? `<div class="muted-note">目前圖鑑未收錄合成配方（可匯入自訂 JSON 補充，系統將自動渲染「[圖示A] + [圖示B] = [成品圖示]」公式）</div>` : `
-            ${ingredients.length ? `
-              <div style="margin-bottom:8px;">
-                <div class="muted-note" style="margin-bottom:5px;">合成公式（點擊材料跳轉）：</div>
-                <div class="recipe-formula-row">
-                  ${ingredients.map((ing, idx) => `
-                    ${idx > 0 ? '<span class="recipe-op">+</span>' : ""}
-                    <div class="recipe-node" ${ing.item_id ? `data-jump-item="${escapeHtml(ing.item_id)}"` : ""} title="${escapeHtml(ing.item_id ? buildItemHoverTitle(ing) : ing.name)}">
-                      ${renderItemIcon(ing, "xs")}
-                      <span>${escapeHtml(ing.name)}</span>
-                    </div>
-                  `).join("")}
-                  <span class="recipe-op">=</span>
-                  <div class="recipe-node" style="border-color:var(--gold);cursor:default;">
-                    ${renderItemIcon(it, "xs")}
-                    <span style="color:var(--gold-bright);font-weight:700;">${escapeHtml(it.name)}</span>
-                  </div>
-                </div>
-              </div>` : ""}
-            ${buildsInto.length ? `
-              <div>
-                <div class="muted-note" style="margin-bottom:5px;">可合成為以下成品裝備（點擊跳轉）：</div>
-                ${buildsInto.map(res => {
-                  const resIngs = (res.recipe || []).map(ref => state.maps.itemById.get(ref) || state.maps.itemByName.get(ref) || { name: ref, item_id: null });
-                  return `
-                    <div class="recipe-formula-row">
-                      ${resIngs.length ? resIngs.map((ing, idx) => `
-                        ${idx > 0 ? '<span class="recipe-op">+</span>' : ""}
-                        <div class="recipe-node" ${ing.item_id ? `data-jump-item="${escapeHtml(ing.item_id)}"` : ""} title="${escapeHtml(ing.item_id ? buildItemHoverTitle(ing) : ing.name)}">
-                          ${renderItemIcon(ing, "xs")}
-                          <span>${escapeHtml(ing.name)}</span>
-                        </div>
-                      `).join("") : `
-                        <div class="recipe-node">${renderItemIcon(it, "xs")}<span>${escapeHtml(it.name)}</span></div>
-                      `}
-                      <span class="recipe-op">=</span>
-                      <div class="recipe-node" data-jump-item="${escapeHtml(res.item_id)}" title="${escapeHtml(buildItemHoverTitle(res))}" style="border-color:rgba(192,132,252,0.5);">
-                        ${renderItemIcon(res, "xs")}
-                        <span style="font-weight:600;">${escapeHtml(res.name)}</span>
-                      </div>
-                    </div>`;
-                }).join("")}
-              </div>` : ""}
-          `}
-        </div>
-
-        <div class="inspector-section">
-          <h4 class="inspector-sec-title">最適合攜帶的弈子（點擊跳轉）</h4>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            ${bestUnits.map(({ unit, exclusive }) => {
-              const dis = getUnitDisambig(unit);
-              const r = roleShort(unit.quality);
+          </div>` : ""}
+        ${explicitBuildsInto.length ? `
+          <div>
+            <div class="muted-note" style="margin-bottom:5px;">可合成為以下成品裝備：</div>
+            <div class="craft-branch-list">
+              ${explicitBuildsInto.map(res => `
+                <div class="craft-branch-node" data-jump-item="${escapeHtml(res.item_id)}">
+                  ${renderItemIcon(res, "xs")}
+                  <span style="font-size:12px;font-weight:600;">${escapeHtml(res.name)}</span>
+                </div>`).join("")}
+            </div>
+          </div>` : ""}`;
+    } else if (it.category === "初品裝備") {
+      const familyCompleted = state.items.filter(x =>
+        x.category === "成品裝備" && getItemCraftComponents(x).components.some(c => c.item_id === it.item_id)
+      );
+      craftTreeHtml = familyCompleted.length ? `
+        <div class="craft-tree-box">
+          <div class="muted-note">同系進階路線（${escapeHtml(it.name)} → 4 種成品神裝，點擊查看）：</div>
+          <div class="craft-branch-list">
+            ${familyCompleted.map(res => {
+              const topStat = collectItemStatEntries(res).slice(0, 1).map(([k, v]) => formatStatEntry(k, v).text).join("");
               return `
-                <div class="mini-link-card" data-jump-unit="${escapeHtml(unit.unit_id)}">
-                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                    ${renderUnitIcon(unit, "xs")}
-                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;">
-                      <span style="font-weight:600;">${escapeHtml(unit.name)}</span>
-                      ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
-                      ${exclusive ? '<span class="exclusive-tag">★ 專屬</span>' : ""}
-                    </div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                    <span class="role-badge role-${r}">${r}</span>
-                    <span class="cost-badge cost-${unit.cost} num">${unit.cost}費</span>
+                <div class="craft-branch-node" data-jump-item="${escapeHtml(res.item_id)}" title="${escapeHtml(buildItemHoverTitle(res))}">
+                  ${renderItemIcon(res, "xs")}
+                  <div style="min-width:0;">
+                    <div style="font-size:12px;font-weight:700;color:var(--text-main);">${escapeHtml(res.name)}</div>
+                    ${topStat ? `<div class="muted-note" style="font-size:10px;">${escapeHtml(topStat)}</div>` : ""}
                   </div>
                 </div>`;
             }).join("")}
           </div>
-        </div>`;
+        </div>` : '<div class="muted-note">暫無對應進階裝備。</div>';
+    } else if (it.category === "成品裝備") {
+      const craft = getItemCraftComponents(it);
+      const baseComp = craft.components[0];
+      const siblings = baseComp
+        ? state.items.filter(x => x.category === "成品裝備" && x.item_id !== it.item_id && getItemCraftComponents(x).components.some(c => c.item_id === baseComp.item_id))
+        : [];
+      craftTreeHtml = baseComp ? `
+        <div class="craft-tree-box">
+          <div class="muted-note">所需初品胚子 → 成品路線：</div>
+          <div class="recipe-formula-row">
+            <div class="recipe-node" data-jump-item="${escapeHtml(baseComp.item_id)}">
+              ${renderItemIcon(baseComp, "xs")}
+              <span>${escapeHtml(baseComp.name)}（初品）</span>
+            </div>
+            <span class="recipe-op">→</span>
+            <div class="recipe-node" style="border-color:var(--gold);cursor:default;">
+              ${renderItemIcon(it, "xs")}
+              <span style="color:var(--gold-bright);font-weight:700;">${escapeHtml(it.name)}</span>
+            </div>
+          </div>
+          ${siblings.length ? `
+            <div class="muted-note" style="font-size:11px;">同初品其他進階分支：</div>
+            <div class="craft-branch-list">
+              ${siblings.map(sib => `
+                <div class="craft-branch-node" data-jump-item="${escapeHtml(sib.item_id)}">
+                  ${renderItemIcon(sib, "xs")}
+                  <span style="font-size:11.5px;font-weight:600;">${escapeHtml(sib.name)}</span>
+                </div>`).join("")}
+            </div>` : ""}
+        </div>` : '<div class="muted-note">未歸屬初品胚子系列。</div>';
+    } else {
+      craftTreeHtml = '<div class="muted-note">「前塵舊物」為特殊傳承裝備，無法由初品裝備合成（部分可觸發專屬聯結／弈子效果）。</div>';
     }
+
+    // Best units: merge unit_builds core matches + affinity scoring
+    const buildHits = [];
+    const seenUids = new Set();
+    for (const u of state.units) {
+      const bm = getUnitBuildMatchLevel(it, u);
+      if (bm.level === 2) {
+        seenUids.add(u.unit_id);
+        buildHits.push({ unit: u, exclusive: !!(cond.trigger && doesTriggerMatchUnit(cond.trigger, u)), buildName: bm.buildName, score: 2000 + scoreItemForUnit(it, u).score });
+      }
+    }
+    const affUnits = getRecommendedUnitsForItem(it)
+      .filter(x => !seenUids.has(x.unit.unit_id))
+      .map(x => ({ ...x, buildName: "" }));
+    const bestUnits = buildHits.sort((a, b) => b.score - a.score).concat(affUnits).slice(0, 8);
+
+    return `
+      <div class="inspector-section">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+          ${renderItemIcon(it, "lg")}
+          <div style="min-width:0;flex:1;">
+            <h3 style="margin:0;font-family:var(--font-serif);font-size:19px;color:var(--gold-bright);">${escapeHtml(it.name)}</h3>
+            <div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="cat-badge ${escapeHtml(it.category)}">${escapeHtml(it.category)}</span>
+              <span class="muted-note num">${escapeHtml(it.item_id)}</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${statEntries.map(([k, v]) => {
+            const f = formatStatEntry(k, v);
+            return `<span class="stat-pill ${f.negative ? "neg" : ""}">${escapeHtml(f.text)}</span>`;
+          }).join("") || '<span class="muted-note">無基礎屬性加成</span>'}
+        </div>
+      </div>
+
+      ${(it.passive_desc || it.passive_name) ? `
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title">${escapeHtml(it.passive_name || "被動與特效")}</h4>
+        <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;">${escapeHtml(it.passive_desc || "")}</div>
+      </div>` : ""}
+
+      ${cond.trigger ? `
+      <div class="inspector-section" style="border-color:rgba(214,178,94,0.45);background:rgba(214,178,94,0.06);">
+        <h4 class="inspector-sec-title"><span>★ 專屬觸發條件</span><span class="exclusive-tag">${escapeHtml(cond.trigger)}</span></h4>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${condStats.map(([k, v]) => {
+            const f = formatStatEntry(k, v);
+            return `<span class="stat-pill gold">${escapeHtml(f.text)}</span>`;
+          }).join("")}
+        </div>
+      </div>` : ""}
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title">初品 ↔ 成品 雙向合成樹狀公式</h4>
+        ${craftTreeHtml}
+      </div>
+
+      <div class="inspector-section">
+        <h4 class="inspector-sec-title"><span>最適配穿戴的弈子（點擊跳轉）</span>${renderSourceBadge(state.recommendations.source_type)}</h4>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${bestUnits.map(({ unit, exclusive, buildName }) => {
+            const dis = getUnitDisambig(unit);
+            const r = roleShort(unit.quality);
+            return `
+              <div class="mini-link-card" data-jump-unit="${escapeHtml(unit.unit_id)}">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  ${renderUnitIcon(unit, "xs")}
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-weight:600;">${escapeHtml(unit.name)}</span>
+                      ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
+                      ${exclusive ? '<span class="exclusive-tag">★ 專屬</span>' : ""}
+                    </div>
+                    ${buildName ? `<div class="muted-note" style="font-size:10.5px;">流派核心：${escapeHtml(buildName)}</div>` : ""}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                  <span class="role-badge role-${r}">${r}</span>
+                  <span class="cost-badge cost-${unit.cost} num">${unit.cost}費</span>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderItemDetailPanel() {
+    const it = state.maps.itemById.get(state.itemEncy.selectedId);
+    const html = renderItemDetailHtml(it);
+    const desktopBody = document.getElementById("itemDetailBody");
+    const desktopMeta = document.getElementById("itemDetailMeta");
+    if (desktopBody) desktopBody.innerHTML = html;
+    if (desktopMeta) desktopMeta.textContent = it ? `${it.name} · ${it.category}` : "點擊左側裝備查看";
+    if (state.mobileSheet.open && state.mobileSheet.kind === "item") {
+      const mBody = document.getElementById("mobileDetailBody");
+      const mTitle = document.getElementById("mobileDetailTitle");
+      if (mBody) mBody.innerHTML = html;
+      if (mTitle) mTitle.textContent = it ? `${it.name}（${it.category}）` : "裝備詳情";
+    }
+  }
+
+  // === Tab 1C: Variables / Augments Encyclopedia ===
+  const VAR_TIERS = ["", "銀", "金", "彩"];
+  const VAR_CATEGORIES = ["", "經濟", "戰力", "轉職", "特殊規則"];
+  const VARIABLES_SCHEMA_SAMPLE = `[
+  {
+    "var_id": "var_001",
+    "name": "範例變數名稱",
+    "tier": "金",
+    "category": "戰力",
+    "desc": "全體我方弈子獲得額外效果描述。",
+    "best_for_synergies": ["山河永固", "甲士"]
+  }
+]`;
+
+  function renderVariablesTab() {
+    const tierWrap = document.getElementById("varTierChips");
+    if (tierWrap) {
+      tierWrap.innerHTML = '<span class="chip-label">階級</span>' + VAR_TIERS.map(t => {
+        const active = state.varEncy.tier === t ? "active" : "";
+        return `<button class="filter-chip ${active}" data-var-tier="${escapeHtml(t)}" type="button">${escapeHtml(t ? t + "階" : "全部")}</button>`;
+      }).join("");
+    }
+    const catWrap = document.getElementById("varCatChips");
+    if (catWrap) {
+      catWrap.innerHTML = '<span class="chip-label">分類</span>' + VAR_CATEGORIES.map(c => {
+        const active = state.varEncy.category === c ? "active" : "";
+        return `<button class="filter-chip ${active}" data-var-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部")}</button>`;
+      }).join("");
+    }
+
+    const bodyEl = document.getElementById("variablesBody");
+    const metaEl = document.getElementById("varsMeta");
+    if (!bodyEl) return;
+
+    if (state.variables.length === 0) {
+      if (metaEl) metaEl.textContent = "0 筆變數（待匯入）";
+      bodyEl.innerHTML = `
+        <div class="var-coming-soon">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="stat-pill gold" style="margin-bottom:6px;">預留擴展模組 · VARIABLES_DATA = []</span>
+              <h3 style="margin:4px 0 0;font-family:var(--font-serif);font-size:21px;color:var(--gold-bright);">變數圖鑑資料收錄中（Coming Soon）</h3>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-jade" id="btnImportVariablesHero" type="button">📥 匯入變數 JSON（Import variables.json）</button>
+              <button class="btn" id="btnCopyVarTemplate" type="button">📋 複製 JSON 模板</button>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--text-sub);line-height:1.6;">
+            本頁專門用於收錄《燕雲十六聲》江湖弈的「局內變數／奇遇／強化符文（Augments）」。上方篩選器框架已預先串接完成（支援「銀／金／彩」階級、「經濟／戰力／轉職／特殊規則」分類、適配聯結與關鍵字搜尋）。日後只要匯入整理好的 <code>data/variables.json</code>，無需修改網頁即可直接顯示與檢索！
+          </div>
+          <div>
+            <div class="muted-note" style="margin-bottom:6px;font-weight:700;">標準 <code>data/variables.json</code> 陣列欄位結構預覽：</div>
+            <pre class="var-schema-pre">${escapeHtml(VARIABLES_SCHEMA_SAMPLE)}</pre>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const q = normalizeSearch(state.varEncy.search.trim());
+    const filtered = state.variables.filter(v => {
+      if (state.varEncy.tier && v.tier !== state.varEncy.tier) return false;
+      if (state.varEncy.category && v.category !== state.varEncy.category) return false;
+      if (state.varEncy.synergy && !(v.best_for_synergies || []).includes(state.varEncy.synergy)) return false;
+      if (q) {
+        const hay = normalizeSearch([v.name, v.tier, v.category, v.desc, ...(v.best_for_synergies || [])].join(" "));
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (metaEl) metaEl.textContent = `${filtered.length} / ${state.variables.length} 筆變數`;
+    if (filtered.length === 0) {
+      bodyEl.innerHTML = '<div class="panel empty-state">沒有符合篩選條件的變數或強化符文</div>';
+      return;
+    }
+
+    bodyEl.innerHTML = `
+      <div class="var-grid">
+        ${filtered.map(v => {
+          const tierCls = v.tier ? `var-tier-${escapeHtml(v.tier)}` : "";
+          const synsHtml = (v.best_for_synergies || []).map(sn =>
+            `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`
+          ).join("");
+          return `
+            <article class="var-card ${tierCls}">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                <h3 style="margin:0;font-family:var(--font-serif);font-size:17px;color:var(--text-main);">${escapeHtml(v.name || v.var_id)}</h3>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  ${v.tier ? `<span class="var-tier-pill ${escapeHtml(v.tier)}">${escapeHtml(v.tier)}</span>` : ""}
+                  ${v.category ? `<span class="stat-pill muted">${escapeHtml(v.category)}</span>` : ""}
+                </div>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-sub);line-height:1.55;white-space:pre-line;">${escapeHtml(v.desc || "")}</div>
+              ${synsHtml ? `<div class="syn-chips" style="margin-top:auto;padding-top:4px;">${synsHtml}</div>` : ""}
+            </article>`;
+        }).join("")}
+      </div>`;
+  }
+
+  // === Mobile Slide-Up Bottom Sheets ===
+  function openMobileDetailSheet(kind, id) {
+    state.mobileSheet = { open: true, kind, id };
+    const backdrop = document.getElementById("mobileDetailSheet");
+    if (backdrop) backdrop.classList.add("open");
+    if (kind === "unit") renderUnitDetailPanel();
+    else if (kind === "item") renderItemDetailPanel();
+  }
+
+  function closeMobileDetailSheet() {
+    state.mobileSheet.open = false;
+    const backdrop = document.getElementById("mobileDetailSheet");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function openMobileSimSheet(mode, slotId) {
+    state.mobileSimSheet = {
+      open: true,
+      mode: mode || "pickUnit",
+      slotId: slotId || null,
+      search: "",
+      cost: "",
+      syn: ""
+    };
+    const backdrop = document.getElementById("mobileSimSheet");
+    if (backdrop) backdrop.classList.add("open");
+    renderMobileSimSheet();
+  }
+
+  function closeMobileSimSheet() {
+    state.mobileSimSheet.open = false;
+    const backdrop = document.getElementById("mobileSimSheet");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function renderMobileSimSheet() {
+    if (!state.mobileSimSheet.open) return;
+    const titleEl = document.getElementById("mobileSimSheetTitle");
+    const subEl = document.getElementById("mobileSimSheetSub");
+    const bodyEl = document.getElementById("mobileSimSheetBody");
+    if (!bodyEl) return;
+
+    if (state.mobileSimSheet.mode === "editSlot") {
+      const slot = state.sim.team.find(s => s.slotId === state.mobileSimSheet.slotId);
+      if (!slot) { closeMobileSimSheet(); return; }
+      const u = state.maps.unitById.get(slot.unit_id);
+      if (titleEl) titleEl.textContent = `${u ? u.name : "弈子"} (${slot.star}★)`;
+      if (subEl) subEl.textContent = u ? `${u.cost}費 · ${u.quality} · ${(u.synergies || []).join(" / ")}` : "";
+
+      const eqCards = [0, 1, 2].map(idx => {
+        const iid = slot.items[idx];
+        const it = iid ? state.maps.itemById.get(iid) : null;
+        return `
+          <button class="btn ${it ? "btn-gold" : ""}" data-mob-slot-equip="${slot.slotId}:${idx}" type="button" style="flex:1;flex-direction:column;min-height:68px;padding:6px;gap:4px;">
+            ${it ? renderItemIcon(it, "sm") : '<span style="font-size:18px;color:var(--text-muted);">＋</span>'}
+            <span style="font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it ? escapeHtml(it.name) : `裝備槽 ${idx + 1}`}</span>
+          </button>`;
+      }).join("");
+
+      bodyEl.innerHTML = `
+        <div class="inspector-section">
+          <div class="inspector-sec-title">星級切換</div>
+          <div style="display:flex;gap:8px;">
+            ${[1, 2, 3].map(st => `<button class="btn ${slot.star === st ? "btn-gold" : ""}" data-mob-set-star="${slot.slotId}:${st}" type="button" style="flex:1;justify-content:center;">${st}★</button>`).join("")}
+          </div>
+        </div>
+        <div class="inspector-section">
+          <div class="inspector-sec-title">裝備配置（點擊換裝／補裝）</div>
+          <div style="display:flex;gap:8px;">${eqCards}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-jade" data-mob-jump-unit="${escapeHtml(u.unit_id)}" type="button" style="flex:1;justify-content:center;">查看弈子攻略</button>
+          <button class="btn btn-danger" data-mob-remove-slot="${slot.slotId}" type="button" style="flex:1;justify-content:center;">移出棋盤 ✕</button>
+        </div>`;
+      return;
+    }
+
+    // mode === "pickUnit"
+    if (titleEl) titleEl.textContent = `部署弈子至隊伍 (${state.sim.team.length}/10)`;
+    if (subEl) subEl.textContent = "點擊任意弈子立即加入空位";
+    const q = normalizeSearch((state.mobileSimSheet.search || "").trim());
+    const pool = state.units
+      .filter(u => {
+        if (state.mobileSimSheet.cost && String(u.cost) !== state.mobileSimSheet.cost) return false;
+        if (state.mobileSimSheet.syn && !(u.synergies || []).includes(state.mobileSimSheet.syn)) return false;
+        if (q) {
+          const hay = normalizeSearch([u.name, u.quality, ...(u.synergies || [])].join(" "));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .slice()
+      .sort((a, b) => (b.cost - a.cost) || a.unit_id.localeCompare(b.unit_id));
+
+    bodyEl.innerHTML = `
+      <input id="mobSimUnitSearch" class="input" type="text" value="${escapeHtml(state.mobileSimSheet.search)}" placeholder="搜尋弈子名稱或聯結...">
+      <div class="chip-group">
+        ${["", "1", "2", "3", "4", "5"].map(c => `<button class="filter-chip ${state.mobileSimSheet.cost === c ? "active" : ""}" data-mob-pick-cost="${c}" type="button">${c ? c + "費" : "全部"}</button>`).join("")}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;">
+        ${pool.map(u => `
+          <button class="mob-slot-card cost-${u.cost}" data-mob-add-unit="${escapeHtml(u.unit_id)}" type="button" style="min-height:78px;">
+            <span class="mob-slot-star num">${u.cost}費</span>
+            ${renderUnitIcon(u, "sm")}
+            <span class="mob-slot-name">${escapeHtml(u.name)}</span>
+          </button>`).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合弈子</div>'}
+      </div>`;
   }
 
   // === Tab 2: Live Synergy Engine & Stat Calculator ===
@@ -28890,6 +30108,7 @@ const EMBEDDED_TIER_LISTS = {
 
     const result = [];
     for (const [synName, count] of counts.entries()) {
+      if (count <= 0) continue; // 0-count unactivated synergies remain hidden
       const syn = state.maps.synByName.get(synName);
       if (!syn) continue;
       const tiers = (syn.tiers || []).slice().sort((a, b) => a.count - b.count);
@@ -28912,9 +30131,17 @@ const EMBEDDED_TIER_LISTS = {
     result.sort((a, b) => {
       const aAct = a.activeTier ? 1 : 0;
       const bAct = b.activeTier ? 1 : 0;
-      if (aAct !== bAct) return bAct - aAct;
-      if (b.count !== a.count) return b.count - a.count;
-      return a.syn.name.localeCompare(b.syn.name, "zh-Hant");
+      if (aAct !== bAct) return bAct - aAct; // Activated synergies always on top
+      if (aAct && bAct) {
+        if (b.activeTier.count !== a.activeTier.count) return b.activeTier.count - a.activeTier.count;
+        if (b.count !== a.count) return b.count - a.count;
+      } else {
+        const progA = a.nextTier ? (a.count / Math.max(1, a.nextTier.count)) : 0;
+        const progB = b.nextTier ? (b.count / Math.max(1, b.nextTier.count)) : 0;
+        if (Math.abs(progB - progA) > 0.0001) return progB - progA; // Unactivated sorted by completion %
+        if (b.count !== a.count) return b.count - a.count;
+      }
+      return compareSynergiesCanonical(a.syn, b.syn);
     });
 
     return result;
@@ -29259,7 +30486,12 @@ const EMBEDDED_TIER_LISTS = {
   }
 
   function renderSimulator() {
-    document.getElementById("simTabLabel").textContent = `隊伍編成與數值模擬器 (${state.sim.team.length}/10)`;
+    document.getElementById("simTabLabel").textContent = `隊伍模擬器 (${state.sim.team.length}/10)`;
+    const mobBadge = document.getElementById("mobSimBadge");
+    if (mobBadge) {
+      mobBadge.style.display = state.sim.team.length > 0 ? "inline-flex" : "none";
+      mobBadge.textContent = String(state.sim.team.length);
+    }
 
     // Ensure valid selectedSlotId
     if (state.sim.selectedSlotId && !state.sim.team.some(s => s.slotId === state.sim.selectedSlotId)) {
@@ -29285,6 +30517,42 @@ const EMBEDDED_TIER_LISTS = {
     document.getElementById("kpiTotalDps").textContent = formatNum(totalDps);
     document.getElementById("kpiTotalEhp").textContent = formatNum(totalEhp);
     document.getElementById("kpiTotalHp").textContent = formatNum(totalHp);
+
+    // 0. Mobile 2x5 Compact Roster Grid
+    const mobGrid = document.getElementById("simMobileSlotsGrid");
+    if (mobGrid) {
+      const orderedMob = state.sim.team.slice().sort((a, b) => (a.row * 10 + a.col) - (b.row * 10 + b.col));
+      const cellsHtml = [];
+      for (let i = 0; i < 10; i++) {
+        const slot = orderedMob[i];
+        if (!slot) {
+          cellsHtml.push(`
+            <button class="mob-slot-card empty" data-mob-open-add="1" type="button" title="點擊部署弈子">
+              <span style="font-size:18px;line-height:1;">＋</span>
+              <span style="font-size:10px;">空位</span>
+            </button>`);
+        } else {
+          const u = state.maps.unitById.get(slot.unit_id);
+          const isSel = state.sim.selectedSlotId === slot.slotId;
+          const pips = [0, 1, 2].map(eqIdx => {
+            const iid = slot.items[eqIdx];
+            const it = iid ? state.maps.itemById.get(iid) : null;
+            if (!it) return '<span class="mob-eq-pip"></span>';
+            const src = it.icon || `assets/items/${it.item_id}.webp`;
+            return `<span class="mob-eq-pip filled"><img src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" onerror="this.style.display='none';"></span>`;
+          }).join("");
+          cellsHtml.push(`
+            <button class="mob-slot-card cost-${u ? u.cost : 1} ${isSel ? "selected" : ""}" data-mob-edit-slot="${escapeHtml(slot.slotId)}" type="button">
+              <span class="mob-slot-star num">${slot.star}★</span>
+              ${renderUnitIcon(u, "xs")}
+              <span class="mob-slot-name">${escapeHtml(u ? u.name : "?")}</span>
+              <span class="mob-slot-eq-pips">${pips}</span>
+            </button>`);
+        }
+      }
+      mobGrid.innerHTML = cellsHtml.join("");
+    }
+    if (state.mobileSimSheet.open) renderMobileSimSheet();
 
     // 1. 4x7 Hex Board
     const hexBoardEl = document.getElementById("simHexBoard");
@@ -30984,10 +32252,13 @@ const EMBEDDED_TIER_LISTS = {
         : '<span class="muted-note" style="font-size:11px;">主C／主坦核心神裝已具備或無急缺。</span>';
 
       return `
-        <article class="advisor-card path-ceiling">
+        <article class="advisor-card path-ceiling" data-advisor-card-idx="0">
           <div class="advisor-card-head">
             <div style="min-width:0;">
-              <span class="advisor-dir-tag">👑 方向一：順風上限 / 最佳契合</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="advisor-dir-tag" style="margin-bottom:0;">👑 方向一：順風上限 / 最佳契合</span>
+                ${renderSourceBadge(state.recommendations.source_type)}
+              </div>
               <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
               <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${cp.target_level} 人口</div>
             </div>
@@ -31044,10 +32315,13 @@ const EMBEDDED_TIER_LISTS = {
       }).join("");
 
       return `
-        <article class="advisor-card path-tempo">
+        <article class="advisor-card path-tempo" data-advisor-card-idx="1">
           <div class="advisor-card-head">
             <div style="min-width:0;">
-              <span class="advisor-dir-tag">🔥 方向二：低費穩血 / 追三節奏</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="advisor-dir-tag" style="margin-bottom:0;">🔥 方向二：低費穩血 / 追三節奏</span>
+                ${renderSourceBadge(state.recommendations.source_type)}
+              </div>
               <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
               <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${cp.target_level} 人口</div>
             </div>
@@ -31110,10 +32384,13 @@ const EMBEDDED_TIER_LISTS = {
         : `<span class="muted-note" style="font-size:11px;">${escapeHtml(pr.key_swap_steps || "保留場上現有坦克與散件，直接重搜救場體系穩住血量。")}</span>`;
 
       return `
-        <article class="advisor-card path-rescue">
+        <article class="advisor-card path-rescue" data-advisor-card-idx="2">
           <div class="advisor-card-head">
             <div style="min-width:0;">
-              <span class="advisor-dir-tag">🛡 方向三：逆風救場 / 中期重洗</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="advisor-dir-tag" style="margin-bottom:0;">🛡 方向三：逆風救場 / 中期重洗</span>
+                ${renderSourceBadge(state.recommendations.source_type)}
+              </div>
               <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
               <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 最少替換保分</div>
             </div>
@@ -31149,11 +32426,19 @@ const EMBEDDED_TIER_LISTS = {
       return renderAdvisorUnitChip(u, cls, tag, true);
     }
 
+    const mobDirTabsHtml = `
+      <div class="advisor-mobile-tabs" id="advisorMobTabs">
+        <button class="adv-mob-tab ${state.sim.advisorMobileDir === 0 ? "active" : ""}" data-advisor-mob-dir="0" type="button">👑 順風上限</button>
+        <button class="adv-mob-tab ${state.sim.advisorMobileDir === 1 ? "active" : ""}" data-advisor-mob-dir="1" type="button">🔥 追三節奏</button>
+        <button class="adv-mob-tab ${state.sim.advisorMobileDir === 2 ? "active" : ""}" data-advisor-mob-dir="2" type="button">🛡 逆風救場</button>
+      </div>`;
+
     body.innerHTML = [
       benchBarHtml,
       radarHtml,
       emptyGuideHtml,
-      '<div class="advisor-paths">',
+      mobDirTabsHtml,
+      '<div class="advisor-paths" id="advisorPathsScroll">',
       renderCeilingCard(dirs.ceiling),
       renderTempoCard(dirs.tempo),
       renderRescueCard(dirs.rescue),
@@ -31431,6 +32716,7 @@ const EMBEDDED_TIER_LISTS = {
               <div class="comp-badges">
                 <span class="stat-pill gold num">${cp.target_level} 人口</span>
                 <span class="stat-pill ${catBadgeCls}">${escapeHtml(cpCat)}</span>
+                ${renderSourceBadge(cp.source_type || state.recommendations.source_type, cp.reference_url, cp.reference_title)}
               </div>
             </div>
             <button class="btn btn-gold btn-xs" data-load-comp="${escapeHtml(cp.comp_id)}" type="button" style="flex-shrink:0;">⚡ 一鍵載入至模擬器</button>
@@ -31610,7 +32896,7 @@ const EMBEDDED_TIER_LISTS = {
     }).join("");
 
     titleEl.textContent = activePersp.title || activePersp.short_label;
-    descEl.textContent = activePersp.description || "";
+    descEl.innerHTML = `${escapeHtml(activePersp.description || "")} ${renderSourceBadge(state.tierLists.meta && state.tierLists.meta.source_type)}`;
 
     const q = normalizeSearch((state.tier.search || "").trim());
     const tierOrder = ["T0", "T1", "T2", "T3"];
@@ -31689,6 +32975,7 @@ const EMBEDDED_TIER_LISTS = {
     let nextSyns = state.synergies;
     let nextRecs = state.recommendations;
     let nextTiers = state.tierLists;
+    let nextVars = state.variables;
     const updatedParts = [];
     const errors = [];
 
@@ -31720,12 +33007,14 @@ const EMBEDDED_TIER_LISTS = {
           if (Array.isArray(data.items)) { nextItems = data.items; updatedParts.push(`items(${data.items.length})`); matched = true; }
           if (Array.isArray(data.units)) { nextUnits = data.units; updatedParts.push(`units(${data.units.length})`); matched = true; }
           if (Array.isArray(data.synergies)) { nextSyns = data.synergies; updatedParts.push(`synergies(${data.synergies.length})`); matched = true; }
+          if (Array.isArray(data.variables)) { nextVars = data.variables; updatedParts.push(`variables(${data.variables.length})`); matched = true; }
           if (data.recommendations && typeof data.recommendations === "object") {
             nextRecs = data.recommendations;
             updatedParts.push(`recommendations`);
             matched = true;
           } else if (Array.isArray(data.unit_builds) || Array.isArray(data.team_comps)) {
             nextRecs = {
+              source_type: data.source_type || nextRecs.source_type,
               unit_builds: Array.isArray(data.unit_builds) ? data.unit_builds : nextRecs.unit_builds,
               team_comps: Array.isArray(data.team_comps) ? data.team_comps : nextRecs.team_comps
             };
@@ -31750,17 +33039,20 @@ const EMBEDDED_TIER_LISTS = {
           continue;
         }
         const first = data[0] || {};
-        if (first.perspective_id && first.tiers) {
+        if (first.var_id || fname.includes("variable") || (importTargetTab === "variables" && (data.length === 0 || first.tier || first.best_for_synergies))) {
+          nextVars = data;
+          updatedParts.push(`變數(${data.length})`);
+        } else if (first.perspective_id && first.tiers) {
           nextTiers = { meta: state.tierLists.meta || {}, groups: state.tierLists.groups || [], perspectives: data };
           updatedParts.push(`強度榜(${data.length}榜)`);
         } else if (first.item_id || (fname.includes("item") && !first.unit_id && !first.synergy_id)) {
           nextItems = data;
           updatedParts.push(`裝備(${data.length})`);
         } else if (first.unit_id && first.builds) {
-          nextRecs = { unit_builds: data, team_comps: nextRecs.team_comps };
+          nextRecs = { source_type: nextRecs.source_type, unit_builds: data, team_comps: nextRecs.team_comps };
           updatedParts.push(`出裝(${data.length})`);
         } else if (first.comp_id) {
-          nextRecs = { unit_builds: nextRecs.unit_builds, team_comps: data };
+          nextRecs = { source_type: nextRecs.source_type, unit_builds: nextRecs.unit_builds, team_comps: data };
           updatedParts.push(`陣容(${data.length})`);
         } else if (first.unit_id || (fname.includes("unit") && !first.item_id && !first.synergy_id)) {
           nextUnits = data;
@@ -31773,8 +33065,12 @@ const EMBEDDED_TIER_LISTS = {
         }
       }
 
+      const targetTab = importTargetTab;
+      importTargetTab = null;
+
       if (updatedParts.length > 0) {
-        loadData(nextItems, nextUnits, nextSyns, nextRecs, nextTiers, false);
+        loadData(nextItems, nextUnits, nextSyns, nextRecs, nextTiers, false, nextVars);
+        if (targetTab) switchTab(targetTab);
         showToast(`已熱更新資料：${updatedParts.join("、")}`, "success");
       }
       if (errors.length > 0) {
@@ -31796,7 +33092,9 @@ const EMBEDDED_TIER_LISTS = {
   }
 
   function renderAll() {
-    renderEncyclopedia();
+    renderUnitsTab();
+    renderItemsTab();
+    renderVariablesTab();
     renderSimulator();
     renderComps();
     renderTierList();
@@ -31804,12 +33102,14 @@ const EMBEDDED_TIER_LISTS = {
 
   function switchTab(tabName) {
     state.activeTab = tabName;
-    document.querySelectorAll(".tab-btn").forEach(btn => {
+    document.querySelectorAll(".tab-btn, .mob-nav-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tabName);
     });
     document.querySelectorAll(".tab-view").forEach(sec => {
       sec.classList.toggle("active", sec.id === "tab-" + tabName);
     });
+    closeMobileDetailSheet();
+    closeMobileSimSheet();
   }
 
   // === Drag & Drop State & Listeners ===
@@ -31947,13 +33247,34 @@ const EMBEDDED_TIER_LISTS = {
       return;
     }
 
-    const tabBtn = t.closest(".tab-btn");
+    const tabBtn = t.closest(".tab-btn, .mob-nav-btn");
     if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
 
     if (t.closest("#btnImportJson")) {
+      importTargetTab = null;
       const inp = document.getElementById("jsonImportInput");
       inp.value = "";
       inp.click();
+      return;
+    }
+
+    if (t.closest("#btnImportVariables, #btnImportVariablesHero")) {
+      importTargetTab = "variables";
+      const inp = document.getElementById("jsonImportInput");
+      inp.value = "";
+      inp.click();
+      return;
+    }
+
+    if (t.closest("#btnCopyVarTemplate")) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(VARIABLES_SCHEMA_SAMPLE).then(
+          () => showToast("已複製 variables.json 範本格式到剪貼簿！", "success"),
+          () => showToast("複製失敗，請手動選取範本內容。", "error")
+        );
+      } else {
+        showToast("請手動選取下方 JSON 範本複製。", "error");
+      }
       return;
     }
 
@@ -31971,73 +33292,127 @@ const EMBEDDED_TIER_LISTS = {
       else if (kind === "synergies") downloadJson("synergies.json", state.synergies);
       else if (kind === "recommendations") downloadJson("recommendations.json", state.recommendations);
       else if (kind === "tier_lists") downloadJson("tier_lists.json", state.tierLists);
-      else downloadJson("all_data.json", { items: state.items, units: state.units, synergies: state.synergies, recommendations: state.recommendations, tier_lists: state.tierLists });
+      else if (kind === "variables") downloadJson("variables.json", state.variables);
+      else downloadJson("all_data.json", { items: state.items, units: state.units, synergies: state.synergies, recommendations: state.recommendations, tier_lists: state.tierLists, variables: state.variables });
       showToast(`已匯出 ${kind === "all" ? "all_data.json" : kind + ".json"}`, "success");
       return;
     }
 
     if (t.closest("#btnResetData")) {
-      loadData(EMBEDDED_ITEMS, EMBEDDED_UNITS, EMBEDDED_SYNERGIES, EMBEDDED_RECOMMENDATIONS, EMBEDDED_TIER_LISTS, false);
+      loadData(EMBEDDED_ITEMS, EMBEDDED_UNITS, EMBEDDED_SYNERGIES, EMBEDDED_RECOMMENDATIONS, EMBEDDED_TIER_LISTS, false, VARIABLES_DATA);
       showToast("已重設為內建初始資料。", "success");
       return;
     }
 
-    // Tab 1 Filters
-    const costChip = t.closest("[data-cost]");
-    if (costChip) {
-      state.ency.cost = costChip.dataset.cost;
-      renderEncyclopedia();
+    // Tab 1A: Units Encyclopedia Filters
+    const unitCostChip = t.closest("[data-unit-cost]");
+    if (unitCostChip) {
+      state.unitEncy.cost = unitCostChip.dataset.unitCost;
+      renderUnitsTab();
       return;
     }
-    const roleChip = t.closest("[data-role]");
-    if (roleChip) {
-      state.ency.role = roleChip.dataset.role;
-      renderEncyclopedia();
+    const unitRoleChip = t.closest("[data-unit-role]");
+    if (unitRoleChip) {
+      state.unitEncy.role = unitRoleChip.dataset.unitRole;
+      renderUnitsTab();
       return;
     }
-    const catChip = t.closest("[data-cat]");
-    if (catChip) {
-      state.ency.category = catChip.dataset.cat;
-      renderEncyclopedia();
+    const unitSynBtn = t.closest("[data-unit-syn]");
+    if (unitSynBtn) {
+      const sn = unitSynBtn.dataset.unitSyn || "";
+      state.unitEncy.synergy = (sn && state.unitEncy.synergy === sn) ? "" : sn;
+      renderUnitsTab();
       return;
     }
-    if (t.closest("#btnClearEncyFilters")) {
-      state.ency.search = "";
-      state.ency.cost = "";
-      state.ency.role = "";
-      state.ency.synergy = "";
-      state.ency.category = "";
-      document.getElementById("encySearch").value = "";
-      document.getElementById("encySynSelect").value = "";
-      renderEncyclopedia();
+    if (t.closest("#btnClearUnitSyn")) {
+      state.unitEncy.synergy = "";
+      renderUnitsTab();
+      return;
+    }
+    if (t.closest("#btnMobileSynExpand")) {
+      state.unitEncy.mobileSynExpanded = !state.unitEncy.mobileSynExpanded;
+      renderUnitsTab();
+      return;
+    }
+    if (t.closest("#btnClearUnitFilters")) {
+      state.unitEncy.search = "";
+      state.unitEncy.cost = "";
+      state.unitEncy.role = "";
+      state.unitEncy.synergy = "";
+      const us = document.getElementById("unitSearch");
+      if (us) us.value = "";
+      renderUnitsTab();
       return;
     }
 
-    // Left synergy rail click (toggle filter + inspect synergy)
-    const synItem = t.closest(".syn-rail-item");
-    if (synItem) {
-      const sn = synItem.dataset.syn;
-      state.ency.synergy = state.ency.synergy === sn ? "" : sn;
-      document.getElementById("encySynSelect").value = state.ency.synergy;
-      state.ency.selected = { type: "synergy", id: sn };
-      renderEncyclopedia();
+    // Tab 1B: Items Encyclopedia Filters
+    const itemCatBtn = t.closest("[data-item-cat]");
+    if (itemCatBtn) {
+      state.itemEncy.category = itemCatBtn.dataset.itemCat || "";
+      renderItemsTab();
+      return;
+    }
+    const itemStatBtn = t.closest("[data-item-stat]");
+    if (itemStatBtn) {
+      state.itemEncy.statFilter = itemStatBtn.dataset.itemStat || "";
+      renderItemsTab();
+      return;
+    }
+    if (t.closest("#btnClearItemFilters")) {
+      state.itemEncy.search = "";
+      state.itemEncy.category = "";
+      state.itemEncy.statFilter = "";
+      const is = document.getElementById("itemSearch");
+      if (is) is.value = "";
+      renderItemsTab();
       return;
     }
 
-    // Select Unit / Item in center or jump in inspector
+    // Tab 1C: Variables Encyclopedia Filters
+    const varTierBtn = t.closest("[data-var-tier]");
+    if (varTierBtn) {
+      state.varEncy.tier = varTierBtn.dataset.varTier || "";
+      renderVariablesTab();
+      return;
+    }
+    const varCatBtn = t.closest("[data-var-cat]");
+    if (varCatBtn) {
+      state.varEncy.category = varCatBtn.dataset.varCat || "";
+      renderVariablesTab();
+      return;
+    }
+    if (t.closest("#btnClearVarFilters")) {
+      state.varEncy.search = "";
+      state.varEncy.tier = "";
+      state.varEncy.category = "";
+      state.varEncy.synergy = "";
+      const vs = document.getElementById("varSearch");
+      if (vs) vs.value = "";
+      const vsyn = document.getElementById("varSynSelect");
+      if (vsyn) vsyn.value = "";
+      renderVariablesTab();
+      return;
+    }
+
+    // Select Unit / Jump Unit -> Units Encyclopedia (with Mobile Bottom Sheet)
     const selUnit = t.closest("[data-select-unit], [data-jump-unit]");
     if (selUnit) {
       const uid = selUnit.dataset.selectUnit || selUnit.dataset.jumpUnit;
-      state.ency.selected = { type: "unit", id: uid };
-      state.ency.selectedBuildIdx = 0;
-      renderEncyclopedia();
+      const isJump = !!selUnit.dataset.jumpUnit;
+      state.unitEncy.selectedId = uid;
+      state.unitEncy.selectedBuildIdx = 0;
+      if (isJump && state.activeTab !== "units") switchTab("units");
+      renderUnitsTab();
+      if (window.innerWidth <= 767) {
+        openMobileDetailSheet("unit", uid);
+      }
       return;
     }
 
     const buildTabBtn = t.closest("[data-build-idx]");
     if (buildTabBtn) {
-      state.ency.selectedBuildIdx = Number(buildTabBtn.dataset.buildIdx) || 0;
-      renderInspector();
+      state.unitEncy.selectedBuildIdx = Number(buildTabBtn.dataset.buildIdx) || 0;
+      renderUnitDetailPanel();
       return;
     }
 
@@ -32085,10 +33460,12 @@ const EMBEDDED_TIER_LISTS = {
 
     const compJumpBtn = t.closest("[data-comp-jump-unit]");
     if (compJumpBtn) {
-      state.ency.selected = { type: "unit", id: compJumpBtn.dataset.compJumpUnit };
-      state.ency.selectedBuildIdx = 0;
-      switchTab("encyclopedia");
-      renderEncyclopedia();
+      const uid = compJumpBtn.dataset.compJumpUnit;
+      state.unitEncy.selectedId = uid;
+      state.unitEncy.selectedBuildIdx = 0;
+      switchTab("units");
+      renderUnitsTab();
+      if (window.innerWidth <= 767) openMobileDetailSheet("unit", uid);
       return;
     }
 
@@ -32149,37 +33526,126 @@ const EMBEDDED_TIER_LISTS = {
       const [entType, entId] = (tierJumpBtn.dataset.tierJump || "").split("|");
       hideEquipTooltip();
       if (entType === "unit") {
-        state.ency.selected = { type: "unit", id: entId };
-        state.ency.selectedBuildIdx = 0;
+        state.unitEncy.selectedId = entId;
+        state.unitEncy.selectedBuildIdx = 0;
+        switchTab("units");
+        renderUnitsTab();
+        if (window.innerWidth <= 767) openMobileDetailSheet("unit", entId);
       } else if (entType === "item") {
-        state.ency.selected = { type: "item", id: entId };
+        state.itemEncy.selectedId = entId;
+        switchTab("items");
+        renderItemsTab();
+        if (window.innerWidth <= 767) openMobileDetailSheet("item", entId);
       } else if (entType === "synergy") {
         const syn = state.maps.synById.get(entId);
         if (syn) {
-          state.ency.selected = { type: "synergy", id: syn.name };
-          state.ency.synergy = syn.name;
-          const esyn = document.getElementById("encySynSelect");
-          if (esyn) esyn.value = syn.name;
+          state.unitEncy.synergy = syn.name;
+          switchTab("units");
+          renderUnitsTab();
         }
       }
-      switchTab("encyclopedia");
-      renderEncyclopedia();
       return;
     }
+
     const selItem = t.closest("[data-select-item], [data-jump-item]");
     if (selItem) {
       const iid = selItem.dataset.selectItem || selItem.dataset.jumpItem;
-      state.ency.selected = { type: "item", id: iid };
-      renderEncyclopedia();
+      const isJump = !!selItem.dataset.jumpItem;
+      state.itemEncy.selectedId = iid;
+      if (isJump && state.activeTab !== "items") switchTab("items");
+      renderItemsTab();
+      if (window.innerWidth <= 767) {
+        openMobileDetailSheet("item", iid);
+      }
       return;
     }
+
     const jumpSyn = t.closest("[data-jump-syn]");
     if (jumpSyn) {
       const sn = jumpSyn.dataset.jumpSyn;
-      state.ency.selected = { type: "synergy", id: sn };
-      state.ency.synergy = sn;
-      document.getElementById("encySynSelect").value = sn;
-      renderEncyclopedia();
+      state.unitEncy.synergy = sn;
+      switchTab("units");
+      renderUnitsTab();
+      return;
+    }
+
+    // Mobile Bottom Sheet controls
+    if (t.id === "mobileDetailSheet" || t.closest("#btnCloseMobileDetail")) {
+      closeMobileDetailSheet();
+      return;
+    }
+    if (t.id === "mobileSimSheet" || t.closest("#btnCloseMobileSimSheet")) {
+      closeMobileSimSheet();
+      return;
+    }
+    if (t.closest("#btnMobAddUnit") || t.closest("[data-mob-open-add]")) {
+      openMobileSimSheet("pickUnit", null);
+      return;
+    }
+    const mobEditSlotBtn = t.closest("[data-mob-edit-slot]");
+    if (mobEditSlotBtn) {
+      const sid = mobEditSlotBtn.dataset.mobEditSlot;
+      state.sim.selectedSlotId = sid;
+      openMobileSimSheet("editSlot", sid);
+      renderSimulator();
+      return;
+    }
+    const mobPickCostBtn = t.closest("[data-mob-pick-cost]");
+    if (mobPickCostBtn) {
+      state.mobileSimSheet.cost = mobPickCostBtn.dataset.mobPickCost || "";
+      renderMobileSimSheet();
+      return;
+    }
+    const mobAddUnitBtn = t.closest("[data-mob-add-unit]");
+    if (mobAddUnitBtn) {
+      if (addUnitToTeam(mobAddUnitBtn.dataset.mobAddUnit)) {
+        if (state.sim.team.length >= 10) closeMobileSimSheet();
+      }
+      return;
+    }
+    const mobSetStarBtn = t.closest("[data-mob-set-star]");
+    if (mobSetStarBtn) {
+      const [sid, stStr] = (mobSetStarBtn.dataset.mobSetStar || "").split(":");
+      const slot = state.sim.team.find(s => s.slotId === sid);
+      if (slot) {
+        slot.star = Number(stStr) || 1;
+        renderSimulator();
+      }
+      return;
+    }
+    const mobSlotEquipBtn = t.closest("[data-mob-slot-equip]");
+    if (mobSlotEquipBtn) {
+      const [sid, idxStr] = (mobSlotEquipBtn.dataset.mobSlotEquip || "").split(":");
+      closeMobileSimSheet();
+      openEquipModal(sid, Number(idxStr) || 0);
+      return;
+    }
+    const mobJumpUnitBtn = t.closest("[data-mob-jump-unit]");
+    if (mobJumpUnitBtn) {
+      const uid = mobJumpUnitBtn.dataset.mobJumpUnit;
+      closeMobileSimSheet();
+      state.unitEncy.selectedId = uid;
+      state.unitEncy.selectedBuildIdx = 0;
+      switchTab("units");
+      renderUnitsTab();
+      if (window.innerWidth <= 767) openMobileDetailSheet("unit", uid);
+      return;
+    }
+    const mobRemoveSlotBtn = t.closest("[data-mob-remove-slot]");
+    if (mobRemoveSlotBtn) {
+      removeSlotById(mobRemoveSlotBtn.dataset.mobRemoveSlot);
+      closeMobileSimSheet();
+      return;
+    }
+    const advMobDirBtn = t.closest("[data-advisor-mob-dir]");
+    if (advMobDirBtn) {
+      const idx = Number(advMobDirBtn.dataset.advisorMobDir) || 0;
+      state.sim.advisorMobileDir = idx;
+      document.querySelectorAll("[data-advisor-mob-dir]").forEach(b => b.classList.toggle("active", Number(b.dataset.advisorMobDir) === idx));
+      const card = document.querySelector(`[data-advisor-card-idx="${idx}"]`);
+      if (card && card.scrollIntoView) {
+        card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
       return;
     }
 
@@ -32418,9 +33884,21 @@ const EMBEDDED_TIER_LISTS = {
   });
 
   // Input listeners
-  document.getElementById("encySearch").addEventListener("input", (e) => {
-    state.ency.search = e.target.value;
-    renderEncyclopedia();
+  document.getElementById("unitSearch").addEventListener("input", (e) => {
+    state.unitEncy.search = e.target.value;
+    renderUnitsTab();
+  });
+  document.getElementById("itemSearch").addEventListener("input", (e) => {
+    state.itemEncy.search = e.target.value;
+    renderItemsTab();
+  });
+  document.getElementById("varSearch").addEventListener("input", (e) => {
+    state.varEncy.search = e.target.value;
+    renderVariablesTab();
+  });
+  document.getElementById("varSynSelect").addEventListener("change", (e) => {
+    state.varEncy.synergy = e.target.value;
+    renderVariablesTab();
   });
 
   document.getElementById("compsSearch").addEventListener("input", (e) => {
@@ -32439,11 +33917,6 @@ const EMBEDDED_TIER_LISTS = {
   document.getElementById("tierSearch").addEventListener("input", (e) => {
     state.tier.search = e.target.value;
     renderTierList();
-  });
-  document.getElementById("encySynSelect").addEventListener("change", (e) => {
-    state.ency.synergy = e.target.value;
-    if (e.target.value) state.ency.selected = { type: "synergy", id: e.target.value };
-    renderEncyclopedia();
   });
 
   document.getElementById("simLineupName").addEventListener("input", (e) => {
@@ -32469,17 +33942,33 @@ const EMBEDDED_TIER_LISTS = {
     state.sim.modal.search = e.target.value;
     renderEquipModal();
   });
+  document.getElementById("mobileSimSheetBody").addEventListener("input", (e) => {
+    if (e.target && e.target.id === "mobSimUnitSearch") {
+      state.mobileSimSheet.search = e.target.value;
+      const pos = e.target.selectionStart;
+      renderMobileSimSheet();
+      const inp = document.getElementById("mobSimUnitSearch");
+      if (inp) {
+        inp.focus();
+        try { inp.setSelectionRange(pos, pos); } catch (err) {}
+      }
+    }
+  });
   document.getElementById("jsonImportInput").addEventListener("change", (e) => {
     handleJsonImport(e.target.files);
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.sim.modal.open) closeEquipModal();
+    if (e.key === "Escape") {
+      if (state.sim.modal.open) closeEquipModal();
+      if (state.mobileSheet.open) closeMobileDetailSheet();
+      if (state.mobileSimSheet.open) closeMobileSimSheet();
+    }
   });
 
   // === Boot ===
   initTheme();
-  loadData(EMBEDDED_ITEMS, EMBEDDED_UNITS, EMBEDDED_SYNERGIES, EMBEDDED_RECOMMENDATIONS, EMBEDDED_TIER_LISTS, true);
+  loadData(EMBEDDED_ITEMS, EMBEDDED_UNITS, EMBEDDED_SYNERGIES, EMBEDDED_RECOMMENDATIONS, EMBEDDED_TIER_LISTS, true, VARIABLES_DATA);
 })();
 </script>
 </body>
