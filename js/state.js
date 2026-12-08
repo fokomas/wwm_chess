@@ -231,6 +231,8 @@ export const state = {
   sim: {
     lineupName: "自訂陣容",
     team: [], // [{ slotId, unit_id, star, row, col, items: [null, null, null] }]
+    summonPlacements: {}, // { [summonId]: { row, col } }
+    dismissedSummons: [], // summonId[] manually removed from board
     basePopCap: 10,
     nextSlotSeq: 1,
     selectedSlotId: null,
@@ -247,6 +249,9 @@ export const state = {
     benchItems: [], // loose component item_id list on bench
     advisorCollapsed: false,
     advisorMobileDir: 0,
+    pinnedAdvisorCompId: null,
+    lastTopAdvisorCompId: null,
+    lastTopAdvisorMissingIds: [],
     lastAdvisorSnapshot: null,
     modal: {
       open: false,

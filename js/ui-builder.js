@@ -16,7 +16,8 @@ import {
   renderUnitIcon,
   roleShort,
   sanitizeUrl,
-  showToast
+  showToast,
+  valAtStar
 } from "./state.js";
 import {
   computeActiveSynergies,
@@ -26,7 +27,9 @@ import {
   findEmptyHexForUnit,
   getItemGrantedSynergy,
   getItemPopBonus,
-  scoreItemForUnit
+  getUnitCopyLimitState,
+  scoreItemForUnit,
+  syncSummonPlacements
 } from "./calc.js";
 import { renderTacticalAdvisor } from "./advisor.js";
 
@@ -34,15 +37,51 @@ function getCurrentPopState() {
   return computePopulationState(computeActiveSynergies());
 }
 
-// === Hex Board & Slot Helpers ===
+// === Hex Board, Star & Summon Placement Helpers ===
 export function getSlotAtHex(row, col) {
   return state.sim.team.find(s => s.row === row && s.col === col) || null;
+}
+
+export function getPlacedSummonIdAtHex(row, col) {
+  const placements = state.sim.summonPlacements || {};
+  for (const [sid, pos] of Object.entries(placements)) {
+    if (pos && pos.row === row && pos.col === col) return sid;
+  }
+  return null;
+}
+
+export function setSlotStar(slotId, nextStar) {
+  const slot = state.sim.team.find(s => s.slotId === slotId);
+  if (!slot) return;
+  const clamped = Math.max(1, Math.min(3, Number(nextStar) || 1));
+  const u = state.maps.unitById.get(slot.unit_id);
+
+  let mergedCount = 0;
+  if (clamped >= 3) {
+    const others = state.sim.team.filter(s => s.unit_id === slot.unit_id && s.slotId !== slot.slotId);
+    if (others.length > 0) {
+      mergedCount = others.length;
+      state.sim.team = state.sim.team.filter(s => s.unit_id !== slot.unit_id || s.slotId === slot.slotId);
+    }
+  }
+  slot.star = clamped;
+  state.sim.selectedSlotId = slot.slotId;
+  renderSimulator();
+  if (mergedCount > 0) {
+    showToast(`「${u ? u.name : "弈子"}」已升至 3★，已自動合併移除其餘 ${mergedCount} 隻同名弈子（3★ 場上限 1 隻）。`, "success");
+  }
 }
 
 export function placeUnitAtHex(unitId, row, col) {
   const u = state.maps.unitById.get(unitId);
   if (!u) return false;
   const existingAtTarget = getSlotAtHex(row, col);
+  const copyLimit = getUnitCopyLimitState(unitId, existingAtTarget ? existingAtTarget.slotId : null);
+  if (!copyLimit.canAdd) {
+    showToast(`無法加入「${u.name}」：${copyLimit.reason}`, "error");
+    return false;
+  }
+
   if (existingAtTarget) {
     existingAtTarget.unit_id = unitId;
     existingAtTarget.star = 1;
@@ -51,11 +90,19 @@ export function placeUnitAtHex(unitId, row, col) {
     showToast(`已將 (${row + 1}排${col + 1}列) 替換為「${u.name}」`, "success");
     return true;
   }
+
   const pop = getCurrentPopState();
-  if (state.sim.team.length >= pop.maxCap) {
+  if (pop.current >= pop.maxCap) {
     showToast(`隊伍人口已達上限 (${pop.current}/${pop.maxCap})，請先移除一名弈子或提升人口上限。`, "error");
     return false;
   }
+
+  // If a summon occupies (row, col), relocate it cleanly to another empty hex
+  const occupyingSummonId = getPlacedSummonIdAtHex(row, col);
+  if (occupyingSummonId && state.sim.summonPlacements) {
+    delete state.sim.summonPlacements[occupyingSummonId];
+  }
+
   const newSlot = {
     slotId: "slot_" + (state.sim.nextSlotSeq++),
     unit_id: unitId,
@@ -64,7 +111,14 @@ export function placeUnitAtHex(unitId, row, col) {
     col,
     items: [null, null, null]
   };
+  if (!state.sim.pinnedAdvisorCompId && state.sim.lastTopAdvisorCompId && (state.sim.lastTopAdvisorMissingIds || []).includes(unitId)) {
+    state.sim.pinnedAdvisorCompId = state.sim.lastTopAdvisorCompId;
+  }
   state.sim.team.push(newSlot);
+  if (occupyingSummonId) {
+    const newPos = findEmptyHexForUnit(null, true);
+    if (newPos) state.sim.summonPlacements[occupyingSummonId] = newPos;
+  }
   state.sim.selectedSlotId = newSlot.slotId;
   renderSimulator();
   return true;
@@ -78,11 +132,79 @@ export function moveOrSwapHex(fromSlotId, toRow, toCol) {
   if (dst) {
     dst.row = src.row;
     dst.col = src.col;
+  } else {
+    const dstSummonId = getPlacedSummonIdAtHex(toRow, toCol);
+    if (dstSummonId && state.sim.summonPlacements) {
+      state.sim.summonPlacements[dstSummonId] = { row: src.row, col: src.col };
+    }
   }
   src.row = toRow;
   src.col = toCol;
   state.sim.selectedSlotId = src.slotId;
   renderSimulator();
+}
+
+export function moveOrSwapSummonHex(summonId, toRow, toCol) {
+  if (!state.sim.summonPlacements || !state.sim.summonPlacements[summonId]) return;
+  const srcPos = state.sim.summonPlacements[summonId];
+  if (srcPos.row === toRow && srcPos.col === toCol) return;
+
+  const dstUnit = getSlotAtHex(toRow, toCol);
+  if (dstUnit) {
+    dstUnit.row = srcPos.row;
+    dstUnit.col = srcPos.col;
+  } else {
+    const dstSummonId = getPlacedSummonIdAtHex(toRow, toCol);
+    if (dstSummonId && dstSummonId !== summonId) {
+      state.sim.summonPlacements[dstSummonId] = { row: srcPos.row, col: srcPos.col };
+    }
+  }
+  state.sim.summonPlacements[summonId] = { row: toRow, col: toCol };
+  renderSimulator();
+}
+
+export function deploySummonToBoard(summonId) {
+  const activeSyns = computeActiveSynergies();
+  const computedSlots = state.sim.team.map(slot => ({ slot, calc: computeSlotStats(slot, activeSyns) }));
+  const summons = computeSummonUnits(activeSyns, computedSlots);
+  const sm = summons.find(s => s.id === summonId);
+  if (!sm) return false;
+  if (!sm.placeable) {
+    showToast(`【${sm.name}】為戰鬥中觸發之不可擺位召喚單位，無法放置於棋盤格上。`, "error");
+    return false;
+  }
+  if (state.sim.summonPlacements && state.sim.summonPlacements[summonId]) {
+    return true;
+  }
+  const pop = computePopulationState(activeSyns);
+  if (sm.popCost > 0 && pop.current + sm.popCost > pop.maxCap) {
+    showToast(`人口已達上限 (${pop.current}/${pop.maxCap})，無法上陣【${sm.name}】（佔 ${sm.popCost} 人口）！`, "error");
+    return false;
+  }
+  const pos = findEmptyHexForUnit(null, sm.preferFront);
+  if (!pos) {
+    showToast("棋盤已無空位可擺放召喚單位。", "error");
+    return false;
+  }
+  if (!state.sim.summonPlacements) state.sim.summonPlacements = {};
+  state.sim.summonPlacements[summonId] = pos;
+  state.sim.dismissedSummons = (state.sim.dismissedSummons || []).filter(id => id !== summonId);
+  renderSimulator();
+  showToast(`已將召喚單位【${sm.name}】部署至第${pos.row + 1}排${pos.col + 1}列${sm.popCost ? `（+${sm.popCost} 人口）` : ""}`, "success");
+  return true;
+}
+
+export function removeSummonFromBoard(summonId) {
+  if (!state.sim.summonPlacements || !state.sim.summonPlacements[summonId]) return;
+  delete state.sim.summonPlacements[summonId];
+  if (!Array.isArray(state.sim.dismissedSummons)) state.sim.dismissedSummons = [];
+  if (!state.sim.dismissedSummons.includes(summonId)) {
+    state.sim.dismissedSummons.push(summonId);
+  }
+  hideEquipTooltip();
+  renderSimulator();
+  const isMuYuan = summonId === "summon_muyuan";
+  showToast(isMuYuan ? "已將【木鳶】移出棋盤（已用人口 -1）。" : "已將召喚單位移出棋盤（可於下方卡片重新擺位）。");
 }
 
 export function equipItemToSlot(slotId, itemId, preferredIdx) {
@@ -97,23 +219,28 @@ export function equipItemToSlot(slotId, itemId, preferredIdx) {
   const popAdd = getItemPopBonus(it);
   const hasNativeSyn = !!(grantedSyn && u && (u.synergies || []).includes(grantedSyn));
   const hasOtherEmblemSyn = !!(grantedSyn && slot.items.some((otherId, k) => {
-    if (k === idx || !otherId) return false;
+    if (!otherId) return false;
+    if (preferredIdx != null && k === idx) return false;
     const otherIt = state.maps.itemById.get(otherId);
     return otherIt && getItemGrantedSynergy(otherIt) === grantedSyn;
   }));
+
+  // Hard block on emblem conflict: keep warning toast and abort without equipping
+  if (grantedSyn && (hasNativeSyn || hasOtherEmblemSyn)) {
+    showToast(
+      hasNativeSyn
+        ? `提示：「${u ? u.name : "該弈子"}」原本已擁有【${grantedSyn}】聯結，禁止重複穿戴【${it.name}】！`
+        : `提示：「${u ? u.name : "該弈子"}」已穿戴同款【${grantedSyn}】代面，禁止重複穿戴！`,
+      "error"
+    );
+    return false;
+  }
 
   slot.items[idx] = itemId;
   state.sim.selectedSlotId = slotId;
   renderSimulator();
 
-  if (grantedSyn && (hasNativeSyn || hasOtherEmblemSyn)) {
-    showToast(
-      hasNativeSyn
-        ? `提示：「${u ? u.name : "該弈子"}」原本已擁有【${grantedSyn}】聯結，穿戴【${it.name}】不會重複計算人數！`
-        : `提示：「${u ? u.name : "該弈子"}」已穿戴同款【${grantedSyn}】代面，不會重複計算聯結人數！`,
-      "error"
-    );
-  } else if (grantedSyn) {
+  if (grantedSyn) {
     showToast(`已為「${u ? u.name : ""}」穿戴【${it.name}】，額外獲得【${grantedSyn}】聯結！`, "success");
   } else if (popAdd > 0) {
     showToast(`已為「${u ? u.name : ""}」穿戴【${it.name}】，陣容人口上限即時 +${popAdd}！`, "success");
@@ -167,6 +294,81 @@ export function showEquipTooltip(itemId, unitId, x, y) {
   positionEquipTooltip(x, y);
 }
 
+export function showUnitTooltip(unitId, slotId, x, y) {
+  const tip = document.getElementById("globalEquipTooltip");
+  const u = unitId ? state.maps.unitById.get(unitId) : null;
+  if (!tip || !u) return;
+
+  const slot = slotId ? state.sim.team.find(s => s.slotId === slotId) : null;
+  const activeSyns = slot ? computeActiveSynergies() : null;
+  const calc = slot ? computeSlotStats(slot, activeSyns) : null;
+  const star = slot ? (slot.star || 1) : 1;
+  const dis = getUnitDisambig(u);
+  const r = roleShort(u.quality);
+  const sk = u.skill || {};
+  const manaInit = sk.mana && sk.mana.initial != null ? sk.mana.initial : 0;
+  const manaMax = sk.mana ? valAtStar(sk.mana.max, star) : 0;
+
+  const synList = calc && calc.emblemInfo
+    ? Array.from(calc.emblemInfo.effectiveSynergies)
+    : (u.synergies || []);
+  const grantedSet = new Set(calc && calc.emblemInfo ? calc.emblemInfo.grantedSynergies.map(g => g.synName) : []);
+
+  const statsBlock = calc
+    ? `
+      <div class="unit-tip-stats num">
+        <div><span class="muted-note">氣血 HP</span><strong>${formatNum(calc.final.hp)}</strong></div>
+        <div><span class="muted-note">攻擊 ATK</span><strong>${formatNum(calc.final.atk)}</strong></div>
+        <div><span class="muted-note">防禦 / 攻速</span><strong>${formatNum(calc.final.def)} / ${calc.final.aspd.toFixed(2)}</strong></div>
+        <div><span class="muted-note">估算秒傷</span><strong style="color:var(--gold-bright);">${formatNum(calc.final.estDps)}</strong></div>
+        <div><span class="muted-note">有效生命</span><strong style="color:var(--jade-text);">${formatNum(calc.final.ehp)}</strong></div>
+        <div><span class="muted-note">射程 / 俠氣</span><strong>${calc.final.range}格 / ${formatNum(calc.final.maxMana)}</strong></div>
+      </div>`
+    : `
+      <div class="unit-tip-stats num">
+        <div><span class="muted-note">1★ / 2★ 氣血</span><strong>${formatNum(valAtStar(u.stats.hp, 1))} / ${formatNum(valAtStar(u.stats.hp, 2))}</strong></div>
+        <div><span class="muted-note">1★ / 2★ 攻擊</span><strong>${formatNum(valAtStar(u.stats.atk, 1))} / ${formatNum(valAtStar(u.stats.atk, 2))}</strong></div>
+        <div><span class="muted-note">防禦 / 攻速</span><strong>${formatNum(u.stats.def)} / ${escapeHtml(u.stats.aspd)}</strong></div>
+        <div><span class="muted-note">射程</span><strong>${escapeHtml(u.stats.range)} 格</strong></div>
+        <div><span class="muted-note">俠氣</span><strong>${escapeHtml(manaInit)} / ${formatNum(manaMax)}</strong></div>
+        <div><span class="muted-note">會心率</span><strong>${formatPct(u.stats.crit_rate)}</strong></div>
+      </div>`;
+
+  const posTag = slot ? `${slot.row < 2 ? "前" : "後"}${slot.row + 1}-${slot.col + 1}` : "";
+  const eqHtml = calc && calc.equippedItems.length > 0
+    ? `<div class="unit-tip-eq-row">${calc.equippedItems.map(it =>
+        `<span class="stat-pill muted" style="font-size:10px;display:inline-flex;align-items:center;gap:3px;">${renderItemIcon(it, "xs")}${escapeHtml(it.name)}</span>`
+      ).join("")}</div>`
+    : "";
+
+  const skillDesc = String(sk.desc || "").trim();
+  const shortSkillDesc = skillDesc.length > 110 ? skillDesc.slice(0, 110) + "…" : skillDesc;
+
+  tip.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      ${renderUnitIcon(u, "sm")}
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span style="font-weight:700;font-size:13px;color:var(--gold-bright);">${escapeHtml(u.name)}</span>
+          ${slot ? `<span class="stat-pill gold num" style="font-size:10px;padding:0 5px;">${star}★</span>` : ""}
+          ${dis ? `<span class="disambig-badge" style="font-size:9.5px;">${escapeHtml(dis)}</span>` : ""}
+        </div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">
+          ${Number(u.cost) || 1}費 · ${escapeHtml(r)}・${escapeHtml(u.quality ? u.quality.slice(2) : "")}${posTag ? ` · 站位 ${escapeHtml(posTag)}` : ""}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+      ${synList.map(sn => `<span class="syn-chip ${grantedSet.has(sn) ? "lit" : ""}" style="font-size:10px;padding:1px 6px;">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}${grantedSet.has(sn) ? " ✦" : ""}</span>`).join("")}
+    </div>
+    ${statsBlock}
+    ${sk.name ? `<div style="font-size:11px;color:var(--text-sub);line-height:1.45;"><strong style="color:var(--gold);">技能【${escapeHtml(sk.name)}】：</strong>${escapeHtml(shortSkillDesc)}</div>` : ""}
+    ${eqHtml}
+  `;
+  tip.classList.add("visible");
+  positionEquipTooltip(x, y);
+}
+
 export function positionEquipTooltip(x, y) {
   const tip = document.getElementById("globalEquipTooltip");
   if (!tip || !tip.classList.contains("visible")) return;
@@ -176,6 +378,9 @@ export function positionEquipTooltip(x, y) {
   let top = y - rect.height - 10;
   if (left + rect.width > window.innerWidth - 10) left = Math.max(10, x - rect.width - pad);
   if (top < 10) top = y + 16;
+  if (top + rect.height > window.innerHeight - 10) {
+    top = Math.max(10, window.innerHeight - rect.height - 10);
+  }
   tip.style.left = left + "px";
   tip.style.top = top + "px";
 }
@@ -325,12 +530,15 @@ export function renderMobileSimSheet() {
       ${["", "1", "2", "3", "4", "5"].map(c => `<button class="filter-chip ${state.mobileSimSheet.cost === c ? "active" : ""}" data-mob-pick-cost="${c}" type="button">${c ? c + "費" : "全部"}</button>`).join("")}
     </div>
     <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;">
-      ${pool.map(u => `
-        <button class="mob-slot-card cost-${u.cost}" data-mob-add-unit="${escapeHtml(u.unit_id)}" type="button" style="min-height:78px;">
-          <span class="mob-slot-star num">${u.cost}費</span>
+      ${pool.map(u => {
+        const limit = getUnitCopyLimitState(u.unit_id);
+        return `
+        <button class="mob-slot-card cost-${Number(u.cost) || 1} ${!limit.canAdd ? "is-limit-reached" : ""}" data-mob-add-unit="${escapeHtml(u.unit_id)}" type="button" ${!limit.canAdd ? `disabled title="${escapeHtml(limit.reason)}"` : ""} style="min-height:78px;">
+          <span class="mob-slot-star num">${!limit.canAdd ? escapeHtml(limit.shortLabel) : `${u.cost}費`}</span>
           ${renderUnitIcon(u, "sm")}
           <span class="mob-slot-name">${escapeHtml(u.name)}</span>
-        </button>`).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合弈子</div>'}
+        </button>`;
+      }).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合弈子</div>'}
     </div>`;
 }
 
@@ -343,12 +551,15 @@ export function renderSimulator() {
   }
 
   const activeSyns = computeActiveSynergies();
-  const pop = computePopulationState(activeSyns);
   const computedSlots = state.sim.team.map(slot => ({
     slot,
     calc: computeSlotStats(slot, activeSyns)
   }));
-  const summons = computeSummonUnits(activeSyns, computedSlots);
+  const summons = syncSummonPlacements(activeSyns, computedSlots);
+  const pop = computePopulationState(activeSyns);
+
+  const simWorkspace = document.querySelector(".sim-workspace");
+  if (simWorkspace) simWorkspace.classList.toggle("advisor-collapsed", !!state.sim.advisorCollapsed);
 
   const simTabLbl = document.getElementById("simTabLabel");
   if (simTabLbl) simTabLbl.textContent = `隊伍模擬器 (${pop.current}/${pop.maxCap})`;
@@ -365,9 +576,11 @@ export function renderSimulator() {
     totalHp += c.calc.final.hp;
   }
   for (const sm of summons) {
-    totalDps += sm.final.estDps;
-    totalEhp += sm.final.ehp;
-    totalHp += sm.final.hp;
+    if (!sm.placeable || sm.isPlaced) {
+      totalDps += sm.final.estDps;
+      totalEhp += sm.final.ehp;
+      totalHp += sm.final.hp;
+    }
   }
 
   const kpiPop = document.getElementById("kpiPop");
@@ -392,7 +605,8 @@ export function renderSimulator() {
     const srcText = pop.sources.length
       ? `（含 ${pop.sources.map(s => `${s.label} +${s.delta}`).join("、")}）`
       : "";
-    popPill.title = `基礎上限 ${pop.baseCap} 人${srcText}，目前上限 ${pop.maxCap} 人`;
+    const smPopText = pop.summonPop > 0 ? `（含木鳶佔 ${pop.summonPop} 人口）` : "";
+    popPill.title = `已用 ${pop.current} 人${smPopText} ／ 基礎上限 ${pop.baseCap} 人${srcText}，目前上限 ${pop.maxCap} 人`;
   }
   if (kpiDps) kpiDps.textContent = formatNum(totalDps);
   if (kpiEhp) kpiEhp.textContent = formatNum(totalEhp);
@@ -437,8 +651,14 @@ export function renderSimulator() {
   }
   if (state.mobileSimSheet.open) renderMobileSimSheet();
 
-  // 1. 4x7 Hex Board
+  // 1. 4x7 Hex Board (Regular units + Placeable Summons)
   const computedBySlotId = new Map(computedSlots.map(x => [x.slot.slotId, x.calc]));
+  const summonByHexKey = new Map();
+  for (const sm of summons) {
+    if (sm.placeable && sm.isPlaced && sm.pos) {
+      summonByHexKey.set(`${sm.pos.row},${sm.pos.col}`, sm);
+    }
+  }
   const hexBoardEl = document.getElementById("simHexBoard");
   if (hexBoardEl) {
     const hexRowsHtml = [];
@@ -447,13 +667,32 @@ export function renderSimulator() {
       const cells = [];
       for (let c = 0; c < 7; c++) {
         const slot = getSlotAtHex(r, c);
-        if (!slot) {
+        const placedSummon = !slot ? summonByHexKey.get(`${r},${c}`) : null;
+        if (!slot && !placedSummon) {
           const rowTag = (r < 2 ? "前" : "後") + (r + 1);
           cells.push(`
             <div class="hex-cell-wrap">
-              <div class="hex-cell" data-hex-row="${r}" data-hex-col="${c}" title="拖放弈子至此（${rowTag}排第${c + 1}格）">
+              <div class="hex-cell" data-hex-row="${r}" data-hex-col="${c}" title="拖放弈子或召喚單位至此（${rowTag}排第${c + 1}格）">
                 <div class="hex-inner">
                   <span class="hex-empty-coord">${rowTag}</span>
+                </div>
+              </div>
+            </div>`);
+        } else if (placedSummon) {
+          const sImg = sanitizeUrl(placedSummon.icon);
+          const sCh = escapeHtml(placedSummon.name.charAt(0));
+          const popTitle = placedSummon.popCost > 0 ? `佔 ${placedSummon.popCost} 人口` : "不佔人口";
+          cells.push(`
+            <div class="hex-cell-wrap">
+              <span class="hex-star-pill num" title="召喚單位星級（跟隨召喚來源）">${placedSummon.star}★</span>
+              <button class="hex-remove-btn" data-remove-summon="${escapeHtml(placedSummon.id)}" type="button" title="移出棋盤${placedSummon.popCost ? ` (-${placedSummon.popCost}人口)` : ""}">✕</button>
+              <div class="hex-cell occupied is-summon ${placedSummon.popCost > 0 ? "is-pop-summon" : ""}" draggable="true" data-hex-row="${r}" data-hex-col="${c}" data-summon-id="${escapeHtml(placedSummon.id)}" title="${escapeHtml(`${placedSummon.name}（召喚單位 · ${popTitle}）\n拖曳可於棋盤自由移動或互換站位`)}">
+                <div class="hex-inner">
+                  ${sImg
+                    ? `<img class="hex-portrait" src="${escapeHtml(sImg)}" alt="${escapeHtml(placedSummon.name)}" data-fallback-img="1"><span class="hex-fallback-char" style="display:none;">${sCh}</span>`
+                    : `<span class="hex-fallback-char">${sCh}</span>`}
+                  <span class="hex-summon-badge ${placedSummon.popCost > 0 ? "is-pop" : ""}">${placedSummon.popCost > 0 ? "1人口" : "召喚"}</span>
+                  <div class="hex-name-bar">${escapeHtml(placedSummon.name)}</div>
                 </div>
               </div>
             </div>`);
@@ -486,7 +725,7 @@ export function renderSimulator() {
             <div class="hex-cell-wrap">
               <button class="hex-star-pill num" data-cycle-star="${escapeHtml(slot.slotId)}" type="button" title="點擊切換星級">${slot.star}★</button>
               <button class="hex-remove-btn" data-remove-slot="${escapeHtml(slot.slotId)}" type="button" title="移出棋盤">✕</button>
-              <div class="hex-cell occupied cost-${Number(u.cost) || 1} ${isSel ? "selected-hex" : ""}" draggable="true" data-hex-row="${r}" data-hex-col="${c}" data-slot-id="${escapeHtml(slot.slotId)}" data-select-slot="${escapeHtml(slot.slotId)}">
+              <div class="hex-cell occupied cost-${Number(u.cost) || 1} ${isSel ? "selected-hex" : ""}" draggable="true" data-hex-row="${r}" data-hex-col="${c}" data-slot-id="${escapeHtml(slot.slotId)}" data-select-slot="${escapeHtml(slot.slotId)}" data-tip-unit-card="${escapeHtml(u.unit_id)}" data-tip-slot="${escapeHtml(slot.slotId)}">
                 <div class="hex-inner">
                   ${imgSrc
                     ? `<img class="hex-portrait" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(u.name)}" data-fallback-img="1"><span class="hex-fallback-char" style="display:none;">${fallbackCh}</span>`
@@ -540,10 +779,22 @@ export function renderSimulator() {
         <div class="summons-section">
           <div class="summons-head">
             <span style="font-weight:700;color:var(--gold-bright);">⚙ 召喚單位／機關造物（${summons.length} 隻）</span>
-            <span class="muted-note" style="font-size:11px;">不佔用陣容人口上限 · 屬性與預估傷害已計入全隊總 DPS 與總 EHP</span>
+            <span class="muted-note" style="font-size:11px;">除桃靨劍姬外均可於棋盤自由拖放擺位 · 木鳶上場計入 1 人口</span>
           </div>
           <div class="summons-grid">
-            ${summons.map(sm => `
+            ${summons.map(sm => {
+              const posLabel = sm.isPlaced && sm.pos
+                ? `${sm.pos.row < 2 ? "前" : "後"}${sm.pos.row + 1}-${sm.pos.col + 1}`
+                : "";
+              const popBadge = sm.popCost > 0
+                ? `<span class="summon-tag is-pop-cost">佔 ${sm.popCost} 人口</span>`
+                : `<span class="summon-tag is-pop">不佔人口</span>`;
+              const footHtml = !sm.placeable
+                ? `<div class="summon-card-foot"><span class="muted-note">戰鬥中觸發 · 不佔棋盤格</span><span class="summon-tag is-unplaceable">不可擺位</span></div>`
+                : (sm.isPlaced
+                  ? `<div class="summon-card-foot"><span class="muted-note">已擺位：<strong style="color:var(--jade-text);">${escapeHtml(posLabel)}</strong>（可拖曳換位）</span><button class="btn btn-xs btn-danger" data-remove-summon="${escapeHtml(sm.id)}" type="button">移出棋盤${sm.popCost ? ` (-${sm.popCost}人口)` : ""}</button></div>`
+                  : `<div class="summon-card-foot"><span class="muted-note">未上場（待上陣）</span><button class="btn btn-xs btn-gold" data-deploy-summon="${escapeHtml(sm.id)}" type="button">＋ 上場擺位${sm.popCost ? ` (+${sm.popCost}人口)` : ""}</button></div>`);
+              return `
               <div class="summon-card">
                 <div class="summon-card-top">
                   ${renderIconMarkup(sm.icon, sm.name, "unit-icon-wrap sm", sm.name)}
@@ -552,7 +803,8 @@ export function renderSimulator() {
                       <strong style="font-size:13px;color:var(--text-main);">${escapeHtml(sm.name)}</strong>
                       <span class="stat-pill gold num" style="font-size:10px;padding:0 5px;">${sm.star}★</span>
                       <span class="summon-tag">召喚單位</span>
-                      <span class="summon-tag is-pop">不佔人口</span>
+                      ${popBadge}
+                      ${!sm.placeable ? '<span class="summon-tag is-unplaceable">不可擺位</span>' : ""}
                     </div>
                     <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(sm.sourceLabel)}</div>
                   </div>
@@ -565,7 +817,9 @@ export function renderSimulator() {
                   <div><span class="muted-note">承傷 EHP</span><strong style="color:var(--jade-text);">${formatNum(sm.final.ehp)}</strong></div>
                 </div>
                 ${sm.note ? `<div class="muted-note" style="font-size:10.5px;line-height:1.4;">${escapeHtml(sm.note)}</div>` : ""}
-              </div>`).join("")}
+                ${footHtml}
+              </div>`;
+            }).join("")}
           </div>
         </div>`;
     }
@@ -814,13 +1068,19 @@ export function renderSimulator() {
       pickerGrid.innerHTML = filteredPool.map(u => {
         const dis = getUnitDisambig(u);
         const placed = poolCountMap.get(u.unit_id) || 0;
+        const limit = getUnitCopyLimitState(u.unit_id);
         const src = sanitizeUrl(u.icon || `assets/units/${u.unit_id}.webp`);
         const ch = escapeHtml(u.name.charAt(0));
+        const tipText = !limit.canAdd
+          ? `${u.name}（${limit.reason}）`
+          : `${u.name}${dis ? " (" + dis + ")" : ""} · ${u.cost}費 · ${(u.synergies || []).join(" / ")}`;
         return `
-          <div class="picker-tile cost-${Number(u.cost) || 1}" draggable="true" data-drag-unit="${escapeHtml(u.unit_id)}" data-pool-add="${escapeHtml(u.unit_id)}" title="${escapeHtml(`${u.name}${dis ? " (" + dis + ")" : ""} · ${u.cost}費 · ${(u.synergies || []).join(" / ")}`)}">
+          <div class="picker-tile cost-${Number(u.cost) || 1} ${!limit.canAdd ? "is-limit-reached" : ""}" draggable="${limit.canAdd ? "true" : "false"}" data-drag-unit="${escapeHtml(u.unit_id)}" data-pool-add="${escapeHtml(u.unit_id)}" data-tip-unit-card="${escapeHtml(u.unit_id)}">
             ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(u.name)}" loading="lazy" data-fallback-img="1"><span class="icon-fallback" style="display:none;">${ch}</span>` : `<span class="icon-fallback">${ch}</span>`}
             <span class="picker-tile-badge num">${u.cost}</span>
-            ${placed ? `<span class="picker-tile-placed num">×${placed}</span>` : ""}
+            ${!limit.canAdd
+              ? `<span class="picker-tile-placed num" style="background:rgba(248,113,113,0.92);color:#fff;">${escapeHtml(limit.shortLabel)}</span>`
+              : (placed ? `<span class="picker-tile-placed num">×${placed}</span>` : "")}
             <div class="picker-tile-name">${escapeHtml(u.name)}${dis ? `<span style="color:var(--gold-bright);">(${escapeHtml(roleShort(u.quality))})</span>` : ""}</div>
           </div>`;
       }).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合條件的弈子</div>';
@@ -944,13 +1204,18 @@ export function renderEquipModal() {
 
 // === Team Actions & One-Click Loaders ===
 export function addUnitToTeam(unitId) {
+  const u = state.maps.unitById.get(unitId);
+  if (!u) return false;
+  const copyLimit = getUnitCopyLimitState(unitId);
+  if (!copyLimit.canAdd) {
+    showToast(`無法加入「${u.name}」：${copyLimit.reason}`, "error");
+    return false;
+  }
   const pop = getCurrentPopState();
-  if (state.sim.team.length >= pop.maxCap) {
+  if (pop.current >= pop.maxCap) {
     showToast(`隊伍人口已達上限 (${pop.current}/${pop.maxCap})，請先移除一名弈子或提升人口上限。`, "error");
     return false;
   }
-  const u = state.maps.unitById.get(unitId);
-  if (!u) return false;
   const pos = findEmptyHexForUnit(u);
   if (!pos) {
     showToast("棋盤已無空位。", "error");
@@ -964,10 +1229,14 @@ export function addUnitToTeam(unitId) {
     col: pos.col,
     items: [null, null, null]
   };
+  if (!state.sim.pinnedAdvisorCompId && state.sim.lastTopAdvisorCompId && (state.sim.lastTopAdvisorMissingIds || []).includes(unitId)) {
+    state.sim.pinnedAdvisorCompId = state.sim.lastTopAdvisorCompId;
+  }
   state.sim.team.push(newSlot);
   state.sim.selectedSlotId = newSlot.slotId;
   renderSimulator();
-  showToast(`已將「${u.name}」部署至第${pos.row + 1}排${pos.col + 1}列 (${state.sim.team.length}/${pop.maxCap})`, "success");
+  const nextPop = getCurrentPopState();
+  showToast(`已將「${u.name}」部署至第${pos.row + 1}排${pos.col + 1}列 (${nextPop.current}/${nextPop.maxCap})`, "success");
   return true;
 }
 
@@ -986,7 +1255,7 @@ export function copyTeamSummary() {
   let totalDps = 0, totalEhp = 0, totalHp = 0;
   const ordered = state.sim.team.slice().sort((a, b) => (a.row * 10 + a.col) - (b.row * 10 + b.col));
   const computedList = ordered.map(slot => ({ slot, calc: computeSlotStats(slot, activeSyns) }));
-  const summons = computeSummonUnits(activeSyns, computedList);
+  const summons = syncSummonPlacements(activeSyns, computedList);
 
   const unitLines = computedList.map(({ slot, calc }, i) => {
     totalDps += calc.final.estDps;
@@ -998,13 +1267,14 @@ export function copyTeamSummary() {
     return `${i + 1}. [${posLabel}] ${calc.unit.name}${dis ? "[" + dis + "]" : ""} (${slot.star}★ / ${calc.unit.cost}費) | 裝備: ${eqNames} | 生命 ${formatNum(calc.final.hp)} · 攻擊 ${formatNum(calc.final.atk)} · DPS ${formatNum(calc.final.estDps)} · EHP ${formatNum(calc.final.ehp)}`;
   });
 
-  for (const sm of summons) {
+  const activeSummons = summons.filter(sm => !sm.placeable || sm.isPlaced);
+  for (const sm of activeSummons) {
     totalDps += sm.final.estDps;
     totalEhp += sm.final.ehp;
     totalHp += sm.final.hp;
   }
-  const summonLines = summons.length
-    ? ["召喚單位（不佔人口）：" + summons.map(sm => `${sm.name}(${sm.star}★, DPS ${formatNum(sm.final.estDps)}, EHP ${formatNum(sm.final.ehp)})`).join("、")]
+  const summonLines = activeSummons.length
+    ? ["召喚單位：" + activeSummons.map(sm => `${sm.name}(${sm.star}★${sm.popCost ? ", 佔1人口" : ", 不佔人口"}, DPS ${formatNum(sm.final.estDps)}, EHP ${formatNum(sm.final.ehp)})`).join("、")]
     : [];
 
   const title = (state.sim.lineupName || "自訂陣容").trim();
@@ -1050,8 +1320,13 @@ export function applyBuildToSimulator(unitId, buildIdx, switchTabFn) {
 
   let slot = state.sim.team.find(s => s.unit_id === unitId);
   if (!slot) {
+    const copyLimit = getUnitCopyLimitState(unitId);
+    if (!copyLimit.canAdd) {
+      showToast(`無法加入「${u.name}」：${copyLimit.reason}`, "error");
+      return;
+    }
     const pop = getCurrentPopState();
-    if (state.sim.team.length >= pop.maxCap) {
+    if (pop.current >= pop.maxCap) {
       showToast(`模擬器已滿 ${pop.maxCap} 人口，請先移除一名弈子再套用。`, "error");
       return;
     }
@@ -1107,6 +1382,9 @@ export function loadCompIntoSimulator(compId, switchTabFn) {
   };
 
   state.sim.team = [];
+  state.sim.summonPlacements = {};
+  state.sim.dismissedSummons = [];
+  state.sim.pinnedAdvisorCompId = null;
   state.sim.lineupName = cp.title || "自訂陣容";
   const titleInput = document.getElementById("simLineupName");
   if (titleInput) titleInput.value = state.sim.lineupName;
@@ -1116,6 +1394,8 @@ export function loadCompIntoSimulator(compId, switchTabFn) {
   for (const cu of (cp.units || []).slice(0, capLimit)) {
     const u = (cu.unit_id && state.maps.unitById.get(cu.unit_id)) || state.units.find(x => x.name === cu.name);
     if (!u) continue;
+    const copyLimit = getUnitCopyLimitState(u.unit_id);
+    if (!copyLimit.canAdd) continue;
     const r = roleShort(u.quality);
     const rng = Number(u.stats && u.stats.range) || 1;
     const isFront = cu.role === "主坦" || ((r === "禦" || r === "戰") && rng <= 2 && cu.role !== "主C");
@@ -1145,11 +1425,16 @@ export function loadCompIntoSimulator(compId, switchTabFn) {
 
 // === Drag & Drop + Tooltip Event Delegation ===
 export function initBuilderDragAndDrop() {
-  let dragPayload = null; // { kind: "unit" | "item" | "hexSlot", id, slotId }
+  let dragPayload = null; // { kind: "unit" | "item" | "hexSlot" | "summonHex", id, slotId, summonId }
 
   document.addEventListener("dragstart", (e) => {
+    hideEquipTooltip();
     const unitTile = e.target.closest("[data-drag-unit]");
     if (unitTile) {
+      if (unitTile.classList.contains("is-limit-reached")) {
+        e.preventDefault();
+        return;
+      }
       dragPayload = { kind: "unit", id: unitTile.dataset.dragUnit };
       e.dataTransfer.effectAllowed = "copyMove";
       e.dataTransfer.setData("text/plain", "unit:" + dragPayload.id);
@@ -1161,6 +1446,13 @@ export function initBuilderDragAndDrop() {
       e.dataTransfer.effectAllowed = "copy";
       e.dataTransfer.setData("text/plain", "item:" + dragPayload.id);
       hideEquipTooltip();
+      return;
+    }
+    const summonCell = e.target.closest(".hex-cell.is-summon[data-summon-id]");
+    if (summonCell) {
+      dragPayload = { kind: "summonHex", summonId: summonCell.dataset.summonId };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", "summon:" + dragPayload.summonId);
       return;
     }
     const hexCell = e.target.closest(".hex-cell.occupied[data-slot-id]");
@@ -1182,16 +1474,16 @@ export function initBuilderDragAndDrop() {
     if (!dragPayload) return;
     const hexCell = e.target.closest(".hex-cell[data-hex-row]");
     if (hexCell) {
-      if (dragPayload.kind === "item" && !hexCell.classList.contains("occupied")) return;
+      if (dragPayload.kind === "item" && (!hexCell.classList.contains("occupied") || hexCell.classList.contains("is-summon"))) return;
       e.preventDefault();
-      e.dataTransfer.dropEffect = dragPayload.kind === "hexSlot" ? "move" : "copy";
+      e.dataTransfer.dropEffect = (dragPayload.kind === "hexSlot" || dragPayload.kind === "summonHex") ? "move" : "copy";
       document.querySelectorAll(".hex-cell.drag-over").forEach(el => {
         if (el !== hexCell) el.classList.remove("drag-over");
       });
       hexCell.classList.add("drag-over");
       return;
     }
-    if (dragPayload.kind === "hexSlot" && e.target.closest("#simPickerPanel")) {
+    if ((dragPayload.kind === "hexSlot" || dragPayload.kind === "summonHex") && e.target.closest("#simPickerPanel")) {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       document.getElementById("simPickerPanel").classList.add("drop-remove-ready");
@@ -1226,6 +1518,8 @@ export function initBuilderDragAndDrop() {
         placeUnitAtHex(payload.id, row, col);
       } else if (payload.kind === "hexSlot") {
         moveOrSwapHex(payload.slotId, row, col);
+      } else if (payload.kind === "summonHex") {
+        moveOrSwapSummonHex(payload.summonId, row, col);
       } else if (payload.kind === "item") {
         const targetSlot = getSlotAtHex(row, col);
         if (targetSlot) equipItemToSlot(targetSlot.slotId, payload.id, null);
@@ -1237,11 +1531,15 @@ export function initBuilderDragAndDrop() {
       e.preventDefault();
       removeSlotById(payload.slotId);
       showToast("已將弈子移出棋盤。");
+    } else if (payload.kind === "summonHex" && e.target.closest("#simPickerPanel")) {
+      e.preventDefault();
+      removeSummonFromBoard(payload.summonId);
     }
   });
 }
 
 export function initTooltipDelegation() {
+  const tipSelector = "[data-tip-item], [data-tip-tier], [data-tip-unit-card]";
   document.addEventListener("mouseover", (e) => {
     const tipTarget = e.target.closest("[data-tip-item]");
     if (tipTarget) {
@@ -1251,17 +1549,28 @@ export function initTooltipDelegation() {
     const tierTipTarget = e.target.closest("[data-tip-tier]");
     if (tierTipTarget) {
       showTierTooltip(tierTipTarget.dataset.tipTier, e.clientX, e.clientY);
+      return;
+    }
+    const unitTipTarget = e.target.closest("[data-tip-unit-card]");
+    if (unitTipTarget) {
+      showUnitTooltip(unitTipTarget.dataset.tipUnitCard, unitTipTarget.dataset.tipSlot || "", e.clientX, e.clientY);
     }
   });
   document.addEventListener("mousemove", (e) => {
-    if (e.target.closest("[data-tip-item], [data-tip-tier]")) {
+    if (e.target.closest(tipSelector)) {
       positionEquipTooltip(e.clientX, e.clientY);
     }
   });
   document.addEventListener("mouseout", (e) => {
-    const tipTarget = e.target.closest("[data-tip-item], [data-tip-tier]");
+    const tipTarget = e.target.closest(tipSelector);
     if (tipTarget && (!e.relatedTarget || !tipTarget.contains(e.relatedTarget))) {
-      hideEquipTooltip();
+      const nextTip = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(tipSelector) : null;
+      if (!nextTip) hideEquipTooltip();
     }
   });
+  document.addEventListener("mouseleave", (e) => {
+    if (e.target && (e.target.id === "simHexBoard" || e.target.id === "simPickerGrid")) {
+      hideEquipTooltip();
+    }
+  }, true);
 }

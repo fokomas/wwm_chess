@@ -16,6 +16,7 @@ import {
 import {
   buildCompMeta,
   classifyItemVector,
+  computeActiveSynergies,
   computePopulationState,
   computeSlotStats,
   evalSlotCombatPower,
@@ -24,6 +25,7 @@ import {
   getItemGrantedSynergy,
   getSlotEffectiveSynergies,
   getUnitBuildMatchLevel,
+  getUnitCopyLimitState,
   resolveCompUnit,
   scoreItemForUnit
 } from "./calc.js";
@@ -43,6 +45,9 @@ export function rolePriority(roleStr) {
 export function saveAdvisorSnapshot(label) {
   state.sim.lastAdvisorSnapshot = {
     team: deepClone(state.sim.team),
+    summonPlacements: deepClone(state.sim.summonPlacements || {}),
+    dismissedSummons: [...(state.sim.dismissedSummons || [])],
+    pinnedAdvisorCompId: state.sim.pinnedAdvisorCompId || null,
     benchItems: [...(state.sim.benchItems || [])],
     lineupName: state.sim.lineupName,
     label: label || "軍師操作"
@@ -53,6 +58,9 @@ export function undoAdvisorAction() {
   const snap = state.sim.lastAdvisorSnapshot;
   if (!snap) return;
   state.sim.team = deepClone(snap.team);
+  state.sim.summonPlacements = deepClone(snap.summonPlacements || {});
+  state.sim.dismissedSummons = [...(snap.dismissedSummons || [])];
+  state.sim.pinnedAdvisorCompId = snap.pinnedAdvisorCompId || null;
   state.sim.benchItems = [...(snap.benchItems || [])];
   state.sim.lineupName = snap.lineupName || "自訂陣容";
   const titleInput = document.getElementById("simLineupName");
@@ -779,6 +787,25 @@ export function scoreCompForDirection(cp, dirKey, boardProfile) {
     + (cat === "逆風救場鎖血" ? 4 : 3);
 }
 
+export function computeCompMissingItems(meta, boardProfile) {
+  const missingItems = [];
+  const seenItemNames = new Set();
+  const sortedCoreHolders = meta.unitEntries.slice().sort((a, b) => rolePriority(b.cu.role) - rolePriority(a.cu.role));
+  for (const { cu, unit } of sortedCoreHolders) {
+    if (cu.role !== "主C" && cu.role !== "主坦" && cu.role !== "副C") continue;
+    for (const inm of (cu.recommended_items || [])) {
+      if (boardProfile.ownedItemNames.has(inm) || seenItemNames.has(inm)) continue;
+      const it = state.maps.itemByName.get(inm);
+      if (!it) continue;
+      seenItemNames.add(inm);
+      missingItems.push({ item: it, unit, role: cu.role, comps: getItemCraftComponents(it).components });
+      if (missingItems.length >= 4) break;
+    }
+    if (missingItems.length >= 4) break;
+  }
+  return missingItems;
+}
+
 export function computeThreeDirections(boardProfile, activeSyns) {
   const comps = state.recommendations.team_comps || [];
   const pickBest = (predicate, dirKey, excludeIds) => {
@@ -793,13 +820,26 @@ export function computeThreeDirections(boardProfile, activeSyns) {
   };
 
   const usedIds = new Set();
+  const pinnedComp = state.sim.pinnedAdvisorCompId
+    ? state.maps.compById.get(state.sim.pinnedAdvisorCompId)
+    : null;
 
-  const d1Pick = pickBest(
-    cp => cp.category === "大聯結主軸" || cp.category === "小聯結拼多多",
-    "ceiling",
-    usedIds
-  );
-  if (d1Pick) usedIds.add(d1Pick.comp.comp_id);
+  let d1Pick = null;
+  if (pinnedComp) {
+    d1Pick = {
+      comp: pinnedComp,
+      score: scoreCompForDirection(pinnedComp, "ceiling", boardProfile),
+      isPinned: true
+    };
+    usedIds.add(pinnedComp.comp_id);
+  } else {
+    d1Pick = pickBest(
+      cp => cp.category === "大聯結主軸" || cp.category === "小聯結拼多多",
+      "ceiling",
+      usedIds
+    );
+    if (d1Pick) usedIds.add(d1Pick.comp.comp_id);
+  }
 
   const d2Pick = pickBest(
     cp => cp.category === "低費追三流" || cp.category === "前期打工體系",
@@ -830,24 +870,11 @@ export function computeThreeDirections(boardProfile, activeSyns) {
       activeSyns
     );
 
-    const missingItems = [];
-    const seenItemNames = new Set();
-    const sortedCoreHolders = meta.unitEntries.slice().sort((a, b) => rolePriority(b.cu.role) - rolePriority(a.cu.role));
-    for (const { cu, unit } of sortedCoreHolders) {
-      if (cu.role !== "主C" && cu.role !== "主坦" && cu.role !== "副C") continue;
-      for (const inm of (cu.recommended_items || [])) {
-        if (boardProfile.ownedItemNames.has(inm) || seenItemNames.has(inm)) continue;
-        const it = state.maps.itemByName.get(inm);
-        if (!it) continue;
-        seenItemNames.add(inm);
-        missingItems.push({ item: it, unit, role: cu.role, comps: getItemCraftComponents(it).components });
-        if (missingItems.length >= 4) break;
-      }
-      if (missingItems.length >= 4) break;
-    }
+    const missingItems = computeCompMissingItems(meta, boardProfile);
 
     return {
       comp: cp,
+      isPinned: !!pick.isPinned,
       ownedCount: ownedInComp.length,
       totalCount: meta.unitEntries.length,
       missingEntries,
@@ -938,6 +965,11 @@ export function executeAdvisorReequip(slotIdA, idxA, slotIdB, idxB) {
   if (!itemIdX) return;
   const itemX = state.maps.itemById.get(itemIdX);
   const unitB = state.maps.unitById.get(slotB.unit_id);
+  const embSyn = getItemGrantedSynergy(itemX);
+  if (embSyn && unitB && ((unitB.synergies || []).includes(embSyn) || slotB.items.some(id => id && getItemGrantedSynergy(state.maps.itemById.get(id)) === embSyn))) {
+    showToast(`提示：「${unitB.name}」已擁有【${embSyn}】聯結，禁止換入衝突代面！`, "error");
+    return;
+  }
 
   let targetIdxB = (Number.isInteger(idxB) && idxB >= 0 && idxB < 3) ? idxB : slotB.items.findIndex(x => !x);
   if (targetIdxB === -1) {
@@ -1043,6 +1075,11 @@ export function executeAdvisorEquipNow(slotId, itemId) {
   const item = state.maps.itemById.get(itemId);
   if (!slot || !item) return;
   const unit = state.maps.unitById.get(slot.unit_id);
+  const embSyn = getItemGrantedSynergy(item);
+  if (embSyn && unit && ((unit.synergies || []).includes(embSyn) || slot.items.some(id => id && getItemGrantedSynergy(state.maps.itemById.get(id)) === embSyn))) {
+    showToast(`提示：「${unit.name}」已擁有【${embSyn}】聯結，禁止穿戴衝突代面！`, "error");
+    return;
+  }
 
   saveAdvisorSnapshot(`一鍵穿戴【${item.name}】`);
   let putIdx = slot.items.findIndex(x => !x);
@@ -1058,6 +1095,155 @@ export function executeAdvisorEquipNow(slotId, itemId) {
 
   advisorHooks.renderSimulator();
   showToast(`已為「${unit ? unit.name : "目標弈子"}」一鍵穿戴【${item.name}】！`, "success");
+}
+
+function tryEquipMissingItemToBoard(unitId, item) {
+  const unit = state.maps.unitById.get(unitId);
+  if (!unit || !item) return { ok: false, reason: "invalid", unit };
+
+  const matchingSlots = state.sim.team
+    .filter(s => s.unit_id === unitId)
+    .sort((a, b) => (b.star || 1) - (a.star || 1));
+  if (matchingSlots.length === 0) {
+    return { ok: false, reason: "not_on_board", unit };
+  }
+
+  const targetSlot = matchingSlots.find(s => s.items.some(x => !x));
+  if (!targetSlot) {
+    return { ok: false, reason: "full", unit };
+  }
+
+  const embSyn = getItemGrantedSynergy(item);
+  if (embSyn && ((unit.synergies || []).includes(embSyn) || targetSlot.items.some(id => id && getItemGrantedSynergy(state.maps.itemById.get(id)) === embSyn))) {
+    return { ok: false, reason: "emblem_conflict", unit, embSyn };
+  }
+
+  const emptyIdx = targetSlot.items.findIndex(x => !x);
+  if (emptyIdx === -1) {
+    return { ok: false, reason: "full", unit };
+  }
+
+  targetSlot.items[emptyIdx] = item.item_id;
+
+  // Consume one matching loose component from bench if available so held-components stays in sync
+  let consumedCompName = "";
+  if (item.category === "成品裝備" && Array.isArray(state.sim.benchItems) && state.sim.benchItems.length > 0) {
+    const reqComps = getItemCraftComponents(item).components;
+    for (const c of reqComps) {
+      const bIdx = state.sim.benchItems.indexOf(c.item_id);
+      if (bIdx >= 0) {
+        state.sim.benchItems.splice(bIdx, 1);
+        consumedCompName = c.name;
+        break;
+      }
+    }
+  }
+
+  return { ok: true, slot: targetSlot, unit, consumedCompName };
+}
+
+export function executeAdvisorEquipMissing(unitId, itemId) {
+  const unit = state.maps.unitById.get(unitId);
+  const item = state.maps.itemById.get(itemId);
+  if (!unit || !item) return;
+
+  const preTeam = deepClone(state.sim.team);
+  const preBench = [...(state.sim.benchItems || [])];
+  const preSummonPlacements = deepClone(state.sim.summonPlacements || {});
+  const preDismissedSummons = [...(state.sim.dismissedSummons || [])];
+  const prePinned = state.sim.pinnedAdvisorCompId || null;
+  const preLineupName = state.sim.lineupName;
+
+  const res = tryEquipMissingItemToBoard(unitId, item);
+  if (!res.ok) {
+    if (res.reason === "not_on_board") {
+      showToast(`場上尚未部署「${unit.name}」，請先點擊缺陣弈子或「一鍵補齊」再裝備【${item.name}】！`, "error");
+    } else if (res.reason === "full") {
+      showToast(`「${unit.name}」裝備欄已滿 (3/3)，不可突破單弈子裝備上限，請先卸下或調整裝備！`, "error");
+    } else if (res.reason === "emblem_conflict") {
+      showToast(`「${unit.name}」已擁有【${res.embSyn}】聯結，禁止穿戴衝突代面！`, "error");
+    }
+    return;
+  }
+
+  state.sim.lastAdvisorSnapshot = {
+    team: preTeam,
+    summonPlacements: preSummonPlacements,
+    dismissedSummons: preDismissedSummons,
+    pinnedAdvisorCompId: prePinned,
+    benchItems: preBench,
+    lineupName: preLineupName,
+    label: `一鍵裝備【${item.name}】`
+  };
+  state.sim.selectedSlotId = res.slot.slotId;
+  advisorHooks.renderSimulator();
+  const benchNote = res.consumedCompName ? `（已自動消耗手頭散件【${res.consumedCompName}】）` : "";
+  showToast(`已為「${unit.name}」一鍵裝備【${item.name}】${benchNote}！`, "success");
+}
+
+export function executeAdvisorEquipAllMissing(compId) {
+  const cp = state.maps.compById.get(compId);
+  if (!cp) return;
+  const activeSyns = computeActiveSynergies();
+  const boardProfile = analyzeBoardProfile(activeSyns);
+  const meta = state.maps.compMeta.get(cp.comp_id) || buildCompMeta(cp);
+  const missingItems = computeCompMissingItems(meta, boardProfile);
+  if (missingItems.length === 0) {
+    showToast("目前核心缺裝已全數具備。", "success");
+    return;
+  }
+
+  const preSnap = {
+    team: deepClone(state.sim.team),
+    summonPlacements: deepClone(state.sim.summonPlacements || {}),
+    dismissedSummons: [...(state.sim.dismissedSummons || [])],
+    pinnedAdvisorCompId: state.sim.pinnedAdvisorCompId || null,
+    benchItems: [...(state.sim.benchItems || [])],
+    lineupName: state.sim.lineupName,
+    label: ""
+  };
+
+  let equippedCount = 0;
+  let lastSlotId = null;
+  const consumedComps = [];
+  const fullUnits = new Set();
+  const notOnBoardUnits = new Set();
+  const conflictItems = new Set();
+
+  for (const m of missingItems) {
+    const res = tryEquipMissingItemToBoard(m.unit.unit_id, m.item);
+    if (res.ok) {
+      equippedCount++;
+      lastSlotId = res.slot.slotId;
+      if (res.consumedCompName) consumedComps.push(res.consumedCompName);
+    } else if (res.reason === "full") {
+      fullUnits.add(m.unit.name);
+    } else if (res.reason === "not_on_board") {
+      notOnBoardUnits.add(m.unit.name);
+    } else if (res.reason === "emblem_conflict") {
+      conflictItems.add(m.item.name);
+    }
+  }
+
+  if (equippedCount === 0) {
+    const reasons = [];
+    if (fullUnits.size) reasons.push(`裝備欄已滿 (3/3)：${Array.from(fullUnits).join("、")}`);
+    if (notOnBoardUnits.size) reasons.push(`尚未上陣：${Array.from(notOnBoardUnits).join("、")}`);
+    if (conflictItems.size) reasons.push(`代面衝突：${Array.from(conflictItems).join("、")}`);
+    showToast(`無法全部一鍵裝備（${reasons.join("；") || "無可穿戴目標"}）！`, "error");
+    return;
+  }
+
+  preSnap.label = `全部一鍵裝備（${equippedCount} 件）`;
+  state.sim.lastAdvisorSnapshot = preSnap;
+  if (lastSlotId) state.sim.selectedSlotId = lastSlotId;
+  advisorHooks.renderSimulator();
+
+  const notes = [];
+  if (consumedComps.length) notes.push(`消耗手頭散件：${consumedComps.join("、")}`);
+  if (fullUnits.size) notes.push(`${Array.from(fullUnits).join("、")} 裝備欄已滿 (3/3) 未替換`);
+  if (notOnBoardUnits.size) notes.push(`${Array.from(notOnBoardUnits).join("、")} 尚未上陣`);
+  showToast(`已一鍵裝備 ${equippedCount} 件核心裝備${notes.length ? `（${notes.join("；")}）` : ""}！`, "success");
 }
 
 export function fillMissingUnitsForComp(compId) {
@@ -1076,7 +1262,7 @@ export function fillMissingUnitsForComp(compId) {
   }
 
   const pop = computePopulationState();
-  const availablePop = pop.maxCap - state.sim.team.length;
+  const availablePop = pop.maxCap - pop.current;
   if (availablePop <= 0) {
     showToast(`棋盤人口已達上限 (${pop.current}/${pop.maxCap})，請先移出部分弈子或提升人口上限再補齊。`, "error");
     return;
@@ -1087,7 +1273,9 @@ export function fillMissingUnitsForComp(compId) {
   let focusSlotId = null;
 
   for (const { cu, unit } of missing) {
-    if (state.sim.team.length >= pop.maxCap) break;
+    const curPop = computePopulationState();
+    if (curPop.current >= curPop.maxCap) break;
+    if (!getUnitCopyLimitState(unit.unit_id).canAdd) continue;
     const pos = findEmptyHexForUnit(unit);
     if (!pos) break;
     const newSlot = {
@@ -1132,10 +1320,11 @@ export function executeAdvisorPivot(compId) {
   state.sim.team = keepSlots;
   let addedCount = 0;
   let focusSlotId = keepSlots.length ? keepSlots[0].slotId : null;
-  const pop = computePopulationState();
 
   for (const { cu, unit } of buyEntries) {
-    if (state.sim.team.length >= pop.maxCap) break;
+    const curPop = computePopulationState();
+    if (curPop.current >= curPop.maxCap) break;
+    if (!getUnitCopyLimitState(unit.unit_id).canAdd) continue;
     const pos = findEmptyHexForUnit(unit);
     if (!pos) break;
     const newSlot = {
@@ -1175,9 +1364,27 @@ export function executeAdvisorPivot(compId) {
   showToast(`一鍵轉陣完成：保留 ${keepSlots.length} 張、賣出 ${sellSlots.length} 張、換入 ${addedCount} 張救場卡！`, "success");
 }
 
+export function toggleAdvisorPin(compId) {
+  if (!compId) return;
+  const cp = state.maps.compById.get(compId);
+  if (!cp) return;
+  if (state.sim.pinnedAdvisorCompId === compId) {
+    state.sim.pinnedAdvisorCompId = null;
+    advisorHooks.renderSimulator();
+    showToast(`已解除追蹤【${cp.title}】，恢復動態推薦排序。`);
+  } else {
+    state.sim.pinnedAdvisorCompId = compId;
+    advisorHooks.renderSimulator();
+    showToast(`已鎖定追蹤【${cp.title}】，補齊缺口弈子時將維持置頂不跳走！`, "success");
+  }
+}
+
 export function loadAdvisorDemoPreset(presetKey) {
   saveAdvisorSnapshot("載入實戰範例");
   state.sim.team = [];
+  state.sim.summonPlacements = {};
+  state.sim.dismissedSummons = [];
+  state.sim.pinnedAdvisorCompId = null;
   state.sim.benchItems = [];
 
   const addDemoUnit = (uid, star, row, col, itemNames) => {
@@ -1220,10 +1427,11 @@ export function loadAdvisorDemoPreset(presetKey) {
   showToast("已載入實戰推演範例，右側軍師已即時生成優化與三向決策！", "success");
 }
 
-export function renderAdvisorUnitChip(u, extraClass, tagText, clickableAdd) {
+export function renderAdvisorUnitChip(u, extraClass, tagText, clickableAdd, compId) {
   if (!u) return "";
   const dis = getUnitDisambig(u);
-  const attr = clickableAdd ? `data-advisor-add-unit="${escapeHtml(u.unit_id)}" title="點擊立即部署 ${escapeHtml(u.name)} 至棋盤"` : "";
+  const compAttr = compId ? ` data-advisor-comp-id="${escapeHtml(compId)}"` : "";
+  const attr = clickableAdd ? `data-advisor-add-unit="${escapeHtml(u.unit_id)}"${compAttr} title="點擊立即部署 ${escapeHtml(u.name)} 至棋盤並鎖定追蹤此陣容"` : "";
   return `
     <span class="advisor-unit-chip ${escapeHtml(extraClass || "")}" ${attr}>
       ${renderUnitIcon(u, "mini")}
@@ -1258,6 +1466,8 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
   }
 
   const dirs = computeThreeDirections(boardProfile, activeSyns);
+  state.sim.lastTopAdvisorCompId = dirs.ceiling ? dirs.ceiling.comp.comp_id : null;
+  state.sim.lastTopAdvisorMissingIds = dirs.ceiling ? dirs.ceiling.missingEntries.map(e => e.unit.unit_id) : [];
   const topComp = dirs.ceiling ? dirs.ceiling.comp : null;
   const reequipList = computeReequipSuggestions(activeSyns, computedSlots);
   const snipeList = computeComponentSniping(boardProfile, topComp);
@@ -1434,14 +1644,15 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
       </div>
     </div>` : "";
 
-  function renderUnitChipHelper(u, cls, tag) {
-    return renderAdvisorUnitChip(u, cls, tag, true);
+  function renderUnitChipHelper(u, cls, tag, compId) {
+    return renderAdvisorUnitChip(u, cls, tag, true, compId);
   }
 
   // 3. Three Strategic Direction Cards
   const renderCeilingCard = (d1) => {
     if (!d1) return "";
     const cp = d1.comp;
+    const isPinned = !!d1.isPinned;
     const pct = Math.round((d1.ownedCount / Math.max(1, d1.totalCount)) * 100);
     const synBreakHtml = d1.unlockedSyns.length
       ? `差 ${d1.topMissing.map(e => `【${escapeHtml(formatUnitLabel(e.unit))}】`).join(" + ")} 即可開出 <strong>${d1.unlockedSyns.map(u => `${u.tierCount} ${escapeHtml(u.name)}`).join(" / ")}</strong>`
@@ -1450,26 +1661,38 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
         : "核心陣容弈子已全數齊備，可依對手調整站位與三星！");
 
     const missingUnitsHtml = d1.topMissing.length
-      ? d1.topMissing.map(e => renderUnitChipHelper(e.unit, "is-missing", `${e.unit.cost}費·${e.cu.role}`)).join("")
+      ? d1.topMissing.map(e => renderUnitChipHelper(e.unit, "is-missing", `${e.unit.cost}費·${e.cu.role}`, cp.comp_id)).join("")
       : '<span class="stat-pill" style="font-size:11px;">✓ 本陣容關鍵弈子已齊全</span>';
 
     const missingItemsHtml = d1.missingItems.length
       ? d1.missingItems.map(m => {
-          const compHint = m.comps.length ? `需 ${m.comps.map(c => c.name).join("+")}` : m.item.category;
+          const matchingSlots = state.sim.team.filter(s => s.unit_id === m.unit.unit_id);
+          const hasFreeSlot = matchingSlots.some(s => s.items.some(x => !x));
+          const compHintHtml = m.comps.length
+            ? m.comps.map(c => (
+                boardProfile.ownedCompIds.has(c.item_id)
+                  ? `<span style="color:var(--jade-text);font-weight:700;">✓已持有 ${escapeHtml(c.name)}</span>`
+                  : `需 ${escapeHtml(c.name)}`
+              )).join(" + ")
+            : escapeHtml(m.item.category);
+          const btnTitle = !matchingSlots.length
+            ? `場上尚未部署「${m.unit.name}」，點擊查看說明`
+            : (!hasFreeSlot ? `「${m.unit.name}」裝備欄已滿 (3/3)，不可突破上限` : `一鍵為「${m.unit.name}」裝備【${m.item.name}】`);
           return `
-            <span class="advisor-item-chip" data-tip-item="${escapeHtml(m.item.item_id)}" data-tip-unit="${escapeHtml(m.unit.unit_id)}">
+            <span class="advisor-item-chip ${matchingSlots.length && !hasFreeSlot ? "is-slot-full" : ""}" data-tip-item="${escapeHtml(m.item.item_id)}" data-tip-unit="${escapeHtml(m.unit.unit_id)}">
               ${renderItemIcon(m.item, "xs")}
-              <span><strong>${escapeHtml(m.item.name)}</strong> <span class="muted-note" style="font-size:10px;">(${escapeHtml(m.unit.name)} · ${escapeHtml(compHint)})</span></span>
+              <span class="adv-item-meta"><strong>${escapeHtml(m.item.name)}</strong> <span class="muted-note" style="font-size:10px;">(${escapeHtml(m.unit.name)} · ${compHintHtml})</span></span>
+              <button class="btn ${hasFreeSlot ? "btn-jade" : ""} btn-xs advisor-missing-equip-btn ${!hasFreeSlot ? "is-blocked" : ""}" data-advisor-equip-missing="${escapeHtml(m.unit.unit_id)}|${escapeHtml(m.item.item_id)}" type="button" title="${escapeHtml(btnTitle)}">⚡ 一鍵裝備</button>
             </span>`;
         }).join("")
       : '<span class="muted-note" style="font-size:11px;">主C／主坦核心神裝已具備或無急缺。</span>';
 
     return `
-      <article class="advisor-card path-ceiling" data-advisor-card-idx="0">
+      <article class="advisor-card path-ceiling ${isPinned ? "is-pinned" : ""}" data-advisor-card-idx="0">
         <div class="advisor-card-head">
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
-              <span class="advisor-dir-tag" style="margin-bottom:0;">👑 方向一：順風上限 / 最佳契合</span>
+              ${isPinned ? '<span class="advisor-pin-badge">📌 跟進中</span>' : '<span class="advisor-dir-tag" style="margin-bottom:0;">👑 方向一：順風上限 / 最佳契合</span>'}
               ${renderSourceBadge(state.recommendations.source_type)}
             </div>
             <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
@@ -1489,11 +1712,17 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
         <div class="advisor-callout">${synBreakHtml}</div>
 
         <div>
-          <div class="advisor-section-lbl"><span>核心缺裝與所需散件</span></div>
+          <div class="advisor-section-lbl">
+            <span>核心缺裝與所需散件</span>
+            ${d1.missingItems.length ? `<button class="btn btn-gold btn-xs" data-advisor-equip-all-missing="${escapeHtml(cp.comp_id)}" type="button" style="padding:2px 7px;font-size:10.5px;">⚡ 全部一鍵裝備</button>` : ""}
+          </div>
           <div class="advisor-chip-flow">${missingItemsHtml}</div>
         </div>
 
         <div class="advisor-card-foot">
+          <button class="btn btn-xs advisor-pin-btn ${isPinned ? "is-pinned" : ""}" data-advisor-pin="${escapeHtml(cp.comp_id)}" type="button">
+            ${isPinned ? "✕ 解除追蹤" : "📌 追蹤此陣容"}
+          </button>
           <button class="btn btn-gold btn-xs" data-advisor-fill="${escapeHtml(cp.comp_id)}" type="button" ${d1.missingEntries.length === 0 ? "disabled" : ""}>
             ⚡ 一鍵補齊缺少的弈子${d1.missingEntries.length ? ` (+${d1.missingEntries.length})` : ""}
           </button>
@@ -1510,12 +1739,12 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
       ? d2.threeStarTargets.map(t => {
           const cls = t.onBoardStar >= 2 ? "is-reroll-hot" : "is-missing";
           const tag = t.onBoardStar >= 2 ? `${t.onBoardStar}★追★★★` : `${t.unit.cost}費·追3★`;
-          return renderUnitChipHelper(t.unit, cls, tag);
+          return renderUnitChipHelper(t.unit, cls, tag, cp.comp_id);
         }).join("")
       : '<span class="muted-note" style="font-size:11px;">此過渡體系以 2★ 穩血為主，不強制追三。</span>';
 
     const splashesHtml = d2.twoUnitSplashes.map(sp => {
-      const unitTags = sp.units.map(u => renderUnitChipHelper(u, "is-buy", `${u.cost}費`)).join("");
+      const unitTags = sp.units.map(u => renderUnitChipHelper(u, "is-buy", `${u.cost}費`, cp.comp_id)).join("");
       const actionDesc = sp.kind === "complete_pair" ? `補 1 張即開 2 ${sp.syn.name}` : `2 人外掛開 2 ${sp.syn.name}`;
       return `
         <div style="display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:7px;background:var(--surface-inset);border:1px solid var(--border-soft);">
@@ -1561,6 +1790,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
         </div>` : ""}
 
         <div class="advisor-card-foot">
+          <button class="btn btn-xs advisor-pin-btn" data-advisor-pin="${escapeHtml(cp.comp_id)}" type="button">📌 追蹤此陣容</button>
           <button class="btn btn-jade btn-xs" data-advisor-fill="${escapeHtml(cp.comp_id)}" type="button" ${d2.missingEntries.length === 0 ? "disabled" : ""}>
             ⚡ 一鍵補齊缺少的弈子${d2.missingEntries.length ? ` (+${d2.missingEntries.length})` : ""}
           </button>
@@ -1585,7 +1815,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
     }).join("");
 
     const buyChips = d3.buyEntries.slice(0, 5).map(e =>
-      renderUnitChipHelper(e.unit, "is-buy", `+${e.cu.role}`)
+      renderUnitChipHelper(e.unit, "is-buy", `+${e.cu.role}`, cp.comp_id)
     ).join("");
 
     const transferHtml = d3.itemTransfers.length
@@ -1627,6 +1857,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
         ${pr.trigger_condition ? `<div class="advisor-callout"><strong>救場時機：</strong>${escapeHtml(pr.trigger_condition)}</div>` : ""}
 
         <div class="advisor-card-foot">
+          <button class="btn btn-xs advisor-pin-btn" data-advisor-pin="${escapeHtml(cp.comp_id)}" type="button">📌 追蹤此陣容</button>
           ${d3.sellSlots.length > 0 ? `<button class="btn btn-danger btn-xs" data-advisor-pivot="${escapeHtml(cp.comp_id)}" type="button">🔄 一鍵轉陣＋移裝</button>` : ""}
           <button class="btn btn-gold btn-xs" data-advisor-fill="${escapeHtml(cp.comp_id)}" type="button" ${d3.buyEntries.length === 0 ? "disabled" : ""}>
             ⚡ 一鍵補齊缺少的弈子${d3.buyEntries.length ? ` (+${d3.buyEntries.length})` : ""}

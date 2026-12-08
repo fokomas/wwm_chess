@@ -10,6 +10,7 @@ import {
   renderUnitIcon,
   sanitizeUrl
 } from "./state.js";
+import { getUnitCopyLimitState } from "./calc.js";
 
 // === Tab 3: Meta Comps Library ===
 export function renderComps() {
@@ -250,8 +251,9 @@ export function renderTierList() {
           if (activePersp.entity_type === "item") {
             const it = state.maps.itemById.get(entry.id);
             iconMarkup = renderItemIcon(it || { item_id: entry.id, name: entry.name, icon: entry.icon }, "md");
-            subTag = it ? (it.category === "前塵舊物" ? "前塵" : it.category === "初品裝備" ? "初品" : "成品") : "裝備";
+            subTag = it ? (it.category === "前塵舊物" ? "前塵" : it.category === "初品裝備" ? "初品" : it.category === "轉職代面" ? "代面" : "成品") : "裝備";
             if (it && it.category === "前塵舊物") borderStyle = "border-color:rgba(167,139,250,0.45);";
+            else if (it && it.category === "轉職代面") borderStyle = "border-color:rgba(214,178,94,0.55);";
           } else if (activePersp.entity_type === "unit") {
             const u = state.maps.unitById.get(entry.id);
             iconMarkup = renderUnitIcon(u || { unit_id: entry.id, name: entry.name, icon: entry.icon, cost: 1 }, "md");
@@ -265,6 +267,11 @@ export function renderTierList() {
             subTag = bps ? `${bps}人` : "聯結";
           }
 
+          const unitCopyLimit = activePersp.entity_type === "unit" ? getUnitCopyLimitState(entry.id) : null;
+          const simBtnHtml = (unitCopyLimit && !unitCopyLimit.canAdd)
+            ? `<button class="tier-sim-btn is-disabled" type="button" disabled title="${escapeHtml(unitCopyLimit.reason)}">${escapeHtml(unitCopyLimit.shortLabel)}</button>`
+            : `<button class="tier-sim-btn" data-tier-add-sim="${escapeHtml(activePersp.entity_type)}|${escapeHtml(entry.id)}" type="button" title="加入或聯動模擬器">＋模擬器</button>`;
+
           return `
             <div class="tier-card" style="${borderStyle}"
                  data-tip-tier="${escapeHtml(activePersp.perspective_id)}|${tk}|${escapeHtml(entry.id)}"
@@ -272,7 +279,7 @@ export function renderTierList() {
               ${iconMarkup}
               <div class="tier-card-name">${escapeHtml(entry.name)}</div>
               <div class="tier-card-sub">${escapeHtml(subTag)}</div>
-              <button class="tier-sim-btn" data-tier-add-sim="${escapeHtml(activePersp.entity_type)}|${escapeHtml(entry.id)}" type="button" title="加入或聯動模擬器">＋模擬器</button>
+              ${simBtnHtml}
             </div>`;
         }).join("")
       : `<span class="muted-note" style="font-size:12px;align-self:center;">（無符合「${escapeHtml(state.tier.search)}」的項目）</span>`;

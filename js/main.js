@@ -16,12 +16,15 @@ import {
 import { computeActiveSynergies, computePopulationState } from "./calc.js";
 import {
   executeAdvisorCraft,
+  executeAdvisorEquipAllMissing,
+  executeAdvisorEquipMissing,
   executeAdvisorEquipNow,
   executeAdvisorPivot,
   executeAdvisorReequip,
   fillMissingUnitsForComp,
   loadAdvisorDemoPreset,
   registerAdvisorHooks,
+  toggleAdvisorPin,
   undoAdvisorAction
 } from "./advisor.js";
 import {
@@ -39,6 +42,7 @@ import {
   closeEquipModal,
   closeMobileSimSheet,
   copyTeamSummary,
+  deploySummonToBoard,
   equipItemToSlot,
   hideEquipTooltip,
   initBuilderDragAndDrop,
@@ -47,9 +51,11 @@ import {
   openEquipModal,
   openMobileSimSheet,
   removeSlotById,
+  removeSummonFromBoard,
   renderEquipModal,
   renderMobileSimSheet,
-  renderSimulator
+  renderSimulator,
+  setSlotStar
 } from "./ui-builder.js";
 import { renderComps, renderTierList } from "./ui-comps.js";
 
@@ -80,6 +86,8 @@ export function switchTab(tabName) {
     if (tabName === "comps") renderComps();
     if (tabName === "simulator") renderSimulator();
   }
+  if (tabName === "units") renderUnitDetailPanel();
+  if (tabName === "tierlist") renderTierList();
 }
 
 // === Wire Module Callbacks ===
@@ -461,18 +469,14 @@ function bindEvents() {
     if (mobAddUnitBtn) {
       if (addUnitToTeam(mobAddUnitBtn.dataset.mobAddUnit)) {
         const pop = computePopulationState(computeActiveSynergies());
-        if (state.sim.team.length >= pop.maxCap) closeMobileSimSheet();
+        if (pop.current >= pop.maxCap) closeMobileSimSheet();
       }
       return;
     }
     const mobSetStarBtn = t.closest("[data-mob-set-star]");
     if (mobSetStarBtn) {
       const [sid, stStr] = (mobSetStarBtn.dataset.mobSetStar || "").split(":");
-      const slot = state.sim.team.find(s => s.slotId === sid);
-      if (slot) {
-        slot.star = Number(stStr) || 1;
-        renderSimulator();
-      }
+      setSlotStar(sid, Number(stStr) || 1);
       return;
     }
     const mobSlotEquipBtn = t.closest("[data-mob-slot-equip]");
@@ -514,7 +518,9 @@ function bindEvents() {
     // Add unit from Inspector
     const inspAdd = t.closest("[data-add-unit]");
     if (inspAdd) {
+      if (inspAdd.disabled) return;
       addUnitToTeam(inspAdd.dataset.addUnit);
+      renderUnitDetailPanel();
       return;
     }
 
@@ -571,9 +577,7 @@ function bindEvents() {
       e.stopPropagation();
       const slot = state.sim.team.find(s => s.slotId === cycleStar.dataset.cycleStar);
       if (slot) {
-        slot.star = (slot.star % 3) + 1;
-        state.sim.selectedSlotId = slot.slotId;
-        renderSimulator();
+        setSlotStar(slot.slotId, (slot.star % 3) + 1);
       }
       return;
     }
@@ -581,12 +585,7 @@ function bindEvents() {
     if (starBtn) {
       e.stopPropagation();
       const [slotId, starStr] = starBtn.dataset.star.split(":");
-      const slot = state.sim.team.find(s => s.slotId === slotId);
-      if (slot) {
-        slot.star = Number(starStr);
-        state.sim.selectedSlotId = slot.slotId;
-        renderSimulator();
-      }
+      setSlotStar(slotId, Number(starStr));
       return;
     }
     const unequipBtn = t.closest("[data-unequip]");
@@ -614,6 +613,18 @@ function bindEvents() {
     if (openEquip) {
       e.stopPropagation();
       openEquipModal(openEquip.dataset.openEquip, Number(openEquip.dataset.equipIdx));
+      return;
+    }
+    const deploySummonBtn = t.closest("[data-deploy-summon]");
+    if (deploySummonBtn) {
+      e.stopPropagation();
+      deploySummonToBoard(deploySummonBtn.dataset.deploySummon);
+      return;
+    }
+    const removeSummonBtn = t.closest("[data-remove-summon]");
+    if (removeSummonBtn) {
+      e.stopPropagation();
+      removeSummonFromBoard(removeSummonBtn.dataset.removeSummon);
       return;
     }
     const removeSlot = t.closest("[data-remove-slot]");
@@ -647,6 +658,9 @@ function bindEvents() {
     }
     if (t.closest("#btnClearTeam")) {
       state.sim.team = [];
+      state.sim.summonPlacements = {};
+      state.sim.dismissedSummons = [];
+      state.sim.pinnedAdvisorCompId = null;
       state.sim.selectedSlotId = null;
       renderSimulator();
       showToast("已清空隊伍陣容。");
@@ -662,7 +676,9 @@ function bindEvents() {
       state.sim.advisorCollapsed = !state.sim.advisorCollapsed;
       const panel = document.getElementById("simAdvisorPanel");
       const btn = document.getElementById("btnAdvisorToggle");
+      const ws = document.querySelector(".sim-workspace");
       if (panel) panel.classList.toggle("collapsed", state.sim.advisorCollapsed);
+      if (ws) ws.classList.toggle("advisor-collapsed", state.sim.advisorCollapsed);
       if (btn) btn.textContent = state.sim.advisorCollapsed ? "展開 ▴" : "收合 ▾";
       return;
     }
@@ -714,6 +730,17 @@ function bindEvents() {
       executeAdvisorEquipNow(slotId, itemId);
       return;
     }
+    const advEquipMissingBtn = t.closest("[data-advisor-equip-missing]");
+    if (advEquipMissingBtn) {
+      const [unitId, itemId] = (advEquipMissingBtn.dataset.advisorEquipMissing || "").split("|");
+      executeAdvisorEquipMissing(unitId, itemId);
+      return;
+    }
+    const advEquipAllMissingBtn = t.closest("[data-advisor-equip-all-missing]");
+    if (advEquipAllMissingBtn) {
+      executeAdvisorEquipAllMissing(advEquipAllMissingBtn.dataset.advisorEquipAllMissing);
+      return;
+    }
     const advFillBtn = t.closest("[data-advisor-fill]");
     if (advFillBtn) {
       fillMissingUnitsForComp(advFillBtn.dataset.advisorFill);
@@ -724,8 +751,15 @@ function bindEvents() {
       executeAdvisorPivot(advPivotBtn.dataset.advisorPivot);
       return;
     }
+    const advPinBtn = t.closest("[data-advisor-pin]");
+    if (advPinBtn) {
+      toggleAdvisorPin(advPinBtn.dataset.advisorPin);
+      return;
+    }
     const advAddUnitBtn = t.closest("[data-advisor-add-unit]");
     if (advAddUnitBtn) {
+      const compId = advAddUnitBtn.dataset.advisorCompId;
+      if (compId) state.sim.pinnedAdvisorCompId = compId;
       addUnitToTeam(advAddUnitBtn.dataset.advisorAddUnit);
       return;
     }
@@ -757,8 +791,8 @@ function bindEvents() {
     }
     const pickItem = t.closest("[data-pick-item]");
     if (pickItem) {
-      equipItemToSlot(state.sim.modal.slotId, pickItem.dataset.pickItem, state.sim.modal.itemIndex);
-      closeEquipModal();
+      const equipped = equipItemToSlot(state.sim.modal.slotId, pickItem.dataset.pickItem, state.sim.modal.itemIndex);
+      if (equipped) closeEquipModal();
       return;
     }
   });

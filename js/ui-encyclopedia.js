@@ -29,6 +29,7 @@ import {
   getRecommendedItemsForUnit,
   getRecommendedUnitsForItem,
   getUnitBuildMatchLevel,
+  getUnitCopyLimitState,
   scoreItemForUnit
 } from "./calc.js";
 
@@ -321,6 +322,10 @@ export function renderUnitDetailHtml(u) {
   }).join("");
 
   const srcBadge = renderSourceBadge(state.recommendations.source_type);
+  const copyLimit = getUnitCopyLimitState(u.unit_id);
+  const addBtnHtml = copyLimit.canAdd
+    ? `<button class="btn btn-gold btn-xs" data-add-unit="${escapeHtml(u.unit_id)}" type="button" style="flex-shrink:0;">+ 加入模擬器</button>`
+    : `<button class="btn btn-xs is-disabled" data-add-unit="${escapeHtml(u.unit_id)}" type="button" disabled title="${escapeHtml(copyLimit.reason)}" style="flex-shrink:0;">${copyLimit.hasThreeStar ? "已 3★（不可再加）" : "已達上限 (3/3)"}</button>`;
 
   return `
     <div class="inspector-section">
@@ -338,7 +343,7 @@ export function renderUnitDetailHtml(u) {
             </div>
           </div>
         </div>
-        <button class="btn btn-gold btn-xs" data-add-unit="${escapeHtml(u.unit_id)}" type="button" style="flex-shrink:0;">+ 加入模擬器</button>
+        ${addBtnHtml}
       </div>
       <div class="syn-chips">
         ${(u.synergies || []).map(sn => `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`).join("")}

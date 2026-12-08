@@ -180,11 +180,35 @@ export function getRecommendedUnitsForItem(item) {
     .slice(0, 8);
 }
 
+// === Unit Copy Limit Helper (Max 3 copies / 3★ locks entity count to 1) ===
+export function getUnitCopyLimitState(unitId, excludeSlotId) {
+  const matching = state.sim.team.filter(s => s.unit_id === unitId && (!excludeSlotId || s.slotId !== excludeSlotId));
+  const count = matching.length;
+  const hasThreeStar = matching.some(s => (s.star || 1) >= 3);
+  const canAdd = !hasThreeStar && count < 3;
+  let reason = "";
+  let shortLabel = "";
+  if (hasThreeStar) {
+    reason = "已達 3★，視為已消耗全部 3 隻同名卡，不可再加入同名弈子。";
+    shortLabel = "已 3★";
+  } else if (count >= 3) {
+    reason = "場上已達同名弈子上限 (3/3)，不可再加入。";
+    shortLabel = "已達上限";
+  }
+  return { count, hasThreeStar, canAdd, reason, shortLabel };
+}
+
 // === Hex Positioning Helper ===
-export function findEmptyHexForUnit(unit) {
+export function findEmptyHexForUnit(unit, preferFrontOverride) {
   const occupied = new Set(state.sim.team.map(s => `${s.row},${s.col}`));
+  const placements = state.sim.summonPlacements || {};
+  for (const pos of Object.values(placements)) {
+    if (pos && Number.isInteger(pos.row) && Number.isInteger(pos.col)) {
+      occupied.add(`${pos.row},${pos.col}`);
+    }
+  }
   const role = unit ? roleShort(unit.quality) : "戰";
-  const isFront = role === "禦" || role === "戰";
+  const isFront = preferFrontOverride != null ? !!preferFrontOverride : (role === "禦" || role === "戰");
   const rowOrder = isFront ? [0, 1, 2, 3] : [3, 2, 1, 0];
   const colOrder = [3, 2, 4, 1, 5, 0, 6];
   for (const r of rowOrder) {
@@ -305,12 +329,24 @@ export function computePopulationState(activeSynergies) {
   for (const s of synPop.sources) sources.push(s);
   const maxCap = Math.min(28, baseCap + bonus);
 
+  // Regular units cost 1 pop each; among summons, ONLY 「木鳶」 (summon_muyuan) costs 1 pop when deployed
+  const unitPop = state.sim.team.length;
+  const hasRongYuan = state.sim.team.some(slot => {
+    const u = state.maps.unitById.get(slot.unit_id);
+    return u && (u.name === "容鳶" || (u.synergies || []).includes("鳶影隨身"));
+  });
+  const placements = state.sim.summonPlacements || {};
+  const summonPop = (hasRongYuan && placements.summon_muyuan) ? 1 : 0;
+  const current = unitPop + summonPop;
+
   return {
-    current: state.sim.team.length,
+    current,
+    unitPop,
+    summonPop,
     baseCap,
     bonus,
     maxCap,
-    isOverCap: state.sim.team.length > maxCap,
+    isOverCap: current > maxCap,
     sources
   };
 }
@@ -577,6 +613,9 @@ function computeSummonFinalStats(spec, activeSynergies) {
     icon: spec.icon || "",
     sourceLabel: spec.sourceLabel,
     note: spec.note || "",
+    popCost: Number(spec.popCost) || 0,
+    placeable: spec.placeable !== false,
+    preferFront: spec.preferFront !== false,
     final: {
       hp: finalHp,
       atk: finalAtk,
@@ -689,11 +728,14 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
       synergies: [],
       icon: rUnit.icon || (rUnit.unit_id ? `assets/units/${rUnit.unit_id}.webp` : ""),
       sourceLabel: `容鳶・鳶影隨身（同容鳶 ${rStar}★）`,
-      note: "獨立作戰召喚單位，繼承容鳶俠階與全隊聯結加成"
+      note: "獨立作戰召喚單位，上場計入 1 個人口，可於棋盤自由擺位",
+      popCost: 1,
+      placeable: true,
+      preferFront: true
     }, activeSynergies));
   }
 
-  // 3. 張萬師 (unit_057 / 劍姬，舞起來！): 召喚桃靨劍姬（繼承張萬師裝備）
+  // 3. 張萬師 (unit_057 / 劍姬，舞起來！): 召喚桃靨劍姬（繼承張萬師裝備；不可擺位）
   const zhangEntries = slots
     .filter(({ calc }) => calc.unit && calc.unit.name === "張萬師")
     .sort((a, b) => (b.slot.star || 1) - (a.slot.star || 1));
@@ -715,11 +757,79 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
       inheritedItems: topZhang.calc.equippedItems || [],
       icon: zUnit.icon || (zUnit.unit_id ? `assets/units/${zUnit.unit_id}.webp` : ""),
       sourceLabel: `張萬師被動（${zStar}★・繼承裝備）`,
-      note: `攻擊 ${trigHits} 次後召喚登場，完整繼承張萬師穿戴裝備屬性`
+      note: `攻擊 ${trigHits} 次後召喚登場，完整繼承張萬師穿戴裝備屬性（戰鬥中觸發，不佔棋盤格）`,
+      popCost: 0,
+      placeable: false
     }, activeSynergies));
   }
 
   return summons;
+}
+
+export function syncSummonPlacements(activeSynergies, computedSlots) {
+  const summons = computeSummonUnits(activeSynergies, computedSlots);
+  if (!state.sim.summonPlacements || typeof state.sim.summonPlacements !== "object") {
+    state.sim.summonPlacements = {};
+  }
+  if (!Array.isArray(state.sim.dismissedSummons)) {
+    state.sim.dismissedSummons = [];
+  }
+
+  const activeIds = new Set(summons.map(s => s.id));
+  const placements = state.sim.summonPlacements;
+
+  // 1. Clean up stale placements & dismissed flags for summons no longer active
+  for (const sid of Object.keys(placements)) {
+    const sm = summons.find(x => x.id === sid);
+    if (!sm || !sm.placeable) delete placements[sid];
+  }
+  state.sim.dismissedSummons = state.sim.dismissedSummons.filter(sid => activeIds.has(sid));
+  const dismissedSet = new Set(state.sim.dismissedSummons);
+
+  // 2. Ensure existing summon placements do not collide with regular units or each other
+  const occupied = new Set(state.sim.team.map(s => `${s.row},${s.col}`));
+  for (const sm of summons) {
+    if (!sm.placeable) continue;
+    const p = placements[sm.id];
+    if (!p) continue;
+    const key = `${p.row},${p.col}`;
+    if (occupied.has(key)) {
+      delete placements[sm.id];
+      const nextPos = findEmptyHexForUnit(null, sm.preferFront);
+      if (nextPos) {
+        placements[sm.id] = nextPos;
+        occupied.add(`${nextPos.row},${nextPos.col}`);
+      }
+    } else {
+      occupied.add(key);
+    }
+  }
+
+  // 3. Auto-place newly active placeable summons (respecting popCost vs maxCap)
+  const pop = computePopulationState(activeSynergies);
+  let usedPop = pop.current;
+  for (const sm of summons) {
+    if (!sm.placeable) continue;
+    if (placements[sm.id] || dismissedSet.has(sm.id)) continue;
+    if (sm.popCost > 0 && usedPop + sm.popCost > pop.maxCap) {
+      continue; // Stay in standby until pop cap allows
+    }
+    const pos = findEmptyHexForUnit(null, sm.preferFront);
+    if (pos) {
+      placements[sm.id] = pos;
+      occupied.add(`${pos.row},${pos.col}`);
+      usedPop += sm.popCost;
+    }
+  }
+
+  return summons.map(sm => {
+    const pos = sm.placeable ? (placements[sm.id] || null) : null;
+    return {
+      ...sm,
+      isPlaced: !!pos,
+      pos
+    };
+  });
 }
 
 export function evalSlotCombatPower(calc) {
