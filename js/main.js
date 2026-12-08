@@ -1,22 +1,22 @@
 import {
   state,
-  importState,
-  VARIABLES_SCHEMA_SAMPLE,
+  APP_VERSION,
+  RELEASE_NOTES,
   applyTheme,
+  escapeHtml,
   initTheme,
   showToast
 } from "./state.js";
 import {
-  downloadJson,
   ensureRecommendationsLoaded,
-  handleJsonImport,
   initCoreData,
   registerDataHooks,
-  resetToBuiltInData,
   scheduleRecommendationsPrefetch
 } from "./data.js";
+import { computeActiveSynergies, computePopulationState } from "./calc.js";
 import {
   executeAdvisorCraft,
+  executeAdvisorEquipNow,
   executeAdvisorPivot,
   executeAdvisorReequip,
   fillMissingUnitsForComp,
@@ -98,18 +98,62 @@ registerDataHooks({
   }
 });
 
+// === Release Notes Modal ===
+export function openReleaseNotesModal() {
+  const modal = document.getElementById("releaseNotesModal");
+  const body = document.getElementById("releaseNotesBody");
+  const titleEl = document.getElementById("releaseNotesTitle");
+  if (!modal || !body) return;
+
+  if (titleEl) titleEl.textContent = `版本更新日誌（Release Notes · ${APP_VERSION}）`;
+  body.innerHTML = RELEASE_NOTES.map(rel => `
+    <section class="release-entry ${rel.isLatest ? "is-latest" : ""}">
+      <div class="release-entry-head">
+        <span class="release-ver-tag num">${escapeHtml(rel.version)}</span>
+        <span class="release-badge ${rel.isLatest ? "latest" : ""}">${escapeHtml(rel.badge)}</span>
+      </div>
+      <ul class="release-list">
+        ${rel.items.map(it => `
+          <li>
+            <strong>${escapeHtml(it.title)}：</strong>${escapeHtml(it.desc)}
+          </li>`).join("")}
+      </ul>
+    </section>
+  `).join("");
+  modal.classList.add("open");
+}
+
+export function closeReleaseNotesModal() {
+  const modal = document.getElementById("releaseNotesModal");
+  if (modal) modal.classList.remove("open");
+}
+
 // === Event Delegation ===
 function bindEvents() {
   initBuilderDragAndDrop();
   initTooltipDelegation();
 
+  // Global image fallback handler (replaces inline onerror attributes)
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-fallback-img")) return;
+    img.style.display = "none";
+    const sib = img.nextElementSibling;
+    if (sib) {
+      sib.style.display = img.classList.contains("hex-portrait") ? "inline" : "flex";
+    }
+  }, true);
+
   document.addEventListener("click", (e) => {
     const t = e.target;
 
-    // Close export dropdown if clicking outside
-    const expMenu = document.getElementById("exportDropdown");
-    if (expMenu && !t.closest(".dropdown") && expMenu.classList.contains("open")) {
-      expMenu.classList.remove("open");
+    if (t.closest("#btnReleaseNotes")) {
+      openReleaseNotesModal();
+      return;
+    }
+    if (t.id === "releaseNotesModal" || t.closest("#btnCloseReleaseNotes")) {
+      closeReleaseNotesModal();
+      return;
     }
 
     if (t.closest("#btnThemeToggle")) {
@@ -119,65 +163,6 @@ function bindEvents() {
 
     const tabBtn = t.closest(".tab-btn, .mob-nav-btn");
     if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
-
-    if (t.closest("#btnImportJson")) {
-      importState.targetTab = null;
-      const inp = document.getElementById("jsonImportInput");
-      inp.value = "";
-      inp.click();
-      return;
-    }
-
-    if (t.closest("#btnImportVariables, #btnImportVariablesHero")) {
-      importState.targetTab = "variables";
-      const inp = document.getElementById("jsonImportInput");
-      inp.value = "";
-      inp.click();
-      return;
-    }
-
-    if (t.closest("#btnCopyVarTemplate")) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(VARIABLES_SCHEMA_SAMPLE).then(
-          () => showToast("已複製 variables.json 範本格式到剪貼簿！", "success"),
-          () => showToast("複製失敗，請手動選取範本內容。", "error")
-        );
-      } else {
-        showToast("請手動選取下方 JSON 範本複製。", "error");
-      }
-      return;
-    }
-
-    if (t.closest("#btnExportMenu")) {
-      if (expMenu) expMenu.classList.toggle("open");
-      return;
-    }
-
-    const expBtn = t.closest("[data-export]");
-    if (expBtn) {
-      const kind = expBtn.dataset.export;
-      if (expMenu) expMenu.classList.remove("open");
-      const doExport = async () => {
-        if ((kind === "recommendations" || kind === "all") && !state.loading.recsLoaded) {
-          await ensureRecommendationsLoaded();
-        }
-        if (kind === "items") downloadJson("items.json", state.items);
-        else if (kind === "units") downloadJson("units.json", state.units);
-        else if (kind === "synergies") downloadJson("synergies.json", state.synergies);
-        else if (kind === "recommendations") downloadJson("recommendations.json", state.recommendations);
-        else if (kind === "tier_lists") downloadJson("tier_lists.json", state.tierLists);
-        else if (kind === "variables") downloadJson("variables.json", state.variables);
-        else downloadJson("all_data.json", { items: state.items, units: state.units, synergies: state.synergies, recommendations: state.recommendations, tier_lists: state.tierLists, variables: state.variables });
-        showToast(`已匯出 ${kind === "all" ? "all_data.json" : kind + ".json"}`, "success");
-      };
-      doExport();
-      return;
-    }
-
-    if (t.closest("#btnResetData")) {
-      resetToBuiltInData();
-      return;
-    }
 
     // Tab 1A: Units Encyclopedia Filters
     const unitCostChip = t.closest("[data-unit-cost]");
@@ -475,7 +460,8 @@ function bindEvents() {
     const mobAddUnitBtn = t.closest("[data-mob-add-unit]");
     if (mobAddUnitBtn) {
       if (addUnitToTeam(mobAddUnitBtn.dataset.mobAddUnit)) {
-        if (state.sim.team.length >= 10) closeMobileSimSheet();
+        const pop = computePopulationState(computeActiveSynergies());
+        if (state.sim.team.length >= pop.maxCap) closeMobileSimSheet();
       }
       return;
     }
@@ -643,6 +629,22 @@ function bindEvents() {
       return;
     }
 
+    if (t.closest("#btnPopCapMinus")) {
+      const cur = Number(state.sim.basePopCap) || 10;
+      if (cur > 1) {
+        state.sim.basePopCap = cur - 1;
+        renderSimulator();
+      }
+      return;
+    }
+    if (t.closest("#btnPopCapPlus")) {
+      const cur = Number(state.sim.basePopCap) || 10;
+      if (cur < 10) {
+        state.sim.basePopCap = cur + 1;
+        renderSimulator();
+      }
+      return;
+    }
     if (t.closest("#btnClearTeam")) {
       state.sim.team = [];
       state.sim.selectedSlotId = null;
@@ -702,8 +704,14 @@ function bindEvents() {
     }
     const advCraftBtn = t.closest("[data-advisor-craft]");
     if (advCraftBtn) {
-      const [srcType, srcId, idxStr, targetItemId, partnerCompId] = (advCraftBtn.dataset.advisorCraft || "").split("|");
-      executeAdvisorCraft(srcType, srcId, Number(idxStr), targetItemId, partnerCompId || "");
+      const [srcType, srcSlotId, idxStr, targetSlotId, targetItemId, partnerCompId] = (advCraftBtn.dataset.advisorCraft || "").split("|");
+      executeAdvisorCraft(srcType, srcSlotId, Number(idxStr), targetSlotId, targetItemId, partnerCompId || "");
+      return;
+    }
+    const advEquipNowBtn = t.closest("[data-advisor-equip-now]");
+    if (advEquipNowBtn) {
+      const [slotId, itemId] = (advEquipNowBtn.dataset.advisorEquipNow || "").split("|");
+      executeAdvisorEquipNow(slotId, itemId);
       return;
     }
     const advFillBtn = t.closest("[data-advisor-fill]");
@@ -749,11 +757,7 @@ function bindEvents() {
     }
     const pickItem = t.closest("[data-pick-item]");
     if (pickItem) {
-      const slot = state.sim.team.find(s => s.slotId === state.sim.modal.slotId);
-      if (slot) {
-        slot.items[state.sim.modal.itemIndex] = pickItem.dataset.pickItem;
-        renderSimulator();
-      }
+      equipItemToSlot(state.sim.modal.slotId, pickItem.dataset.pickItem, state.sim.modal.itemIndex);
       closeEquipModal();
       return;
     }
@@ -829,15 +833,12 @@ function bindEvents() {
       }
     }
   });
-  document.getElementById("jsonImportInput")?.addEventListener("change", (e) => {
-    handleJsonImport(e.target.files);
-  });
-
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (state.sim.modal.open) closeEquipModal();
       if (state.mobileSheet.open) closeMobileDetailSheet();
       if (state.mobileSimSheet.open) closeMobileSimSheet();
+      closeReleaseNotesModal();
     }
   });
 }
@@ -855,7 +856,7 @@ window.App = {
   renderTierList,
   applyTheme,
   ensureRecommendationsLoaded,
-  resetToBuiltInData
+  openReleaseNotesModal
 };
 
 // === Boot ===

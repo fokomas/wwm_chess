@@ -16,10 +16,13 @@ import {
 import {
   buildCompMeta,
   classifyItemVector,
+  computePopulationState,
   computeSlotStats,
   evalSlotCombatPower,
   findEmptyHexForUnit,
   getItemCraftComponents,
+  getItemGrantedSynergy,
+  getSlotEffectiveSynergies,
   getUnitBuildMatchLevel,
   resolveCompUnit,
   scoreItemForUnit
@@ -81,9 +84,11 @@ export function computeReequipSuggestions(activeSyns, computedSlots) {
       const itemX = state.maps.itemById.get(itemIdX);
       if (!itemX) continue;
 
-      const exclA = itemX.conditional_bonus && doesTriggerMatchUnit(itemX.conditional_bonus.trigger, unitA) ? 1 : 0;
+      const exclA = itemX.conditional_bonus && doesTriggerMatchUnit(itemX.conditional_bonus.trigger, unitA, calcA.emblemInfo ? calcA.emblemInfo.effectiveSynergies : null) ? 1 : 0;
       const buildA = getUnitBuildMatchLevel(itemX, unitA);
       const affA = scoreItemForUnit(itemX, unitA).score;
+      const emblemSyn = getItemGrantedSynergy(itemX);
+      const isRedundantEmblemOnA = !!(emblemSyn && calcA.emblemInfo && calcA.emblemInfo.duplicateEmblems.some(d => d.item.item_id === itemX.item_id));
 
       let bestForItem = null;
       for (const dstEntry of computedSlots) {
@@ -91,8 +96,10 @@ export function computeReequipSuggestions(activeSyns, computedSlots) {
         const calcB = dstEntry.calc;
         const unitB = calcB.unit;
         if (slotB.slotId === slotA.slotId) continue;
-        if (slotB.unit_id === slotA.unit_id && slotB.star <= slotA.star) continue;
-        if (slotB.items.includes(itemIdX) && itemX.category === "前塵舊物") continue;
+        if (slotB.unit_id === slotA.unit_id && slotB.star <= slotA.star && !isRedundantEmblemOnA) continue;
+        if (slotB.items.includes(itemIdX) && (itemX.category === "前塵舊物" || emblemSyn)) continue;
+
+        const emblemFixGain = (isRedundantEmblemOnA && !(calcB.emblemInfo && calcB.emblemInfo.effectiveSynergies.has(emblemSyn))) ? 1 : 0;
 
         const emptyIdxB = slotB.items.findIndex(x => !x);
         const candidateIdxBList = emptyIdxB >= 0 ? [emptyIdxB] : [0, 1, 2];
@@ -122,9 +129,9 @@ export function computeReequipSuggestions(activeSyns, computedSlots) {
           const afterPower = evalSlotCombatPower(afterA) + evalSlotCombatPower(afterB);
           const deltaPower = afterPower - beforePower;
 
-          const exclB = itemX.conditional_bonus && doesTriggerMatchUnit(itemX.conditional_bonus.trigger, unitB) ? 1 : 0;
-          const exclYBefore = itemY && itemY.conditional_bonus && doesTriggerMatchUnit(itemY.conditional_bonus.trigger, unitB) ? 1 : 0;
-          const exclYAfter = itemY && itemY.conditional_bonus && doesTriggerMatchUnit(itemY.conditional_bonus.trigger, unitA) ? 1 : 0;
+          const exclB = itemX.conditional_bonus && doesTriggerMatchUnit(itemX.conditional_bonus.trigger, unitB, afterB.emblemInfo ? afterB.emblemInfo.effectiveSynergies : null) ? 1 : 0;
+          const exclYBefore = itemY && itemY.conditional_bonus && doesTriggerMatchUnit(itemY.conditional_bonus.trigger, unitB, calcB.emblemInfo ? calcB.emblemInfo.effectiveSynergies : null) ? 1 : 0;
+          const exclYAfter = itemY && itemY.conditional_bonus && doesTriggerMatchUnit(itemY.conditional_bonus.trigger, unitA, afterA.emblemInfo ? afterA.emblemInfo.effectiveSynergies : null) ? 1 : 0;
           const exclGain = (exclB - exclA) + (exclYAfter - exclYBefore);
 
           const buildB = getUnitBuildMatchLevel(itemX, unitB);
@@ -137,18 +144,23 @@ export function computeReequipSuggestions(activeSyns, computedSlots) {
           const affYAfter = itemY ? scoreItemForUnit(itemY, unitA).score : 0;
           const affGain = (affB - affA) + (affYAfter - affYBefore);
 
-          const qualifies = (exclGain > 0)
+          const swapNonCoreBonus = itemY
+            ? (itemY.category === "初品裝備" ? 25 : (buildYBefore === 0 ? 12 : 0))
+            : 8;
+
+          const qualifies = (emblemFixGain > 0)
+            || (exclGain > 0)
             || (buildGain > 0 && deltaPower >= -15)
             || (deltaPower >= 35 && (deltaDps > 25 || deltaEhp > 450));
           if (!qualifies) continue;
 
-          const rankScore = exclGain * 240 + buildGain * 60 + deltaPower * 0.45 + affGain * 0.35;
+          const rankScore = emblemFixGain * 300 + exclGain * 240 + buildGain * 60 + deltaPower * 0.45 + affGain * 0.35 + swapNonCoreBonus;
           if (!bestForItem || rankScore > bestForItem.rankScore) {
             bestForItem = {
               slotA, idxA, itemX, unitA,
               slotB, idxB, itemY, unitB,
               deltaDps, deltaEhp, deltaPower,
-              exclGain, buildGain, buildNameB: buildB.buildName,
+              exclGain, emblemFixGain, buildGain, buildNameB: buildB.buildName,
               rankScore
             };
           }
@@ -342,6 +354,7 @@ export function computeComponentSniping(boardProfile, topComp) {
     if (buildsInto.length > 0) {
       let bestRecipe = null;
       for (const fin of buildsInto) {
+        if (fin.category === "轉職代面") continue;
         const ings = getItemCraftComponents(fin).components;
         if (ings.length === 0) continue;
         const partner = ings.find(c => c.item_id !== compX.item_id) || ings[0];
@@ -390,6 +403,8 @@ export function computeComponentSniping(boardProfile, topComp) {
       }
 
       if (bestMatch && bestMatch.item) {
+        // Check if another loose component exists on bench/board that can pair-craft a finished item
+        const partnerOwned = ownedComps.find(o => o !== owned && (o.source === "bench" || (targetSlot && o.slot && o.slot.slotId !== targetSlot.slotId)));
         let nextSnipeComp = null;
         let nextSnipeItem = null;
         if (targetUnit) {
@@ -419,50 +434,77 @@ export function computeComponentSniping(boardProfile, topComp) {
             mode: "family",
             owned,
             compX,
+            partnerComp: partnerOwned ? partnerOwned.item : null,
             targetItem: bestMatch.item,
             nextSnipeComp,
             nextSnipeItem,
             targetSlot,
             targetUnit,
             buildName: bestMatch.buildName,
-            priority: bestMatch.priority + (owned.source === "slot" ? 15 : 5)
+            priority: bestMatch.priority + (owned.source === "slot" ? 15 : 5) + (partnerOwned ? 12 : 0)
           });
         }
       }
     }
   }
 
-  if (tips.length === 0 && rankedSlots.length > 0) {
-    for (const s of rankedSlots.slice(0, 2)) {
+  // Recommend completing BiS core items for units with empty equipment slots
+  if (rankedSlots.length > 0) {
+    let equipBisCount = 0;
+    for (const s of rankedSlots) {
+      if (equipBisCount >= 2 || tips.length >= 4) break;
+      const freeSlots = s.items.filter(x => !x).length;
+      if (freeSlots === 0) continue;
       const u = state.maps.unitById.get(s.unit_id);
       if (!u) continue;
+
       const builds = state.maps.buildsByUnitId.get(u.unit_id) || [];
       const b = builds[0];
-      if (!b || !Array.isArray(b.core_items)) continue;
-      for (const inm of b.core_items) {
-        const it = state.maps.itemByName.get(inm);
-        if (!it || it.category !== "成品裝備") continue;
-        if (s.items.includes(it.item_id)) continue;
-        const comps = getItemCraftComponents(it).components;
-        if (comps.length > 0) {
+      let chosenItem = null;
+      let buildName = "";
+
+      if (b && Array.isArray(b.core_items)) {
+        for (const inm of b.core_items) {
+          const it = state.maps.itemByName.get(inm);
+          if (!it || it.category === "初品裝備" || it.category === "轉職代面") continue;
+          if (s.items.includes(it.item_id)) continue;
+          chosenItem = it;
+          buildName = b.build_name || "";
+          break;
+        }
+      }
+
+      if (!chosenItem) {
+        chosenItem = state.items
+          .filter(it => it.category === "成品裝備" && !s.items.includes(it.item_id))
+          .map(it => ({ it, sc: scoreItemForUnit(it, u).score }))
+          .sort((a, b2) => b2.sc - a.sc)[0]?.it || null;
+      }
+
+      if (chosenItem) {
+        const key = `bis|${s.slotId}|${chosenItem.item_id}`;
+        const alreadyPlanned = tips.some(t => t.targetSlot && t.targetSlot.slotId === s.slotId && t.targetItem && t.targetItem.item_id === chosenItem.item_id);
+        if (!seen.has(key) && !alreadyPlanned) {
+          seen.add(key);
+          const comps = getItemCraftComponents(chosenItem).components;
           tips.push({
-            mode: "carousel",
+            mode: "equip_bis",
             compX: null,
-            snipeComp: comps[0],
-            targetItem: it,
+            snipeComp: comps[0] || null,
+            targetItem: chosenItem,
             targetSlot: s,
             targetUnit: u,
-            buildName: b.build_name || "",
-            priority: u.cost * 10
+            buildName,
+            priority: u.cost * 9 + s.star * 6 - tips.length * 2
           });
-          break;
+          equipBisCount++;
         }
       }
     }
   }
 
   tips.sort((a, b) => b.priority - a.priority);
-  return tips.slice(0, 3);
+  return tips.slice(0, 4);
 }
 
 export function computeSynergyUnlocksForAddedUnits(boardUnitIds, addedUnitIds, activeSyns) {
@@ -480,6 +522,13 @@ export function computeSynergyUnlocksForAddedUnits(boardUnitIds, addedUnitIds, a
     if (!u) continue;
     for (const sn of (u.synergies || [])) {
       newCounts.set(sn, (newCounts.get(sn) || 0) + 1);
+    }
+  }
+
+  for (const slot of state.sim.team) {
+    const { grantedSynergies } = getSlotEffectiveSynergies(slot);
+    for (const { synName } of grantedSynergies) {
+      newCounts.set(synName, (newCounts.get(synName) || 0) + 1);
     }
   }
 
@@ -890,61 +939,125 @@ export function executeAdvisorReequip(slotIdA, idxA, slotIdB, idxB) {
   const itemX = state.maps.itemById.get(itemIdX);
   const unitB = state.maps.unitById.get(slotB.unit_id);
 
+  let targetIdxB = (Number.isInteger(idxB) && idxB >= 0 && idxB < 3) ? idxB : slotB.items.findIndex(x => !x);
+  if (targetIdxB === -1) {
+    const compIdx = slotB.items.findIndex(id => {
+      const it = id ? state.maps.itemById.get(id) : null;
+      return it && it.category === "初品裝備";
+    });
+    if (compIdx >= 0) {
+      targetIdxB = compIdx;
+    } else if (unitB) {
+      let worstIdx = 0;
+      let worstScore = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const it = slotB.items[i] ? state.maps.itemById.get(slotB.items[i]) : null;
+        if (!it) { worstIdx = i; break; }
+        const sc = scoreItemForUnit(it, unitB).score + getUnitBuildMatchLevel(it, unitB).level * 200;
+        if (sc < worstScore) { worstScore = sc; worstIdx = i; }
+      }
+      targetIdxB = worstIdx;
+    } else {
+      targetIdxB = 2;
+    }
+  }
+
   saveAdvisorSnapshot("一鍵換裝");
-  const itemIdY = slotB.items[idxB] || null;
-  slotB.items[idxB] = itemIdX;
+  const itemIdY = slotB.items[targetIdxB] || null;
+  const itemY = itemIdY ? state.maps.itemById.get(itemIdY) : null;
+  slotB.items[targetIdxB] = itemIdX;
   slotA.items[idxA] = itemIdY;
   state.sim.selectedSlotId = slotB.slotId;
   advisorHooks.renderSimulator();
-  showToast(`已將【${itemX ? itemX.name : "裝備"}】改給「${unitB ? unitB.name : "目標弈子"}」穿戴！`, "success");
+  showToast(
+    itemY
+      ? `已將【${itemX ? itemX.name : "裝備"}】換給「${unitB ? unitB.name : "目標弈子"}」（並對調【${itemY.name}】）！`
+      : `已將【${itemX ? itemX.name : "裝備"}】換裝至「${unitB ? unitB.name : "目標弈子"}」！`,
+    "success"
+  );
 }
 
-export function executeAdvisorCraft(sourceType, sourceId, idxOrBench, targetItemId, partnerCompId) {
+export function executeAdvisorCraft(sourceType, sourceSlotId, srcIdx, targetSlotId, targetItemId, partnerCompId) {
   const targetItem = state.maps.itemById.get(targetItemId);
   if (!targetItem) return;
   saveAdvisorSnapshot(`合成【${targetItem.name}】`);
 
+  let clearedSlot = null;
+  let clearedIdx = -1;
+
   if (sourceType === "slot") {
-    const slot = state.sim.team.find(s => s.slotId === sourceId);
-    if (!slot) return;
-    slot.items[idxOrBench] = targetItemId;
-    state.sim.selectedSlotId = slot.slotId;
-    if (partnerCompId) {
-      const bIdx = (state.sim.benchItems || []).indexOf(partnerCompId);
-      if (bIdx >= 0) {
-        state.sim.benchItems.splice(bIdx, 1);
-      } else {
-        for (const s of state.sim.team) {
-          const si = s.items.findIndex((id, k) => id === partnerCompId && !(s.slotId === slot.slotId && k === idxOrBench));
-          if (si >= 0) { s.items[si] = null; break; }
-        }
-      }
+    const srcSlot = state.sim.team.find(s => s.slotId === sourceSlotId);
+    if (srcSlot && srcIdx >= 0 && srcIdx < 3) {
+      srcSlot.items[srcIdx] = null;
+      clearedSlot = srcSlot;
+      clearedIdx = srcIdx;
     }
   } else if (sourceType === "bench") {
-    if (idxOrBench >= 0 && idxOrBench < state.sim.benchItems.length) {
-      state.sim.benchItems.splice(idxOrBench, 1);
-    }
-    if (partnerCompId) {
-      const bIdx2 = state.sim.benchItems.indexOf(partnerCompId);
-      if (bIdx2 >= 0) {
-        state.sim.benchItems.splice(bIdx2, 1);
-      } else {
-        for (const s of state.sim.team) {
-          const si = s.items.indexOf(partnerCompId);
-          if (si >= 0) { s.items[si] = null; break; }
-        }
-      }
-    }
-    const targetSlot = state.sim.team.find(s => s.slotId === sourceId) || state.sim.team.find(s => s.items.some(x => !x));
-    if (targetSlot) {
-      const freeIdx = targetSlot.items.findIndex(x => !x);
-      targetSlot.items[freeIdx >= 0 ? freeIdx : 2] = targetItemId;
-      state.sim.selectedSlotId = targetSlot.slotId;
+    if (srcIdx >= 0 && srcIdx < state.sim.benchItems.length) {
+      state.sim.benchItems.splice(srcIdx, 1);
     }
   }
 
+  if (partnerCompId) {
+    const bIdx = (state.sim.benchItems || []).indexOf(partnerCompId);
+    if (bIdx >= 0) {
+      state.sim.benchItems.splice(bIdx, 1);
+    } else {
+      for (const s of state.sim.team) {
+        const si = s.items.findIndex((id, k) => id === partnerCompId && !(clearedSlot && s.slotId === clearedSlot.slotId && k === clearedIdx));
+        if (si >= 0) {
+          s.items[si] = null;
+          break;
+        }
+      }
+    }
+  }
+
+  const dstSlot = state.sim.team.find(s => s.slotId === targetSlotId)
+    || clearedSlot
+    || state.sim.team.find(s => s.items.some(x => !x))
+    || state.sim.team[0];
+
+  if (dstSlot) {
+    let putIdx = (clearedSlot && dstSlot.slotId === clearedSlot.slotId && clearedIdx >= 0 && !dstSlot.items[clearedIdx])
+      ? clearedIdx
+      : dstSlot.items.findIndex(x => !x);
+    if (putIdx === -1) {
+      const compIdx = dstSlot.items.findIndex(id => {
+        const it = id ? state.maps.itemById.get(id) : null;
+        return it && it.category === "初品裝備";
+      });
+      putIdx = compIdx >= 0 ? compIdx : 2;
+    }
+    dstSlot.items[putIdx] = targetItemId;
+    state.sim.selectedSlotId = dstSlot.slotId;
+  }
+
+  const dstUnit = dstSlot ? state.maps.unitById.get(dstSlot.unit_id) : null;
   advisorHooks.renderSimulator();
-  showToast(`已模擬合成並裝備【${targetItem.name}】！`, "success");
+  showToast(`已一鍵合成並為「${dstUnit ? dstUnit.name : "目標弈子"}」裝備【${targetItem.name}】！`, "success");
+}
+
+export function executeAdvisorEquipNow(slotId, itemId) {
+  const slot = state.sim.team.find(s => s.slotId === slotId);
+  const item = state.maps.itemById.get(itemId);
+  if (!slot || !item) return;
+  const unit = state.maps.unitById.get(slot.unit_id);
+
+  saveAdvisorSnapshot(`一鍵穿戴【${item.name}】`);
+  let putIdx = slot.items.findIndex(x => !x);
+  if (putIdx === -1) {
+    const compIdx = slot.items.findIndex(id => {
+      const it = id ? state.maps.itemById.get(id) : null;
+      return it && it.category === "初品裝備";
+    });
+    putIdx = compIdx >= 0 ? compIdx : 2;
+  }
+  slot.items[putIdx] = itemId;
+  state.sim.selectedSlotId = slot.slotId;
+
+  advisorHooks.renderSimulator();
+  showToast(`已為「${unit ? unit.name : "目標弈子"}」一鍵穿戴【${item.name}】！`, "success");
 }
 
 export function fillMissingUnitsForComp(compId) {
@@ -962,9 +1075,10 @@ export function fillMissingUnitsForComp(compId) {
     return;
   }
 
-  const availablePop = 10 - state.sim.team.length;
+  const pop = computePopulationState();
+  const availablePop = pop.maxCap - state.sim.team.length;
   if (availablePop <= 0) {
-    showToast("棋盤人口已達上限 (10/10)，請先移出部分弈子再補齊。", "error");
+    showToast(`棋盤人口已達上限 (${pop.current}/${pop.maxCap})，請先移出部分弈子或提升人口上限再補齊。`, "error");
     return;
   }
 
@@ -973,7 +1087,7 @@ export function fillMissingUnitsForComp(compId) {
   let focusSlotId = null;
 
   for (const { cu, unit } of missing) {
-    if (state.sim.team.length >= 10) break;
+    if (state.sim.team.length >= pop.maxCap) break;
     const pos = findEmptyHexForUnit(unit);
     if (!pos) break;
     const newSlot = {
@@ -1018,9 +1132,10 @@ export function executeAdvisorPivot(compId) {
   state.sim.team = keepSlots;
   let addedCount = 0;
   let focusSlotId = keepSlots.length ? keepSlots[0].slotId : null;
+  const pop = computePopulationState();
 
   for (const { cu, unit } of buyEntries) {
-    if (state.sim.team.length >= 10) break;
+    if (state.sim.team.length >= pop.maxCap) break;
     const pos = findEmptyHexForUnit(unit);
     if (!pos) break;
     const newSlot = {
@@ -1110,7 +1225,7 @@ export function renderAdvisorUnitChip(u, extraClass, tagText, clickableAdd) {
   const dis = getUnitDisambig(u);
   const attr = clickableAdd ? `data-advisor-add-unit="${escapeHtml(u.unit_id)}" title="點擊立即部署 ${escapeHtml(u.name)} 至棋盤"` : "";
   return `
-    <span class="advisor-unit-chip ${extraClass || ""}" ${attr}>
+    <span class="advisor-unit-chip ${escapeHtml(extraClass || "")}" ${attr}>
       ${renderUnitIcon(u, "mini")}
       <span class="adv-uname" style="font-weight:700;">${escapeHtml(u.name)}${dis ? `<span style="opacity:0.8;font-size:10px;">(${escapeHtml(roleShort(u.quality))})</span>` : ""}</span>
       ${tagText ? `<span class="muted-note" style="font-size:10px;">${escapeHtml(tagText)}</span>` : ""}
@@ -1146,6 +1261,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
   const topComp = dirs.ceiling ? dirs.ceiling.comp : null;
   const reequipList = computeReequipSuggestions(activeSyns, computedSlots);
   const snipeList = computeComponentSniping(boardProfile, topComp);
+  const pop = computePopulationState(activeSyns);
 
   if (summarySub) {
     const alertCnt = reequipList.length + snipeList.length;
@@ -1153,7 +1269,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
       summarySub.textContent = "正在背景載入 100 套實戰陣容與軍師路線資料...";
     } else {
       summarySub.textContent = state.sim.team.length
-        ? `場上 ${state.sim.team.length}/10 人 · ${alertCnt} 項雷達提示 · 3 條實戰路線已同步`
+        ? `場上 ${pop.current}/${pop.maxCap} 人 · ${alertCnt} 項雷達提示 · 3 條實戰路線已同步`
         : "點選棋盤弈子或下方備戰散件，即刻自動演算建議";
     }
   }
@@ -1203,6 +1319,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
 
   for (const r of reequipList) {
     const deltaParts = [];
+    if (r.emblemFixGain > 0) deltaParts.push('<span class="stat-pill gold" style="font-size:10px;">★ 修正重複代面</span>');
     if (r.exclGain > 0) deltaParts.push('<span class="stat-pill gold" style="font-size:10px;">★ 觸發專屬</span>');
     if (r.buildNameB) deltaParts.push(`<span class="stat-pill" style="font-size:10px;">契合【${escapeHtml(r.buildNameB)}】</span>`);
     if (Math.round(r.deltaDps) !== 0) {
@@ -1214,7 +1331,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
       deltaParts.push(`<span class="stat-pill ${neg ? "neg" : ""}" style="font-size:10px;">總EHP ${r.deltaEhp > 0 ? "+" : ""}${formatNum(r.deltaEhp)}</span>`);
     }
 
-    const swapNote = r.itemY ? `（並將【${escapeHtml(r.itemY.name)}】互換）` : "";
+    const swapNote = r.itemY ? `（與【${escapeHtml(r.itemY.name)}】對調）` : "（移入空槽）";
     radarAlertsHtml.push(`
       <div class="radar-alert is-reequip">
         <div>
@@ -1231,60 +1348,66 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
 
   for (const s of snipeList) {
     const targetName = s.targetUnit ? formatUnitLabel(s.targetUnit) : "核心弈子";
+    const targetSlotId = s.targetSlot ? s.targetSlot.slotId : "";
     if (s.mode === "recipe") {
       const srcSpec = s.owned.source === "slot"
-        ? `slot|${s.owned.slot.slotId}|${s.owned.equipIdx}|${s.targetItem.item_id}|${s.snipeComp.item_id}`
-        : `bench|${s.targetSlot ? s.targetSlot.slotId : ""}|${s.owned.benchIdx}|${s.targetItem.item_id}|${s.snipeComp.item_id}`;
+        ? `slot|${s.owned.slot.slotId}|${s.owned.equipIdx}|${targetSlotId}|${s.targetItem.item_id}|${s.snipeComp.item_id}`
+        : `bench||${s.owned.benchIdx}|${targetSlotId}|${s.targetItem.item_id}|${s.snipeComp.item_id}`;
       radarAlertsHtml.push(`
         <div class="radar-alert is-snipe">
           <div>
-            <strong style="color:var(--sky-text);">🎯 關鍵合成：</strong>${s.canCraftNow ? "已湊齊雙件！" : "選秀／野怪優先搶"}
-            <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.snipeComp.item_id)}">【${escapeHtml(s.snipeComp.name)}】</strong>，即可與現有
-            <strong data-tip-item="${escapeHtml(s.compX.item_id)}">【${escapeHtml(s.compX.name)}】</strong> 合成
-            <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong> 給【${escapeHtml(targetName)}】
+            <strong style="color:var(--sky-text);">🎯 關鍵合成：</strong>${s.canCraftNow
+              ? `現有 <strong data-tip-item="${escapeHtml(s.compX.item_id)}">【${escapeHtml(s.compX.name)}】</strong> + <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.snipeComp.item_id)}">【${escapeHtml(s.snipeComp.name)}】</strong> 可合成 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong>`
+              : `選秀／野怪優先搶 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.snipeComp.item_id)}">【${escapeHtml(s.snipeComp.name)}】</strong>，即可與現有 <strong data-tip-item="${escapeHtml(s.compX.item_id)}">【${escapeHtml(s.compX.name)}】</strong> 合成 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong>`
+            } 給【${escapeHtml(targetName)}】
           </div>
           <div class="radar-alert-foot">
             <div class="radar-delta-row">
               ${renderItemIcon(s.compX, "xs")} <span class="muted-note">+</span> ${renderItemIcon(s.snipeComp, "xs")} <span class="muted-note">→</span> ${renderItemIcon(s.targetItem, "xs")}
               ${s.buildName ? `<span class="stat-pill muted" style="font-size:10px;">${escapeHtml(s.buildName)}</span>` : ""}
             </div>
-            ${s.targetSlot ? `<button class="btn btn-gold btn-xs" data-advisor-craft="${escapeHtml(srcSpec)}" type="button">${s.canCraftNow ? "✨ 立即合成" : "模擬合成"}</button>` : ""}
+            ${s.targetSlot ? `<button class="btn btn-gold btn-xs" data-advisor-craft="${escapeHtml(srcSpec)}" type="button">✨ 一鍵合成</button>` : ""}
           </div>
         </div>`);
     } else if (s.mode === "family") {
+      const partnerId = s.partnerComp ? s.partnerComp.item_id : "";
       const srcSpec = s.owned.source === "slot"
-        ? `slot|${s.owned.slot.slotId}|${s.owned.equipIdx}|${s.targetItem.item_id}|`
-        : `bench|${s.targetSlot ? s.targetSlot.slotId : ""}|${s.owned.benchIdx}|${s.targetItem.item_id}|`;
+        ? `slot|${s.owned.slot.slotId}|${s.owned.equipIdx}|${targetSlotId}|${s.targetItem.item_id}|${partnerId}`
+        : `bench||${s.owned.benchIdx}|${targetSlotId}|${s.targetItem.item_id}|${partnerId}`;
+      const pairPrefix = s.partnerComp
+        ? `現有 <strong data-tip-item="${escapeHtml(s.compX.item_id)}">【${escapeHtml(s.compX.name)}】</strong> + <strong data-tip-item="${escapeHtml(s.partnerComp.item_id)}">【${escapeHtml(s.partnerComp.name)}】</strong> 可合成`
+        : `現有 <strong data-tip-item="${escapeHtml(s.compX.item_id)}">【${escapeHtml(s.compX.name)}】</strong> 可升級合成`;
       const nextLine = s.nextSnipeComp && s.nextSnipeItem
-        ? `；選秀／野怪優先搶 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.nextSnipeComp.item_id)}">【${escapeHtml(s.nextSnipeComp.name)}】</strong> 補合成 <strong data-tip-item="${escapeHtml(s.nextSnipeItem.item_id)}">【${escapeHtml(s.nextSnipeItem.name)}】</strong>`
+        ? `；後續優先搶 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.nextSnipeComp.item_id)}">【${escapeHtml(s.nextSnipeComp.name)}】</strong> 補合成 <strong data-tip-item="${escapeHtml(s.nextSnipeItem.item_id)}">【${escapeHtml(s.nextSnipeItem.name)}】</strong>`
         : "";
       radarAlertsHtml.push(`
         <div class="radar-alert is-snipe">
           <div>
-            <strong style="color:var(--sky-text);">🎯 散件升級：</strong>現有【${escapeHtml(s.compX.name)}】優先升級為【${escapeHtml(targetName)}】核心
+            <strong style="color:var(--sky-text);">🎯 ${s.partnerComp ? "散件一鍵合成" : "散件升級神裝"}：</strong>${pairPrefix}【${escapeHtml(targetName)}】核心
             <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong>${nextLine}
           </div>
           <div class="radar-alert-foot">
             <div class="radar-delta-row">
-              ${renderItemIcon(s.compX, "xs")} <span class="muted-note">→</span> ${renderItemIcon(s.targetItem, "xs")}
-              ${s.nextSnipeComp ? `<span class="muted-note">｜ 搶</span> ${renderItemIcon(s.nextSnipeComp, "xs")}` : ""}
+              ${renderItemIcon(s.compX, "xs")} ${s.partnerComp ? `<span class="muted-note">+</span> ${renderItemIcon(s.partnerComp, "xs")}` : ""} <span class="muted-note">→</span> ${renderItemIcon(s.targetItem, "xs")}
               ${s.buildName ? `<span class="stat-pill muted" style="font-size:10px;">${escapeHtml(s.buildName)}</span>` : ""}
             </div>
-            ${s.targetSlot ? `<button class="btn btn-gold btn-xs" data-advisor-craft="${escapeHtml(srcSpec)}" type="button">模擬升級</button>` : ""}
+            ${s.targetSlot ? `<button class="btn btn-gold btn-xs" data-advisor-craft="${escapeHtml(srcSpec)}" type="button">✨ 一鍵合成</button>` : ""}
           </div>
         </div>`);
-    } else if (s.mode === "carousel") {
+    } else if (s.mode === "equip_bis" && s.targetSlot) {
       radarAlertsHtml.push(`
         <div class="radar-alert is-snipe">
           <div>
-            <strong style="color:var(--sky-text);">🎯 選秀鎖定：</strong>優先搶 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.snipeComp.item_id)}">【${escapeHtml(s.snipeComp.name)}】</strong>
-            合成【${escapeHtml(targetName)}】神裝 <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong>
+            <strong style="color:var(--gold-bright);">⚡ 神裝補齊：</strong>為有空槽的【${escapeHtml(targetName)}】補上核心神裝
+            <strong style="color:var(--gold-bright);" data-tip-item="${escapeHtml(s.targetItem.item_id)}" data-tip-unit="${s.targetUnit ? escapeHtml(s.targetUnit.unit_id) : ""}">【${escapeHtml(s.targetItem.name)}】</strong>
+            ${s.snipeComp ? `<span class="muted-note">（需初品 ${escapeHtml(s.snipeComp.name)}）</span>` : ""}
           </div>
           <div class="radar-alert-foot">
             <div class="radar-delta-row">
-              ${renderItemIcon(s.snipeComp, "xs")} <span class="muted-note">→</span> ${renderItemIcon(s.targetItem, "xs")}
+              ${renderItemIcon(s.targetItem, "xs")}
               ${s.buildName ? `<span class="stat-pill muted" style="font-size:10px;">${escapeHtml(s.buildName)}</span>` : ""}
             </div>
+            <button class="btn btn-gold btn-xs" data-advisor-equip-now="${escapeHtml(s.targetSlot.slotId)}|${escapeHtml(s.targetItem.item_id)}" type="button">⚡ 一鍵穿戴</button>
           </div>
         </div>`);
     }
@@ -1350,7 +1473,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
               ${renderSourceBadge(state.recommendations.source_type)}
             </div>
             <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
-            <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${cp.target_level} 人口</div>
+            <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${escapeHtml(cp.target_level)} 人口</div>
           </div>
           <div class="advisor-progress-wrap num">
             <div style="font-size:12px;font-weight:800;color:var(--gold-bright);">${d1.ownedCount}/${d1.totalCount} 弈子</div>
@@ -1413,7 +1536,7 @@ export function renderTacticalAdvisor(activeSyns, computedSlots) {
               ${renderSourceBadge(state.recommendations.source_type)}
             </div>
             <h3 class="advisor-comp-name">${escapeHtml(cp.title)}</h3>
-            <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${cp.target_level} 人口</div>
+            <div class="muted-note" style="font-size:10.5px;margin-top:2px;">${escapeHtml(cp.category)} · 目標 ${escapeHtml(cp.target_level)} 人口</div>
           </div>
           <div class="advisor-progress-wrap num">
             <div style="font-size:12px;font-weight:800;color:var(--jade-text);">${d2.ownedCount}/${d2.totalCount} 弈子</div>

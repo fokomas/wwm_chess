@@ -5,7 +5,6 @@ import {
   ROLES,
   VAR_CATEGORIES,
   VAR_TIERS,
-  VARIABLES_SCHEMA_SAMPLE,
   buildItemHoverTitle,
   collectItemStatEntries,
   doesTriggerMatchUnit,
@@ -190,7 +189,7 @@ export function renderUnitsTab() {
                   <span class="cost-badge num mob-hide">${u.cost}費</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px;justify-content:flex-start;" class="mob-hide">
-                  <span class="role-badge role-${r}">${escapeHtml(r)}</span>
+                  <span class="role-badge role-${escapeHtml(r)}">${escapeHtml(r)}</span>
                   ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
                 </div>
               </div>
@@ -334,8 +333,8 @@ export function renderUnitDetailHtml(u) {
               ${dis ? `<span class="disambig-badge">${escapeHtml(dis)}</span>` : ""}
             </div>
             <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
-              <span class="cost-badge cost-${u.cost} num">${u.cost} 費</span>
-              <span class="role-badge role-${r}">${escapeHtml(u.quality)}</span>
+              <span class="cost-badge cost-${Number(u.cost) || 1} num">${Number(u.cost) || 1} 費</span>
+              <span class="role-badge role-${escapeHtml(r)}">${escapeHtml(u.quality)}</span>
             </div>
           </div>
         </div>
@@ -358,8 +357,8 @@ export function renderUnitDetailHtml(u) {
       </table>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
         <span class="stat-pill muted num">防禦 ${formatNum(u.stats.def)}</span>
-        <span class="stat-pill muted num">攻速 ${u.stats.aspd}</span>
-        <span class="stat-pill muted num">射程 ${u.stats.range} 格</span>
+        <span class="stat-pill muted num">攻速 ${escapeHtml(u.stats.aspd)}</span>
+        <span class="stat-pill muted num">射程 ${escapeHtml(u.stats.range)} 格</span>
         <span class="stat-pill muted num">會心率 ${formatPct(u.stats.crit_rate)}</span>
         <span class="stat-pill muted num">會心倍率 ${Math.round(baseCritDmg * 100)}%</span>
       </div>
@@ -368,7 +367,7 @@ export function renderUnitDetailHtml(u) {
     <div class="inspector-section">
       <h4 class="inspector-sec-title">
         <span>技能：${escapeHtml(sk.name || "無")}</span>
-        <span class="stat-pill gold">${escapeHtml(sk.type || "主動")} · 俠氣 ${manaInit} / ${escapeHtml(manaMaxText)}</span>
+        <span class="stat-pill gold">${escapeHtml(sk.type || "主動")} · 俠氣 ${escapeHtml(manaInit)} / ${escapeHtml(manaMaxText)}</span>
       </h4>
       <div style="font-size:12.5px;color:var(--text-sub);white-space:pre-line;margin-bottom:9px;">${escapeHtml(sk.desc || "")}</div>
       ${tiersHtml}
@@ -584,6 +583,10 @@ export function renderItemDetailHtml(it) {
               </div>`).join("")}
           </div>` : ""}
       </div>` : '<div class="muted-note">未歸屬初品胚子系列。</div>';
+  } else if (it.category === "轉職代面") {
+    craftTreeHtml = `<div class="muted-note">${it.grant_synergy
+      ? `「轉職代面」特殊道具：穿戴後可將【${escapeHtml(it.grant_synergy)}】計入全隊聯結人數並獲得對應屬性加成（若弈子原本已擁有該聯結則不重複計算）。`
+      : "特殊擴容道具：無法由初品裝備合成，穿戴後可即時提升陣容人口上限。"}</div>`;
   } else {
     craftTreeHtml = '<div class="muted-note">「前塵舊物」為特殊傳承裝備，無法由初品裝備合成（部分可觸發專屬聯結／弈子效果）。</div>';
   }
@@ -664,8 +667,8 @@ export function renderItemDetailHtml(it) {
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                <span class="role-badge role-${r}">${r}</span>
-                <span class="cost-badge cost-${unit.cost} num">${unit.cost}費</span>
+                <span class="role-badge role-${escapeHtml(r)}">${escapeHtml(r)}</span>
+                <span class="cost-badge cost-${Number(unit.cost) || 1} num">${Number(unit.cost) || 1}費</span>
               </div>
             </div>`;
         }).join("")}
@@ -710,25 +713,17 @@ export function renderVariablesTab() {
   if (!bodyEl) return;
 
   if (state.variables.length === 0) {
-    if (metaEl) metaEl.textContent = "0 筆變數（待匯入）";
+    if (metaEl) metaEl.textContent = "0 筆變數（收錄中）";
     bodyEl.innerHTML = `
       <div class="var-coming-soon">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
           <div>
-            <span class="stat-pill gold" style="margin-bottom:6px;">預留擴展模組 · VARIABLES_DATA = []</span>
+            <span class="stat-pill gold" style="margin-bottom:6px;">預留擴展模組</span>
             <h3 style="margin:4px 0 0;font-family:var(--font-serif);font-size:21px;color:var(--gold-bright);">變數圖鑑資料收錄中（Coming Soon）</h3>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-jade" id="btnImportVariablesHero" type="button">📥 匯入變數 JSON（Import variables.json）</button>
-            <button class="btn" id="btnCopyVarTemplate" type="button">📋 複製 JSON 模板</button>
           </div>
         </div>
         <div style="font-size:13px;color:var(--text-sub);line-height:1.6;">
-          本頁專門用於收錄《燕雲十六聲》江湖弈的「局內變數／奇遇／強化符文（Augments）」。上方篩選器框架已預先串接完成（支援「銀／金／彩」階級、「經濟／戰力／轉職／特殊規則」分類、適配聯結與關鍵字搜尋）。日後只要匯入整理好的 <code>data/variables.json</code>，無需修改網頁即可直接顯示與檢索！
-        </div>
-        <div>
-          <div class="muted-note" style="margin-bottom:6px;font-weight:700;">標準 <code>data/variables.json</code> 陣列欄位結構預覽：</div>
-          <pre class="var-schema-pre">${escapeHtml(VARIABLES_SCHEMA_SAMPLE)}</pre>
+          本頁專門用於收錄《燕雲十六聲》江湖弈的「局內變數／奇遇／強化符文（Augments）」。上方篩選器框架已預先串接完成（支援「銀／金／彩」階級、「經濟／戰力／轉職／特殊規則」分類、適配聯結與關鍵字搜尋），後續隨版本更新開放檢索！
         </div>
       </div>`;
     return;

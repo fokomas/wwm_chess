@@ -18,10 +18,13 @@
         </svg>
       </div>
       <div>
-        <h1 class="brand-title">燕雲十六聲 · 江湖弈資料庫與模擬器</h1>
+        <div class="brand-title-row">
+          <h1 class="brand-title">燕雲十六聲 · 江湖弈資料庫與模擬器</h1>
+          <button class="version-pill num" id="btnReleaseNotes" type="button" title="查看版本更新日誌">v0.1.1</button>
+        </div>
         <div class="brand-sub">
           <span class="count-pill num" id="headerCountPill">0 弈子 · 0 聯結 · 0 裝備</span>
-          <span style="color:var(--text-muted);">純單檔離線版</span>
+          <span style="color:var(--text-muted);">免費離線數據模擬器</span>
         </div>
       </div>
     </div>
@@ -54,29 +57,6 @@
     </nav>
 
     <div class="toolbar-actions">
-      <input type="file" id="jsonImportInput" accept=".json,application/json" multiple style="display:none;">
-      <button class="btn btn-jade" id="btnImportJson" type="button" title="支援單檔或同時選取 items/units/synergies JSON 或整合 JSON">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        匯入更新 JSON
-      </button>
-
-      <div class="dropdown">
-        <button class="btn" id="btnExportMenu" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          匯出當前數據 ▾
-        </button>
-        <div class="dropdown-menu" id="exportDropdown">
-          <button class="dropdown-item" data-export="items" type="button"><span>匯出 items.json</span><span class="muted-note" id="expItemsCount"></span></button>
-          <button class="dropdown-item" data-export="units" type="button"><span>匯出 units.json</span><span class="muted-note" id="expUnitsCount"></span></button>
-          <button class="dropdown-item" data-export="synergies" type="button"><span>匯出 synergies.json</span><span class="muted-note" id="expSynsCount"></span></button>
-          <button class="dropdown-item" data-export="recommendations" type="button"><span>匯出 recommendations.json</span><span class="muted-note" id="expRecsCount"></span></button>
-          <button class="dropdown-item" data-export="tier_lists" type="button"><span>匯出 tier_lists.json</span><span class="muted-note" id="expTiersCount"></span></button>
-          <button class="dropdown-item" data-export="variables" type="button"><span>匯出 variables.json</span><span class="muted-note" id="expVarsCount"></span></button>
-          <button class="dropdown-item" data-export="all" type="button"><span>匯出整合包 (all_data.json)</span><span class="muted-note">UTF-8</span></button>
-        </div>
-      </div>
-
-      <button class="btn" id="btnResetData" type="button" title="恢復內建初始資料">重設內建數據</button>
       <button class="btn" id="btnThemeToggle" type="button" title="切換亮色宣紙 / 暗色水墨主題">☀ 亮色</button>
     </div>
   </div>
@@ -184,7 +164,6 @@
           <option value="">全部適配聯結</option>
         </select>
         <button id="btnClearVarFilters" class="btn" type="button">清除篩選</button>
-        <button id="btnImportVariables" class="btn btn-jade" type="button">📥 匯入變數 JSON</button>
       </div>
       <div class="filter-row" style="justify-content:space-between;">
         <div class="chip-group" id="varTierChips">
@@ -212,9 +191,12 @@
               <input id="simLineupName" class="lineup-title-input" type="text" value="自訂陣容" maxlength="24" title="點擊修改陣容名稱">
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <div class="stage-pop-pill num" title="棋盤上限 10 人">
+              <div class="stage-pop-pill num" id="stagePopPill" title="基礎人口上限（可依戰局等級調整，並支援特殊道具動態擴容）">
+                <button class="pop-step-btn" id="btnPopCapMinus" type="button" title="降低基礎人口上限">-</button>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" opacity="0.85"><path d="M12 2L3 9h18L12 2zm0 8a4 4 0 100 8 4 4 0 000-8zm-7 10c0-2.2 3.1-3.5 7-3.5s7 1.3 7 3.5v2H5v-2z"/></svg>
                 <span id="kpiPop">0 / 10</span>
+                <span class="pop-bonus-tag" id="kpiPopBonus" style="display:none;"></span>
+                <button class="pop-step-btn" id="btnPopCapPlus" type="button" title="提高基礎人口上限">+</button>
               </div>
               <button class="btn btn-gold btn-xs" id="btnCopyTeam" type="button">複製陣容</button>
               <button class="btn btn-danger btn-xs" id="btnClearTeam" type="button">清空</button>
@@ -253,6 +235,7 @@
             </div>
           </div>
 
+          <div id="simSummonsWrap"></div>
           <div id="simStatsBody"></div>
           <div id="simUnitFocusDrawer"></div>
         </div>
@@ -417,6 +400,24 @@
     <div class="tier-ladder" id="tierLadder"></div>
   </section>
 </main>
+
+<footer class="site-footer">
+  <p>本工具為《燕雲十六聲》玩家社群自製之免費離線數據模擬器，僅供攻略交流與數值推演參考，無任何商業用途；遊戲內所有角色、裝備、聯結名稱及圖像素材之版權均歸原遊戲開發商及發行商所有。</p>
+</footer>
+
+<!-- Release Notes Modal -->
+<div class="modal-backdrop" id="releaseNotesModal">
+  <div class="modal-dialog release-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="releaseNotesTitle">
+    <div class="panel-head">
+      <div>
+        <h3 class="panel-title" id="releaseNotesTitle">版本更新日誌（Release Notes）</h3>
+        <div class="muted-note">燕雲十六聲 · 江湖弈資料庫與模擬器</div>
+      </div>
+      <button class="btn btn-xs" id="btnCloseReleaseNotes" type="button">關閉 ✕</button>
+    </div>
+    <div class="release-notes-body" id="releaseNotesBody"></div>
+  </div>
+</div>
 
 <!-- Equipment Picker Modal -->
 <div class="modal-backdrop" id="equipModal">

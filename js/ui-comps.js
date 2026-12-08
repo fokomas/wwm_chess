@@ -7,7 +7,8 @@ import {
   renderItemIcon,
   renderSourceBadge,
   renderSynIcon,
-  renderUnitIcon
+  renderUnitIcon,
+  sanitizeUrl
 } from "./state.js";
 
 // === Tab 3: Meta Comps Library ===
@@ -115,8 +116,8 @@ export function renderComps() {
       const itemIcons = (cu.recommended_items || []).slice(0, 3).map(inm => {
         const it = state.maps.itemByName.get(inm);
         if (!it) return "";
-        const src = it.icon || `assets/items/${it.item_id}.webp`;
-        return `<span class="comp-mini-item cat-${escapeHtml(it.category)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(uid)}"><img src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" onerror="this.style.display='none';"></span>`;
+        const src = sanitizeUrl(it.icon || `assets/items/${it.item_id}.webp`);
+        return `<span class="comp-mini-item cat-${escapeHtml(it.category)}" data-tip-item="${escapeHtml(it.item_id)}" data-tip-unit="${escapeHtml(uid)}">${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" data-fallback-img="1">` : ""}</span>`;
       }).join("");
       return `
         <div class="comp-unit-tile">
@@ -142,7 +143,7 @@ export function renderComps() {
           <div style="min-width:0;">
             <h3 class="comp-title">${escapeHtml(cp.title)}</h3>
             <div class="comp-badges">
-              <span class="stat-pill gold num">${cp.target_level} 人口</span>
+              <span class="stat-pill gold num">${escapeHtml(cp.target_level)} 人口</span>
               <span class="stat-pill ${catBadgeCls}">${escapeHtml(cpCat)}</span>
               ${renderSourceBadge(cp.source_type || state.recommendations.source_type, cp.reference_url, cp.reference_title)}
             </div>
@@ -182,7 +183,7 @@ export function renderTierList() {
   if (!persps.length) {
     switcher.innerHTML = "";
     titleEl.textContent = "尚未載入強度榜資料";
-    descEl.textContent = "請匯入 tier_lists.json 或重設內建數據。";
+    descEl.textContent = "請確認本機 HTTP 伺服器或資料檔案連線狀態後重新整理頁面。";
     countEl.textContent = "0 項";
     ladder.innerHTML = '<div class="muted-note" style="padding:24px;text-align:center;">尚無強度榜資料。</div>';
     return;
@@ -255,7 +256,8 @@ export function renderTierList() {
             const u = state.maps.unitById.get(entry.id);
             iconMarkup = renderUnitIcon(u || { unit_id: entry.id, name: entry.name, icon: entry.icon, cost: 1 }, "md");
             subTag = u ? `${u.cost}費 · ${(u.synergies || [])[0] || ""}` : "弈子";
-            if (u && u.cost) borderStyle = `border-color:color-mix(in srgb, var(--cost-${u.cost}) 55%, transparent);`;
+            const costNum = u ? Number(u.cost) : 0;
+            if (costNum > 0) borderStyle = `border-color:color-mix(in srgb, var(--cost-${costNum}) 55%, transparent);`;
           } else {
             const s = state.maps.synById.get(entry.id);
             iconMarkup = renderSynIcon(s || entry.name, "md");
@@ -277,9 +279,9 @@ export function renderTierList() {
 
     return `
       <div class="tier-row">
-        <div class="tier-rank-col tier-rank-${tk}">
-          <div class="tier-rank-badge">${tk}</div>
-          <div class="tier-rank-sub">${TIER_META_LABELS[tk] || ""}</div>
+        <div class="tier-rank-col tier-rank-${escapeHtml(tk)}">
+          <div class="tier-rank-badge">${escapeHtml(tk)}</div>
+          <div class="tier-rank-sub">${escapeHtml(TIER_META_LABELS[tk] || "")}</div>
           <div class="tier-rank-count num">${filtered.length} 項</div>
         </div>
         <div class="tier-items-col">${cardsHtml}</div>

@@ -195,15 +195,145 @@ export function findEmptyHexForUnit(unit) {
   return null;
 }
 
+// === Emblem (代面) & Population Cap Helpers ===
+export function getItemGrantedSynergy(item) {
+  if (!item) return null;
+  const explicit = item.grant_synergy || item.emblem_synergy || item.extra_synergy;
+  if (explicit && state.maps.synByName.has(explicit)) return explicit;
+
+  const name = String(item.name || "").trim();
+  const nameMatch = name.match(/^(.+?)(?:代面|轉職|徽章|紋章)$/);
+  if (nameMatch) {
+    const candidate = nameMatch[1].trim();
+    if (state.maps.synByName.has(candidate)) return candidate;
+  }
+
+  const desc = String(item.passive_desc || "");
+  const descMatch = desc.match(/(?:獲得|視為|賦予|增加)[^，。]*?[【「]?([^，。】」]+?)[】」]?(?:聯結|羈絆|身份|弈子)/);
+  if (descMatch) {
+    const candidate = descMatch[1].trim();
+    if (state.maps.synByName.has(candidate)) return candidate;
+  }
+  return null;
+}
+
+export function getItemPopBonus(item) {
+  if (!item) return 0;
+  const direct = item.pop_bonus
+    ?? (item.extra_stats && (item.extra_stats.pop_cap ?? item.extra_stats.max_pop))
+    ?? (item.base_stats && item.base_stats.pop_cap);
+  if (typeof direct === "number" && Number.isFinite(direct) && direct > 0) {
+    return Math.floor(direct);
+  }
+  const desc = String(item.passive_desc || "");
+  const m1 = desc.match(/(?:陣容|隊伍|最大)?(?:人口|上陣人數|出戰人數)(?:上限)?\s*\+?\s*(\d+)/);
+  if (m1) return Math.max(0, parseInt(m1[1], 10) || 0);
+  const m2 = desc.match(/可額外上陣\s*(\d+)/);
+  if (m2) return Math.max(0, parseInt(m2[1], 10) || 0);
+  return 0;
+}
+
+export function getSynergyPopBonus(activeSynergies) {
+  let total = 0;
+  const sources = [];
+  for (const synInfo of (activeSynergies || [])) {
+    if (!synInfo || !synInfo.activeTier) continue;
+    const tier = synInfo.activeTier;
+    const sb = tier.stat_bonus || {};
+    let delta = Number(sb.pop_cap || sb.max_pop || 0) || 0;
+    if (!delta && tier.effect_desc) {
+      const m = String(tier.effect_desc).match(/(?:陣容|隊伍|最大)?(?:人口|上陣人數|出戰人數)(?:上限)?\s*\+?\s*(\d+)/);
+      if (m) delta = parseInt(m[1], 10) || 0;
+    }
+    if (delta > 0) {
+      total += delta;
+      sources.push({ label: `${synInfo.syn.name} (${tier.count}人)`, delta });
+    }
+  }
+  return { total, sources };
+}
+
+export function getSlotEffectiveSynergies(slot) {
+  const u = slot ? state.maps.unitById.get(slot.unit_id) : null;
+  const nativeSynergies = new Set(u ? (u.synergies || []) : []);
+  const effectiveSynergies = new Set(nativeSynergies);
+  const grantedSynergies = [];
+  const duplicateEmblems = [];
+
+  for (const itemId of ((slot && slot.items) || [])) {
+    if (!itemId) continue;
+    const it = state.maps.itemById.get(itemId);
+    if (!it) continue;
+    const synName = getItemGrantedSynergy(it);
+    if (!synName) continue;
+    if (effectiveSynergies.has(synName)) {
+      duplicateEmblems.push({
+        item: it,
+        synName,
+        reason: nativeSynergies.has(synName) ? "native" : "duplicate_item"
+      });
+    } else {
+      effectiveSynergies.add(synName);
+      grantedSynergies.push({ item: it, synName });
+    }
+  }
+
+  return { nativeSynergies, effectiveSynergies, grantedSynergies, duplicateEmblems };
+}
+
+export function computePopulationState(activeSynergies) {
+  const baseCap = Math.max(1, Math.min(10, Number(state.sim.basePopCap) || 10));
+  let itemBonus = 0;
+  const sources = [];
+
+  for (const slot of state.sim.team) {
+    const u = state.maps.unitById.get(slot.unit_id);
+    for (const itemId of (slot.items || [])) {
+      if (!itemId) continue;
+      const it = state.maps.itemById.get(itemId);
+      if (!it) continue;
+      const delta = getItemPopBonus(it);
+      if (delta > 0) {
+        itemBonus += delta;
+        sources.push({ label: `${it.name}（${u ? u.name : "弈子"}）`, delta });
+      }
+    }
+  }
+
+  const synPop = getSynergyPopBonus(activeSynergies);
+  const bonus = itemBonus + synPop.total;
+  for (const s of synPop.sources) sources.push(s);
+  const maxCap = Math.min(28, baseCap + bonus);
+
+  return {
+    current: state.sim.team.length,
+    baseCap,
+    bonus,
+    maxCap,
+    isOverCap: state.sim.team.length > maxCap,
+    sources
+  };
+}
+
 // === Live Synergy Engine & Stat Calculator ===
 export function computeActiveSynergies() {
   const uniqueUnitIds = new Set(state.sim.team.map(s => s.unit_id));
   const counts = new Map();
+  const emblemCounts = new Map();
+
   for (const uid of uniqueUnitIds) {
     const u = state.maps.unitById.get(uid);
     if (!u) continue;
     for (const sn of (u.synergies || [])) {
       counts.set(sn, (counts.get(sn) || 0) + 1);
+    }
+  }
+
+  for (const slot of state.sim.team) {
+    const { grantedSynergies } = getSlotEffectiveSynergies(slot);
+    for (const { synName } of grantedSynergies) {
+      counts.set(synName, (counts.get(synName) || 0) + 1);
+      emblemCounts.set(synName, (emblemCounts.get(synName) || 0) + 1);
     }
   }
 
@@ -222,6 +352,7 @@ export function computeActiveSynergies() {
     result.push({
       syn,
       count,
+      emblemCount: emblemCounts.get(synName) || 0,
       tiers,
       activeTier,
       nextTier,
@@ -260,6 +391,8 @@ export function computeSlotStats(slot, activeSynergies) {
   const baseRange = Number(u.stats.range) || 1;
   const baseMaxMana = u.skill && u.skill.mana ? valAtStar(u.skill.mana.max, star) : 0;
 
+  const emblemInfo = getSlotEffectiveSynergies(slot);
+
   const bucket = {
     item: {},
     synergy: {},
@@ -274,11 +407,13 @@ export function computeSlotStats(slot, activeSynergies) {
 
   // 1. Items + Exclusive conditional bonus
   const equippedItems = [];
+  let popBonus = 0;
   for (const itemId of (slot.items || [])) {
     if (!itemId) continue;
     const it = state.maps.itemById.get(itemId);
     if (!it) continue;
     equippedItems.push(it);
+    popBonus += getItemPopBonus(it);
     if (it.base_stats) {
       for (const [k, v] of Object.entries(it.base_stats)) {
         if (typeof v === "number" && v !== 0) addTo(bucket.item, k, v);
@@ -289,7 +424,7 @@ export function computeSlotStats(slot, activeSynergies) {
         if (typeof v === "number" && v !== 0) addTo(bucket.item, k, v);
       }
     }
-    if (it.conditional_bonus && doesTriggerMatchUnit(it.conditional_bonus.trigger, u)) {
+    if (it.conditional_bonus && doesTriggerMatchUnit(it.conditional_bonus.trigger, u, emblemInfo.effectiveSynergies)) {
       const cStats = it.conditional_bonus.stats || {};
       for (const [k, v] of Object.entries(cStats)) {
         if (typeof v !== "number") continue;
@@ -302,11 +437,11 @@ export function computeSlotStats(slot, activeSynergies) {
     }
   }
 
-  // 2. Active Synergies
+  // 2. Active Synergies (including 代面 granted synergies)
   for (const synInfo of activeSynergies) {
     if (!synInfo.activeTier) continue;
     const tier = synInfo.activeTier;
-    const hasSyn = (u.synergies || []).includes(synInfo.syn.name);
+    const hasSyn = emblemInfo.effectiveSynergies.has(synInfo.syn.name);
     let mult = 0;
     if (tier.target === "all_allies") {
       mult = hasSyn ? 1.0 : synInfo.nonSynergyRatio;
@@ -352,6 +487,8 @@ export function computeSlotStats(slot, activeSynergies) {
     unit: u,
     star,
     equippedItems,
+    emblemInfo,
+    popBonus,
     base: { baseHp, baseAtk, baseDef, baseAspd, baseCritRate, baseCritDmg, baseRange, baseMaxMana },
     bucket,
     final: {
@@ -372,6 +509,217 @@ export function computeSlotStats(slot, activeSynergies) {
       range: baseRange + rangeBonus
     }
   };
+}
+
+// === Summon Units Engine (千機並驅 / 容鳶 / 張萬師) ===
+function computeSummonFinalStats(spec, activeSynergies) {
+  const star = spec.star || 1;
+  const baseHp = valAtStar(spec.hp, star);
+  const baseAtk = valAtStar(spec.atk, star);
+  const baseDef = Number(spec.def) || 0;
+  const baseAspd = Number(spec.aspd) || 0.75;
+  const baseCritRate = Number(spec.crit_rate) || 0.25;
+  const baseCritDmg = Number(spec.crit_dmg) || 1.5;
+
+  const synSet = new Set(spec.synergies || []);
+  const bonus = {};
+  const addBonus = (k, v) => {
+    if (typeof v === "number" && Number.isFinite(v) && v !== 0) {
+      bonus[k] = (bonus[k] || 0) + v;
+    }
+  };
+
+  if (spec.extraPctAll) {
+    addBonus("hp_pct", spec.extraPctAll);
+    addBonus("atk_pct", spec.extraPctAll);
+    addBonus("def_pct", spec.extraPctAll);
+  }
+  if (spec.extraDmgAmp) addBonus("dmg_amp", spec.extraDmgAmp);
+
+  for (const it of (spec.inheritedItems || [])) {
+    if (it.base_stats) {
+      for (const [k, v] of Object.entries(it.base_stats)) addBonus(k, v);
+    }
+    if (it.extra_stats) {
+      for (const [k, v] of Object.entries(it.extra_stats)) addBonus(k, v);
+    }
+  }
+
+  for (const synInfo of (activeSynergies || [])) {
+    if (!synInfo.activeTier) continue;
+    const tier = synInfo.activeTier;
+    const hasSyn = synSet.has(synInfo.syn.name);
+    let mult = 0;
+    if (tier.target === "all_allies") mult = hasSyn ? 1.0 : synInfo.nonSynergyRatio;
+    else if (hasSyn) mult = 1.0;
+    if (mult <= 0) continue;
+    for (const [k, v] of Object.entries(tier.stat_bonus || {})) {
+      addBonus(k, v * mult);
+    }
+  }
+
+  const finalHp = Math.max(1, Math.round((baseHp + (bonus.hp || 0)) * (1 + (bonus.hp_pct || 0))));
+  const finalAtk = Math.max(1, Math.round((baseAtk + (bonus.atk || 0)) * (1 + (bonus.atk_pct || 0))));
+  const finalDef = Math.max(0, Math.round((baseDef + (bonus.def || 0)) * (1 + (bonus.def_pct || 0))));
+  const finalAspd = Math.min(5.0, Math.max(0.1, baseAspd * (1 + (bonus.aspd_pct || 0))));
+  const finalCritRate = Math.min(1.0, Math.max(0, baseCritRate + (bonus.crit_rate || 0)));
+  const finalCritMult = Math.max(1.0, baseCritDmg + (bonus.crit_dmg || 0));
+  const dmgAmp = bonus.dmg_amp || 0;
+  const estDps = finalAtk * finalAspd * (1 + finalCritRate * (finalCritMult - 1)) * (1 + dmgAmp);
+  const clampedDr = Math.min(0.85, Math.max(0, bonus.damage_reduction || 0));
+  const ehp = finalHp * (1 + finalDef / 100) / (1 - clampedDr);
+
+  return {
+    id: spec.id,
+    name: spec.name,
+    role: spec.role,
+    star,
+    icon: spec.icon || "",
+    sourceLabel: spec.sourceLabel,
+    note: spec.note || "",
+    final: {
+      hp: finalHp,
+      atk: finalAtk,
+      def: finalDef,
+      aspd: finalAspd,
+      critRate: finalCritRate,
+      critMult: finalCritMult,
+      estDps,
+      ehp
+    }
+  };
+}
+
+export function computeSummonUnits(activeSynergies, computedSlots) {
+  const summons = [];
+  const slots = computedSlots || [];
+
+  // 1. 千機並驅 (syn_003): 木螂 / 木牛 / 金人太簇
+  const qianjiInfo = (activeSynergies || []).find(s => s.syn.name === "千機並驅" && s.activeTier && s.activeTier.count >= 3);
+  if (qianjiInfo) {
+    let totalStar = 0;
+    for (const slot of state.sim.team) {
+      const { effectiveSynergies } = getSlotEffectiveSynergies(slot);
+      if (effectiveSynergies.has("千機並驅")) {
+        totalStar += (slot.star || 1);
+      }
+    }
+    const summonStar = totalStar >= 14 ? 3 : (totalStar >= 6 ? 2 : 1);
+    const tierCount = qianjiInfo.activeTier.count;
+    const tierPct = tierCount >= 9 ? 1.2 : (tierCount >= 7 ? 0.6 : (tierCount >= 5 ? 0.4 : 0.2));
+    const synIcon = qianjiInfo.syn.icon || (qianjiInfo.syn.synergy_id ? `assets/synergies/${qianjiInfo.syn.synergy_id}.webp` : "");
+    const srcLabel = `千機並驅 ${tierCount}人（總俠階 ${totalStar}★ → ${summonStar}★ · 屬性 +${Math.round(tierPct * 100)}%）`;
+
+    const mulangCount = tierCount >= 5 ? 2 : 1;
+    for (let i = 1; i <= mulangCount; i++) {
+      summons.push(computeSummonFinalStats({
+        id: `summon_mulang_${i}`,
+        name: mulangCount > 1 ? `木螂 #${i}` : "木螂",
+        role: "戰・機關造物",
+        star: summonStar,
+        hp: [950, 1710, 3250],
+        atk: [85, 130, 210],
+        def: 45,
+        aspd: 0.75,
+        synergies: ["千機並驅"],
+        extraPctAll: tierPct,
+        icon: synIcon,
+        sourceLabel: srcLabel,
+        note: "千機機關造物，繼承千機總俠階成長與屬性增幅"
+      }, activeSynergies));
+    }
+
+    if (tierCount >= 5) {
+      summons.push(computeSummonFinalStats({
+        id: "summon_muniu",
+        name: "木牛",
+        role: "禦・前排機關",
+        star: summonStar,
+        hp: [1850, 3330, 6400],
+        atk: [110, 165, 260],
+        def: 75,
+        aspd: 0.60,
+        synergies: ["千機並驅"],
+        extraPctAll: tierPct,
+        icon: synIcon,
+        sourceLabel: srcLabel,
+        note: "5 千機並驅召喚，高氣血防禦前排機關"
+      }, activeSynergies));
+    }
+
+    if (tierCount >= 7) {
+      summons.push(computeSummonFinalStats({
+        id: "summon_jinren",
+        name: "金人太簇",
+        role: "戰・巨型機關",
+        star: summonStar,
+        hp: [3200, 5760, 11500],
+        atk: [210, 320, 520],
+        def: 95,
+        aspd: 0.80,
+        synergies: ["千機並驅"],
+        extraPctAll: tierPct,
+        extraDmgAmp: tierCount >= 9 ? 0.2 : 0,
+        icon: synIcon,
+        sourceLabel: srcLabel,
+        note: tierCount >= 9
+          ? "9 千機並驅強化：普攻可造成暈眩，技能造成大量固定值傷害"
+          : "7 千機並驅召喚高階大型機關，大幅提升全隊輸出與承傷"
+      }, activeSynergies));
+    }
+  }
+
+  // 2. 容鳶 (unit_062 / 鳶影隨身): 召喚獨立木鳶
+  const rongEntries = slots
+    .filter(({ calc }) => calc.unit && (calc.unit.name === "容鳶" || (calc.unit.synergies || []).includes("鳶影隨身")))
+    .sort((a, b) => (b.slot.star || 1) - (a.slot.star || 1));
+  if (rongEntries.length > 0) {
+    const topRong = rongEntries[0];
+    const rStar = topRong.slot.star || 1;
+    const rUnit = topRong.calc.unit;
+    summons.push(computeSummonFinalStats({
+      id: "summon_muyuan",
+      name: "木鳶",
+      role: "戰・獨立機關",
+      star: rStar,
+      hp: [1722, 4305, 17220],
+      atk: [178, 267, 444],
+      def: 80,
+      aspd: 0.85,
+      synergies: [],
+      icon: rUnit.icon || (rUnit.unit_id ? `assets/units/${rUnit.unit_id}.webp` : ""),
+      sourceLabel: `容鳶・鳶影隨身（同容鳶 ${rStar}★）`,
+      note: "獨立作戰召喚單位，繼承容鳶俠階與全隊聯結加成"
+    }, activeSynergies));
+  }
+
+  // 3. 張萬師 (unit_057 / 劍姬，舞起來！): 召喚桃靨劍姬（繼承張萬師裝備）
+  const zhangEntries = slots
+    .filter(({ calc }) => calc.unit && calc.unit.name === "張萬師")
+    .sort((a, b) => (b.slot.star || 1) - (a.slot.star || 1));
+  if (zhangEntries.length > 0) {
+    const topZhang = zhangEntries[0];
+    const zStar = topZhang.slot.star || 1;
+    const zUnit = topZhang.calc.unit;
+    const trigHits = zStar >= 3 ? 8 : 12;
+    summons.push(computeSummonFinalStats({
+      id: "summon_jianji",
+      name: "桃靨劍姬",
+      role: "戰・技能召喚",
+      star: zStar,
+      hp: [1400, 2521, 5924],
+      atk: [162, 242, 364],
+      def: 65,
+      aspd: 0.95,
+      synergies: [],
+      inheritedItems: topZhang.calc.equippedItems || [],
+      icon: zUnit.icon || (zUnit.unit_id ? `assets/units/${zUnit.unit_id}.webp` : ""),
+      sourceLabel: `張萬師被動（${zStar}★・繼承裝備）`,
+      note: `攻擊 ${trigHits} 次後召喚登場，完整繼承張萬師穿戴裝備屬性`
+    }, activeSynergies));
+  }
+
+  return summons;
 }
 
 export function evalSlotCombatPower(calc) {

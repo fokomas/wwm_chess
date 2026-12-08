@@ -1,6 +1,5 @@
 import {
   state,
-  importState,
   buildGroupedSynSelectOptions,
   compareSynergiesCanonical,
   deepClone,
@@ -9,7 +8,7 @@ import {
   roleShort,
   showToast
 } from "./state.js";
-import { buildCompMeta } from "./calc.js";
+import { buildCompMeta, getItemGrantedSynergy, getItemPopBonus } from "./calc.js";
 
 const DATA_URLS = {
   items: "./data/items.json",
@@ -18,15 +17,6 @@ const DATA_URLS = {
   tierLists: "./data/tier_lists.json",
   variables: "./data/variables.json",
   recommendations: "./data/recommendations.json"
-};
-
-const builtinCache = {
-  items: null,
-  units: null,
-  synergies: null,
-  tierLists: null,
-  variables: null,
-  recommendations: null
 };
 
 let recsFetchPromise = null;
@@ -106,12 +96,6 @@ export async function initCoreData() {
       fetchJson(DATA_URLS.variables).catch(() => [])
     ]);
 
-    builtinCache.items = deepClone(items);
-    builtinCache.units = deepClone(units);
-    builtinCache.synergies = deepClone(synergies);
-    builtinCache.tierLists = deepClone(tierLists);
-    builtinCache.variables = deepClone(Array.isArray(variables) ? variables : []);
-
     state.loading.coreReady = true;
     loadData(items, units, synergies, null, tierLists, true, variables);
     hideLoadingBanner();
@@ -164,7 +148,6 @@ export async function ensureRecommendationsLoaded() {
 
   recsFetchPromise = fetchJson(DATA_URLS.recommendations)
     .then(recs => {
-      builtinCache.recommendations = deepClone(recs);
       applyRecommendationsData(recs);
       populateSelectOptions();
       hooks.onRecommendationsReady();
@@ -194,26 +177,6 @@ export function scheduleRecommendationsPrefetch() {
   } else {
     setTimeout(run, 300);
   }
-}
-
-export async function resetToBuiltInData() {
-  if (!builtinCache.items || !builtinCache.units || !builtinCache.synergies) {
-    await initCoreData();
-  }
-  let recs = builtinCache.recommendations;
-  if (!recs) {
-    recs = await ensureRecommendationsLoaded();
-  }
-  loadData(
-    builtinCache.items,
-    builtinCache.units,
-    builtinCache.synergies,
-    recs,
-    builtinCache.tierLists,
-    false,
-    builtinCache.variables
-  );
-  showToast("已重設為內建初始資料。", "success");
 }
 
 // === Index / Lookup Rebuilding ===
@@ -285,6 +248,59 @@ export function loadData(items, units, synergies, recommendations, tierLists, is
     m.synByName.set(s.name, s);
     m.synById.set(s.synergy_id, s);
   }
+
+  // Synthesize runtime 代面 (Emblem) & +1 人口 items if not explicitly present in items.json
+  const existingEmblemSyns = new Set();
+  let hasPopBonusItem = false;
+  for (const it of state.items) {
+    const gSyn = getItemGrantedSynergy(it);
+    if (gSyn) existingEmblemSyns.add(gSyn);
+    if (getItemPopBonus(it) > 0) hasPopBonusItem = true;
+  }
+
+  for (const s of state.synergies) {
+    if (inferSynergyType(s) === "專屬") continue;
+    if (existingEmblemSyns.has(s.name)) continue;
+    const emblemItem = {
+      item_id: `emblem_${s.synergy_id}`,
+      icon: s.icon || `assets/synergies/${s.synergy_id}.webp`,
+      name: `${s.name}代面`,
+      category: "轉職代面",
+      recipe: [],
+      base_stats: {},
+      extra_stats: {},
+      grant_synergy: s.name,
+      is_virtual: true,
+      passive_name: "轉職代面",
+      passive_desc: `攜帶者額外獲得【${s.name}】聯結身份並計入全隊聯結人數與對應加成（若弈子原本已擁有【${s.name}】則不重複計算）。`,
+      conditional_bonus: { trigger: null, stats: {} }
+    };
+    state.items.push(emblemItem);
+    m.itemById.set(emblemItem.item_id, emblemItem);
+    m.itemByName.set(emblemItem.name, emblemItem);
+    m.buildsInto.set(emblemItem.item_id, []);
+  }
+
+  if (!hasPopBonusItem) {
+    const popItem = {
+      item_id: "special_pop_cap_1",
+      icon: "",
+      name: "行軍令・擴編（+1 人口）",
+      category: "轉職代面",
+      recipe: [],
+      base_stats: {},
+      extra_stats: { pop_cap: 1 },
+      pop_bonus: 1,
+      is_virtual: true,
+      passive_name: "陣容擴容",
+      passive_desc: "特殊道具：場上弈子攜帶時，陣容人口上限即時 +1（可多件疊加，允許額外擺放對應數量的弈子上場）。",
+      conditional_bonus: { trigger: null, stats: {} }
+    };
+    state.items.push(popItem);
+    m.itemById.set(popItem.item_id, popItem);
+    m.itemByName.set(popItem.name, popItem);
+    m.buildsInto.set(popItem.item_id, []);
+  }
   for (const v of state.variables) {
     if (v && (v.var_id || v.name)) m.varById.set(v.var_id || v.name, v);
   }
@@ -351,18 +367,6 @@ export function populateSelectOptions() {
 
   const pillEl = document.getElementById("headerCountPill");
   if (pillEl) pillEl.textContent = countText;
-  const expItems = document.getElementById("expItemsCount");
-  if (expItems) expItems.textContent = `${state.items.length} 筆`;
-  const expUnits = document.getElementById("expUnitsCount");
-  if (expUnits) expUnits.textContent = `${state.units.length} 筆`;
-  const expSyns = document.getElementById("expSynsCount");
-  if (expSyns) expSyns.textContent = `${state.synergies.length} 筆`;
-  const expRecs = document.getElementById("expRecsCount");
-  if (expRecs) expRecs.textContent = (!state.loading.recsLoaded && state.loading.recsLoading) ? "載入中..." : `${compCnt} 套陣容`;
-  const expTiers = document.getElementById("expTiersCount");
-  if (expTiers) expTiers.textContent = `${perspCnt} 榜單`;
-  const expVarsEl = document.getElementById("expVarsCount");
-  if (expVarsEl) expVarsEl.textContent = `${varCnt} 筆`;
   const varsLbl = document.getElementById("varsTabLabel");
   if (varsLbl) varsLbl.textContent = varCnt > 0 ? `變數圖鑑 (${varCnt})` : "變數圖鑑";
   const compsLbl = document.getElementById("compsTabLabel");
@@ -403,128 +407,4 @@ export function populateSelectOptions() {
     compsUnitSel.innerHTML = unitOpts;
     compsUnitSel.value = state.comps.unitId;
   }
-}
-
-// === Import / Export ===
-export function handleJsonImport(files) {
-  if (!files || files.length === 0) return;
-  let nextItems = state.items;
-  let nextUnits = state.units;
-  let nextSyns = state.synergies;
-  let nextRecs = state.recommendations;
-  let nextTiers = state.tierLists;
-  let nextVars = state.variables;
-  const updatedParts = [];
-  const errors = [];
-
-  const readPromises = Array.from(files).map(file => new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result);
-        resolve({ file, parsed });
-      } catch (err) {
-        resolve({ file, error: err.message });
-      }
-    };
-    reader.onerror = () => resolve({ file, error: "讀取檔案失敗" });
-    reader.readAsText(file, "UTF-8");
-  }));
-
-  Promise.all(readPromises).then(results => {
-    for (const r of results) {
-      if (r.error) {
-        errors.push(`${r.file.name}: ${r.error}`);
-        continue;
-      }
-      const data = r.parsed;
-      const fname = r.file.name.toLowerCase();
-
-      if (data && !Array.isArray(data) && typeof data === "object") {
-        let matched = false;
-        if (Array.isArray(data.items)) { nextItems = data.items; updatedParts.push(`items(${data.items.length})`); matched = true; }
-        if (Array.isArray(data.units)) { nextUnits = data.units; updatedParts.push(`units(${data.units.length})`); matched = true; }
-        if (Array.isArray(data.synergies)) { nextSyns = data.synergies; updatedParts.push(`synergies(${data.synergies.length})`); matched = true; }
-        if (Array.isArray(data.variables)) { nextVars = data.variables; updatedParts.push(`variables(${data.variables.length})`); matched = true; }
-        if (data.recommendations && typeof data.recommendations === "object") {
-          nextRecs = data.recommendations;
-          updatedParts.push("recommendations");
-          matched = true;
-        } else if (Array.isArray(data.unit_builds) || Array.isArray(data.team_comps)) {
-          nextRecs = {
-            source_type: data.source_type || nextRecs.source_type,
-            unit_builds: Array.isArray(data.unit_builds) ? data.unit_builds : nextRecs.unit_builds,
-            team_comps: Array.isArray(data.team_comps) ? data.team_comps : nextRecs.team_comps
-          };
-          updatedParts.push(`推薦(${nextRecs.team_comps.length}陣容)`);
-          matched = true;
-        }
-        if (data.tier_lists && typeof data.tier_lists === "object" && Array.isArray(data.tier_lists.perspectives)) {
-          nextTiers = data.tier_lists;
-          updatedParts.push(`tier_lists(${nextTiers.perspectives.length}榜)`);
-          matched = true;
-        } else if (Array.isArray(data.perspectives)) {
-          nextTiers = data;
-          updatedParts.push(`強度榜(${data.perspectives.length}榜)`);
-          matched = true;
-        }
-        if (!matched) errors.push(`${r.file.name}: 無法辨識整合 JSON 格式`);
-        continue;
-      }
-
-      if (!Array.isArray(data)) {
-        errors.push(`${r.file.name}: 頂層必須為陣列或物件`);
-        continue;
-      }
-      const first = data[0] || {};
-      if (first.var_id || fname.includes("variable") || (importState.targetTab === "variables" && (data.length === 0 || first.tier || first.best_for_synergies))) {
-        nextVars = data;
-        updatedParts.push(`變數(${data.length})`);
-      } else if (first.perspective_id && first.tiers) {
-        nextTiers = { meta: state.tierLists.meta || {}, groups: state.tierLists.groups || [], perspectives: data };
-        updatedParts.push(`強度榜(${data.length}榜)`);
-      } else if (first.item_id || (fname.includes("item") && !first.unit_id && !first.synergy_id)) {
-        nextItems = data;
-        updatedParts.push(`裝備(${data.length})`);
-      } else if (first.unit_id && first.builds) {
-        nextRecs = { source_type: nextRecs.source_type, unit_builds: data, team_comps: nextRecs.team_comps };
-        updatedParts.push(`出裝(${data.length})`);
-      } else if (first.comp_id) {
-        nextRecs = { source_type: nextRecs.source_type, unit_builds: nextRecs.unit_builds, team_comps: data };
-        updatedParts.push(`陣容(${data.length})`);
-      } else if (first.unit_id || (fname.includes("unit") && !first.item_id && !first.synergy_id)) {
-        nextUnits = data;
-        updatedParts.push(`弈子(${data.length})`);
-      } else if (first.synergy_id || fname.includes("synerg")) {
-        nextSyns = data;
-        updatedParts.push(`聯結(${data.length})`);
-      } else {
-        errors.push(`${r.file.name}: 無法從檔名或欄位特徵判斷類型`);
-      }
-    }
-
-    const targetTab = importState.targetTab;
-    importState.targetTab = null;
-
-    if (updatedParts.length > 0) {
-      loadData(nextItems, nextUnits, nextSyns, nextRecs, nextTiers, false, nextVars);
-      if (targetTab) hooks.switchTab(targetTab);
-      showToast(`已熱更新資料：${updatedParts.join("、")}`, "success");
-    }
-    if (errors.length > 0) {
-      showToast("部分檔案匯入失敗：" + errors.join("；"), "error");
-    }
-  });
-}
-
-export function downloadJson(filename, obj) {
-  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

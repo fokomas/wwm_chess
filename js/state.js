@@ -16,6 +16,41 @@ export function normalizeSearch(str) {
   return out;
 }
 
+export const APP_VERSION = "v0.1.1";
+
+export const RELEASE_NOTES = [
+  {
+    version: "v0.1.1",
+    badge: "最新發佈",
+    isLatest: true,
+    items: [
+      {
+        title: "智能軍師一鍵實裝",
+        desc: "裝備優化與合成雷達新增「一鍵換裝」、「一鍵合成」與「一鍵穿戴」，免手動逐格調整。"
+      },
+      {
+        title: "召喚物戰力精算",
+        desc: "陣容模擬器正式支援「千機並驅」與「容鳶」召喚單位，自動計入全隊總輸出（DPS）與總承傷（EHP）。"
+      },
+      {
+        title: "代面轉職與人口擴容",
+        desc: "支援穿戴「代面」道具自動計算額外聯結人數，並支援特殊道具與效果動態提升陣容人口上限。"
+      }
+    ]
+  },
+  {
+    version: "v0.1.0",
+    badge: "初始版本",
+    isLatest: false,
+    items: [
+      {
+        title: "資料庫與模擬器基礎系統",
+        desc: "推出弈子、裝備、變數（預留）三大獨立圖鑑、100 套實戰推薦陣容庫、多維度強度榜（Tier List）及隊伍編成計算器。"
+      }
+    ]
+  }
+];
+
 // === Constants & Label Dictionaries ===
 export const ROLES = [
   { key: "禦", full: "禦・抵禦傷害", short: "禦" },
@@ -25,7 +60,7 @@ export const ROLES = [
   { key: "影", full: "影・威脅後排", short: "影" }
 ];
 
-export const ITEM_CATEGORIES = ["初品裝備", "成品裝備", "前塵舊物"];
+export const ITEM_CATEGORIES = ["初品裝備", "成品裝備", "前塵舊物", "轉職代面"];
 
 export const STAT_META = {
   hp: { label: "氣血", type: "flat" },
@@ -52,7 +87,8 @@ export const STAT_META = {
   on_hit_hp_dmg_pct: { label: "普攻附帶目標氣血傷害", type: "pct" },
   on_hit_atk_dmg_pct: { label: "普攻附帶自身攻擊傷害", type: "pct" },
   aspd_per_1pct_missing_hp: { label: "每損1%氣血提速", type: "pct" },
-  stun_duration: { label: "暈眩時長", type: "flat", unit: "秒" }
+  stun_duration: { label: "暈眩時長", type: "flat", unit: "秒" },
+  pop_cap: { label: "人口上限", type: "flat" }
 };
 
 export const DIRECT_CALC_KEYS = new Set([
@@ -98,16 +134,6 @@ export const ITEM_STAT_FILTERS = [
 
 export const VAR_TIERS = ["", "銀", "金", "彩"];
 export const VAR_CATEGORIES = ["", "經濟", "戰力", "轉職", "特殊規則"];
-export const VARIABLES_SCHEMA_SAMPLE = `[
-  {
-    "var_id": "var_001",
-    "name": "範例變數名稱",
-    "tier": "金",
-    "category": "戰力",
-    "desc": "全體我方弈子獲得額外效果描述。",
-    "best_for_synergies": ["山河永固", "甲士"]
-  }
-]`;
 
 export const ROLE_PRIORITY_WEIGHT = {
   "主C": 6,
@@ -205,6 +231,7 @@ export const state = {
   sim: {
     lineupName: "自訂陣容",
     team: [], // [{ slotId, unit_id, star, row, col, items: [null, null, null] }]
+    basePopCap: 10,
     nextSlotSeq: 1,
     selectedSlotId: null,
     pickerTab: "units",
@@ -229,10 +256,6 @@ export const state = {
       search: ""
     }
   }
-};
-
-export const importState = {
-  targetTab: null
 };
 
 // === Theme ===
@@ -324,9 +347,28 @@ export function buildGroupedSynSelectOptions(allLabel) {
   return parts.join("");
 }
 
+export function sanitizeUrl(url) {
+  if (url == null) return "";
+  const raw = String(url).trim();
+  if (!raw) return "";
+  if (/^(?:https?:)?\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw, "https://example.invalid");
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") return raw;
+    } catch (e) {
+      return "";
+    }
+    return "";
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw)) return "";
+  if (raw.startsWith("//")) return "";
+  return raw;
+}
+
 export function renderSourceBadge(sourceType, referenceUrl, referenceLabel) {
-  if (referenceUrl) {
-    return `<a class="source-tag" href="${escapeHtml(referenceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(referenceLabel || "攻略來源 ↗")}</a>`;
+  const safeUrl = sanitizeUrl(referenceUrl);
+  if (safeUrl) {
+    return `<a class="source-tag" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(referenceLabel || "攻略來源 ↗")}</a>`;
   }
   if (sourceType === "algorithmic_simulation") {
     return `<span class="source-tag" title="由本地面板、技能機制與羈絆權重自動計算推演，未引用外部攻略網頁">數值機制推演</span>`;
@@ -351,22 +393,25 @@ export function escapeHtml(str) {
 
 export function renderIconMarkup(src, fallbackChar, wrapClass, altText) {
   const ch = escapeHtml((fallbackChar || "?").charAt(0));
-  if (!src) {
-    return `<span class="icon-wrap ${wrapClass}"><span class="icon-fallback">${ch}</span></span>`;
+  const safeCls = escapeHtml(wrapClass || "");
+  const safeSrc = sanitizeUrl(src);
+  if (!safeSrc) {
+    return `<span class="icon-wrap ${safeCls}"><span class="icon-fallback">${ch}</span></span>`;
   }
-  return `<span class="icon-wrap ${wrapClass}"><img src="${escapeHtml(src)}" alt="${escapeHtml(altText || "")}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span class="icon-fallback" style="display:none;">${ch}</span></span>`;
+  return `<span class="icon-wrap ${safeCls}"><img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(altText || "")}" loading="lazy" data-fallback-img="1"><span class="icon-fallback" style="display:none;">${ch}</span></span>`;
 }
 
 export function renderItemIcon(item, sizeClass) {
   if (!item) return renderIconMarkup("", "?", `item-icon-wrap ${sizeClass || "sm"}`, "");
   const catCls = item.category ? `cat-${escapeHtml(item.category)}` : "";
-  const src = item.icon || (item.item_id ? `assets/items/${item.item_id}.webp` : "");
+  const src = item.icon || (item.item_id && !item.is_virtual ? `assets/items/${item.item_id}.webp` : "");
   return renderIconMarkup(src, item.name, `item-icon-wrap ${sizeClass || "sm"} ${catCls}`, item.name);
 }
 
 export function renderUnitIcon(unit, sizeClass) {
   if (!unit) return renderIconMarkup("", "?", `unit-icon-wrap ${sizeClass || "md"}`, "");
-  const costCls = unit.cost ? `cost-${unit.cost}` : "";
+  const costNum = Number(unit.cost);
+  const costCls = Number.isFinite(costNum) && costNum > 0 ? `cost-${costNum}` : "";
   const src = unit.icon || (unit.unit_id ? `assets/units/${unit.unit_id}.webp` : "");
   return renderIconMarkup(src, unit.name, `unit-icon-wrap ${sizeClass || "md"} ${costCls}`, unit.name);
 }
@@ -431,11 +476,13 @@ export function parseTriggerSpec(trigger) {
   return { kind: "text", target: trimmed };
 }
 
-export function doesTriggerMatchUnit(trigger, unit) {
+export function doesTriggerMatchUnit(trigger, unit, effectiveSynergies) {
   if (!trigger || !unit) return false;
   const spec = parseTriggerSpec(trigger);
   if (!spec) return false;
   if (spec.kind === "synergy") {
+    if (effectiveSynergies instanceof Set) return effectiveSynergies.has(spec.target);
+    if (Array.isArray(effectiveSynergies)) return effectiveSynergies.includes(spec.target);
     return Array.isArray(unit.synergies) && unit.synergies.includes(spec.target);
   }
   if (spec.kind === "unit") {
