@@ -1,13 +1,13 @@
 {
   "meta":  {
         "version":  "1.0",
+        "source_type":  "algorithmic_simulation",
         "tier_definitions":  {
                      "T0":  "版本答案 / 必搶",
                      "T1":  "核心主力 / 極強",
                      "T2":  "合格過渡 / 陣容拼圖",
                      "T3":  "特定條件可用"
-                   },
-        "source_type":  "algorithmic_simulation"
+                   }
       },
   "groups":  [
           {

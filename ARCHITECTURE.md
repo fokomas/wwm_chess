@@ -1,0 +1,39 @@
+# 燕雲十六聲 · 江湖弈 架構總覽 (Zero-Build Native ES Modules)
+
+本專案採用零編譯原生 ES Modules 架構，直接適配 GitHub Pages；本機預覽請執行 `powershell -ExecutionPolicy Bypass -File serve.ps1` 開啟 `http://localhost:8080/`。
+
+## 目錄結構與檔案職責
+```
+index.html                  # 精簡 HTML 骨架 (503 行)，引入 css/style.css 與 js/main.js
+css/style.css               # 完整 UI 樣式表（亮/暗主題、六角棋盤、RWD 手機版）
+serve.ps1                   # 免安裝 PowerShell HttpListener 本機伺服器（含正確 MIME）
+assets/                     # 靜態圖示資源（units/*.webp、items/*.webp、synergies/*.webp）
+data/
+  ├── units.json            # 弈子基礎屬性、星級成長與技能資料
+  ├── items.json            # 初品/成品/前塵舊物屬性、被動與專屬觸發
+  ├── synergies.json        # 聯結（勢力/職業/專屬）階梯與 buff 數值
+  ├── tier_lists.json       # 多維實戰強度榜（裝備/弈子/聯結視角）
+  ├── variables.json        # 局內變數／奇遇／強化符文（預留擴展）
+  └── recommendations.json  # 單卡流派與 100 套推薦陣容（656 KB，背景/按需 Lazy Load）
+js/
+  ├── state.js              # 全局狀態 state、字典常數、主題切換、繁簡搜尋與共用渲染工具
+  ├── calc.js               # 純數值引擎（星級面板、裝備/聯結/專屬疊加、DPS/EHP、適配評分）
+  ├── data.js               # fetch('./data/*.json') 非同步載入、recommendations 懶載入與匯入/匯出
+  ├── advisor.js            # 實戰智能軍師（換裝雷達、散件合成狙擊、3 向路線匹配與一鍵操作）
+  ├── ui-encyclopedia.js    # 弈子圖鑑（含聯結快篩）、裝備圖鑑、變數圖鑑與手機詳情抽屜
+  ├── ui-builder.js         # 4x7 六角棋盤模擬器、拖放、裝備彈窗、Tooltip、手機隊伍編輯
+  ├── ui-comps.js           # 100 套推薦陣容庫與多維強度榜（Tier List）渲染
+  └── main.js               # 入口：初始化載入、分頁切換、全域事件委派、window.App 橋接
+```
+
+## 核心介面速查 (`state` & `window.App`)
+- **全局狀態 (`js/state.js` -> `export const state`)**：
+  - 數據集：`items`, `units`, `synergies`, `variables`, `recommendations`, `tierLists`
+  - 索引快查 (`state.maps`)：`unitById`, `itemById`, `itemByName`, `synByName`, `synById`, `varById`, `buildsInto`, `buildsByUnitId`, `compById`, `compMeta`, `tierPerspById`
+  - 載入狀態 (`state.loading`)：`coreReady`, `recsLoaded`, `recsLoading`, `recsError`
+  - 分頁與篩選：`activeTab`, `theme`, `unitEncy`, `itemEncy`, `varEncy`, `comps`, `tier`, `mobileSheet`, `mobileSimSheet`
+  - 模擬器 (`state.sim`)：`lineupName`, `team[]`, `selectedSlotId`, `benchItems[]`, `pickerTab`, `statsView`, `sortKey`, `modal`, `lastAdvisorSnapshot`
+- **全域橋接 (`window.App` in `js/main.js`)**：
+  - 暴露 `{ state, switchTab, renderAll, renderUnitsTab, renderItemsTab, renderVariablesTab, renderSimulator, renderComps, renderTierList, applyTheme, ensureRecommendationsLoaded, resetToBuiltInData }`
+- **事件機制**：全站採 `document` 事件委派（`data-*` 屬性驅動），無行內 `onclick` 作用域問題。
+- **模組相依方向（無循環依賴）**：`state.js` ← `calc.js` ← `data.js` / `advisor.js` / `ui-*.js` ← `main.js`。
