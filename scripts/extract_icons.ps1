@@ -1,11 +1,12 @@
 ﻿$ErrorActionPreference = 'Stop'
 
-$root = (Resolve-Path ".").Path
-$itemsJsonPath = Join-Path $root "data\items.json"
-$synsJsonPath  = Join-Path $root "data\synergies.json"
-$outItemsDir   = Join-Path $root "assets\items"
-$outSynsDir    = Join-Path $root "assets\synergies"
-$previewPath   = Join-Path $root "assets\preview_check.png"
+$root          = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { (Resolve-Path ".").Path }
+$publicDir     = Join-Path $root "public"
+$itemsJsonPath = Join-Path $publicDir "data\items.json"
+$synsJsonPath  = Join-Path $publicDir "data\synergies.json"
+$outItemsDir   = Join-Path $publicDir "assets\items"
+$outSynsDir    = Join-Path $publicDir "assets\synergies"
+$previewPath   = Join-Path $root "raw_images\preview_check.png"
 
 New-Item -ItemType Directory -Force -Path $outItemsDir | Out-Null
 New-Item -ItemType Directory -Force -Path $outSynsDir  | Out-Null
@@ -767,7 +768,7 @@ $extractedItems = @()
 $extractedSyns  = @()
 
 # 1. 初品裝備.jpg (2 cols x 3 rows = 6) -> item_001..item_006
-$bmp = [System.Drawing.Bitmap]::new((Resolve-Path "raw_images\初品裝備.jpg").Path)
+$bmp = [System.Drawing.Bitmap]::new((Resolve-Path (Join-Path $root "raw_images\初品裝備.jpg")).Path)
 for ($idx = 0; $idx -lt 6; $idx++) {
     $r = [int][Math]::Floor($idx / 2); $c = $idx % 2
     $item = $items[$idx]
@@ -780,7 +781,7 @@ for ($idx = 0; $idx -lt 6; $idx++) {
 $bmp.Dispose()
 
 # 2. 成品裝備.jpg (6 cols x 4 rows = 24) -> item_007..item_030
-$bmp = [System.Drawing.Bitmap]::new((Resolve-Path "raw_images\成品裝備.jpg").Path)
+$bmp = [System.Drawing.Bitmap]::new((Resolve-Path (Join-Path $root "raw_images\成品裝備.jpg")).Path)
 for ($idx = 0; $idx -lt 24; $idx++) {
     $r = [int][Math]::Floor($idx / 6); $c = $idx % 6
     $item = $items[6 + $idx]
@@ -793,7 +794,7 @@ for ($idx = 0; $idx -lt 24; $idx++) {
 $bmp.Dispose()
 
 # 3. 前塵舊物.jpg (7 cols x 4 rows = 28) -> item_031..item_058
-$bmp = [System.Drawing.Bitmap]::new((Resolve-Path "raw_images\前塵舊物.jpg").Path)
+$bmp = [System.Drawing.Bitmap]::new((Resolve-Path (Join-Path $root "raw_images\前塵舊物.jpg")).Path)
 $colW = 2400.0 / 7.0
 for ($idx = 0; $idx -lt 28; $idx++) {
     $r = [int][Math]::Floor($idx / 7); $c = $idx % 7
@@ -809,7 +810,7 @@ for ($idx = 0; $idx -lt 28; $idx++) {
 $bmp.Dispose()
 
 # 4. 聯結 (1).jpg (4 cols x 3 rows = 12) -> syn_001..syn_012
-$bmp = [System.Drawing.Bitmap]::new((Resolve-Path "raw_images\聯結 (1).jpg").Path)
+$bmp = [System.Drawing.Bitmap]::new((Resolve-Path (Join-Path $root "raw_images\聯結 (1).jpg")).Path)
 for ($idx = 0; $idx -lt 12; $idx++) {
     $r = [int][Math]::Floor($idx / 4); $c = $idx % 4
     $syn = $syns[$idx]
@@ -822,7 +823,7 @@ for ($idx = 0; $idx -lt 12; $idx++) {
 $bmp.Dispose()
 
 # 5. 聯結 (2).jpg (4 cols x 4 rows = 16) -> syn_013..syn_028
-$bmp = [System.Drawing.Bitmap]::new((Resolve-Path "raw_images\聯結 (2).jpg").Path)
+$bmp = [System.Drawing.Bitmap]::new((Resolve-Path (Join-Path $root "raw_images\聯結 (2).jpg")).Path)
 for ($idx = 0; $idx -lt 16; $idx++) {
     $r = [int][Math]::Floor($idx / 4); $c = $idx % 4
     $syn = $syns[12 + $idx]
@@ -834,7 +835,7 @@ for ($idx = 0; $idx -lt 16; $idx++) {
 }
 $bmp.Dispose()
 
-# 6. Generate assets/preview_check.png (Sprite Sheet Check)
+# 6. Generate raw_images/preview_check.png (Sprite Sheet Check)
 $cols = 8
 $cellW = 165
 $cellH = 148

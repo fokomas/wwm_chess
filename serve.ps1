@@ -3,7 +3,11 @@
 )
 
 $ErrorActionPreference = "Stop"
-$root = (Get-Location).Path
+$repoRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+$root = [System.IO.Path]::GetFullPath((Join-Path $repoRoot "public"))
+if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+    throw "找不到網站公開目錄: $root"
+}
 $prefix = "http://localhost:$Port/"
 
 $mimeTypes = @{
