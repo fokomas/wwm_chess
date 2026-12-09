@@ -1,9 +1,10 @@
 ﻿$ErrorActionPreference = 'Stop'
 
-$root = (Resolve-Path ".").Path
-$unitsJsonPath = Join-Path $root "data\units.json"
-$outUnitsDir   = Join-Path $root "assets\units"
-$previewPath   = Join-Path $root "assets\preview_units_check.png"
+$root          = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { (Resolve-Path ".").Path }
+$publicDir     = Join-Path $root "public"
+$unitsJsonPath = Join-Path $publicDir "data\units.json"
+$outUnitsDir   = Join-Path $publicDir "assets\units"
+$previewPath   = Join-Path $root "raw_images\preview_units_check.png"
 
 New-Item -ItemType Directory -Force -Path $outUnitsDir | Out-Null
 
@@ -575,7 +576,7 @@ $panelData = @()
 $mujuanTiles = @()
 
 foreach ($ps in $panelSpecs) {
-    $fpath = (Resolve-Path "raw_images\$($ps.File)").Path
+    $fpath = (Resolve-Path (Join-Path $root "raw_images\$($ps.File)")).Path
     if (-not $bitmaps.ContainsKey($ps.File)) {
         $bitmaps[$ps.File] = [System.Drawing.Bitmap]::new($fpath)
     }
@@ -737,7 +738,7 @@ foreach ($kv in ($baseCharMap.GetEnumerator() | Sort-Object Key)) {
 Write-Output ("Cross-synergy portrait consistency check: Max RMSE={0:F2}, Anomalies={1}" -f $maxRmse, $anomalies.Count)
 if ($anomalies.Count -gt 0) { $anomalies | ForEach-Object { Write-Output "  WARN: $_" } }
 
-# Export highest-resolution portrait per unit_id -> assets/units/unit_xxx.webp
+# Export highest-resolution portrait per unit_id -> public/assets/units/unit_xxx.webp
 $previewItems = @()
 foreach ($u in $units) {
     $base = $u.name -replace '（.*）',''
@@ -756,7 +757,7 @@ foreach ($u in $units) {
     }
 }
 
-# Generate assets/preview_units_check.png (68 units, 8 columns)
+# Generate raw_images/preview_units_check.png (68 units, 8 columns)
 $cols = 8
 $cellW = 165
 $cellH = 152
