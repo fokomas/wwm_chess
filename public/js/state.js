@@ -16,13 +16,32 @@ export function normalizeSearch(str) {
   return out;
 }
 
-export const APP_VERSION = "v0.1.1";
+export const APP_VERSION = "v0.2.0";
 
 export const RELEASE_NOTES = [
   {
-    version: "v0.1.1",
+    version: "v0.2.0",
     badge: "最新發佈",
     isLatest: true,
+    items: [
+      {
+        title: "全新【特強組合（Combo）】與模擬器變數實算",
+        desc: "新增 26 組特強 Combo 查詢分頁並支援一鍵帶入；模擬器正式實裝「單局上限 3 個變數」即時計算（支援擴編聯結+1、全隊光環、六角鄰格站位、裝備專屬變數強化與數值明細拆解）。"
+      },
+      {
+        title: "變數圖鑑正式啟用與 253 枚原圖圖示",
+        desc: "完整收錄藍（61）、紫（129）、橙（63）共 253 筆局內變數與奇遇，支援稀有度、類型、適配聯結與關鍵字搜尋，全面實裝裁切透明 WebP 圖示。"
+      },
+      {
+        title: "局內同色三選一變數強度榜",
+        desc: "依遊戲實際同色選擇規則，於強度榜新增「藍階變數／紫階變數／橙階變數」三大混合榜單，同階橫評戰力、經驗、經濟與裝備代面並提供類型快篩。"
+      }
+    ]
+  },
+  {
+    version: "v0.1.1",
+    badge: "歷史版本",
+    isLatest: false,
     items: [
       {
         title: "智能軍師一鍵實裝",
@@ -68,6 +87,7 @@ export const STAT_META = {
   atk: { label: "攻擊", type: "flat" },
   atk_pct: { label: "攻擊", type: "pct" },
   def: { label: "防禦", type: "flat" },
+  def_pct: { label: "防禦", type: "pct" },
   mdef: { label: "內防", type: "flat" },
   aspd_pct: { label: "攻速", type: "pct" },
   crit_rate: { label: "會心率", type: "pct" },
@@ -132,8 +152,19 @@ export const ITEM_STAT_FILTERS = [
   { key: "exclusive", label: "含專屬觸發" }
 ];
 
-export const VAR_TIERS = ["", "銀", "金", "彩"];
-export const VAR_CATEGORIES = ["", "經濟", "戰力", "轉職", "特殊規則"];
+export const VAR_TIERS = ["", "藍", "紫", "橙"];
+export const VAR_CATEGORIES = ["", "戰力", "經驗", "經濟", "裝備/代面"];
+
+export const COMBO_CATEGORIES = ["", "前塵專屬", "機制永動", "數值質變", "大聯結上限", "英雄專屬", "營運神速"];
+export const COMBO_TIERS = ["", "神話級", "版本T0", "黑科技"];
+export const COMBO_PIECE_TYPES = [
+  { key: "", label: "全部元素" },
+  { key: "unit", label: "含弈子" },
+  { key: "item", label: "含裝備" },
+  { key: "variable", label: "含變數" },
+  { key: "emblem", label: "含代面" },
+  { key: "synergy", label: "含聯結" }
+];
 
 export const ROLE_PRIORITY_WEIGHT = {
   "主C": 6,
@@ -144,6 +175,7 @@ export const ROLE_PRIORITY_WEIGHT = {
   "前期打工": 1
 };
 
+export const MAX_SIM_VARIABLES = 3;
 export const COMP_CATEGORIES = ["", "大聯結主軸", "低費追三流", "前期打工體系", "小聯結拼多多", "逆風救場鎖血", "中期完全重洗"];
 
 export const TIER_META_LABELS = {
@@ -159,6 +191,7 @@ export const state = {
   units: [],
   synergies: [],
   variables: [],
+  combos: [],
   recommendations: { source_type: "algorithmic_simulation", unit_builds: [], team_comps: [] },
   tierLists: { meta: {}, groups: [], perspectives: [] },
   loading: {
@@ -174,6 +207,7 @@ export const state = {
     synByName: new Map(),
     synById: new Map(),
     varById: new Map(),
+    comboById: new Map(),
     nameCounts: new Map(),
     buildsInto: new Map(), // item_id -> Item[]
     buildsByUnitId: new Map(),
@@ -224,13 +258,21 @@ export const state = {
     unitId: "",
     tag: ""
   },
+  comboUI: {
+    search: "",
+    category: "",
+    tier: "",
+    pieceType: ""
+  },
   tier: {
     activePerspectiveId: "",
-    search: ""
+    search: "",
+    categoryFilter: ""
   },
   sim: {
     lineupName: "自訂陣容",
     team: [], // [{ slotId, unit_id, star, row, col, items: [null, null, null] }]
+    variables: [], // selected var_id list (max 3 per game)
     summonPlacements: {}, // { [summonId]: { row, col } }
     dismissedSummons: [], // summonId[] manually removed from board
     basePopCap: 10,
@@ -239,6 +281,7 @@ export const state = {
     pickerTab: "units",
     pickerFilterOpen: false,
     pickerCat: "全部",
+    pickerVarRarity: "",
     statsView: "table",
     sortKey: "pos",
     sortDir: 1,
@@ -258,6 +301,12 @@ export const state = {
       slotId: null,
       itemIndex: 0,
       category: "全部",
+      search: ""
+    },
+    varModal: {
+      open: false,
+      slotIdx: 0,
+      rarity: "",
       search: ""
     }
   }
@@ -426,6 +475,18 @@ export function renderSynIcon(synOrName, sizeClass) {
   const name = syn ? syn.name : (typeof synOrName === "string" ? synOrName : "?");
   const src = syn ? (syn.icon || (syn.synergy_id ? `assets/synergies/${syn.synergy_id}.webp` : "")) : "";
   return renderIconMarkup(src, name, `syn-icon-wrap ${sizeClass || "sm"}`, name);
+}
+
+export function renderVarIcon(varOrEntry, sizeClass) {
+  const id = (varOrEntry && (varOrEntry.var_id || varOrEntry.id)) ? (varOrEntry.var_id || varOrEntry.id) : "";
+  const fullVar = id ? state.maps.varById.get(id) : null;
+  const v = fullVar || varOrEntry || {};
+  const name = v.name || "變";
+  const rarity = v.rarity || v.tier || "藍";
+  const src = v.icon || (id ? `assets/variables/${id}.webp` : "");
+  const safeSize = escapeHtml(sizeClass || "md");
+  const safeRarity = escapeHtml(rarity);
+  return renderIconMarkup(src, name, `var-icon-wrap ${safeSize} rarity-${safeRarity}`, name);
 }
 
 export function buildItemHoverTitle(item) {

@@ -3,13 +3,221 @@ import {
   DIRECT_CALC_KEYS,
   ITEM_CATEGORIES,
   ITEM_SUFFIX_TO_COMP_NAME,
+  MAX_SIM_VARIABLES,
   ROLE_AFFINITY,
   compareSynergiesCanonical,
   doesTriggerMatchUnit,
+  inferSynergyType,
   parseNonSynergyRatio,
   roleShort,
   valAtStar
 } from "./state.js";
+
+// === Variable Calculation Rules & Helpers (Max 3 per game) ===
+export const VAR_SYNERGY_EXPANSIONS = {
+  var_038: "穿雲",
+  var_039: "聚傷",
+  var_040: "氣海",
+  var_041: "奇謀",
+  var_044: "甲士",
+  var_045: "戍鎧",
+  var_046: "烈刀",
+  var_047: "血隱",
+  var_048: "暗行",
+  var_049: "飛芒",
+  var_055: "鐵壁"
+};
+
+const VAR_TEAM_FLAT_AURA = {
+  var_001: { lifesteal: 0.16 },
+  var_067: { lifesteal: 0.27 },
+  var_222: { lifesteal: 0.40 },
+  var_051: { mana: 1 },
+  var_063: { mana: 1 },
+  var_052: { crit_rate: 0.18 },
+  var_069: { crit_rate: 0.18 },
+  var_053: { aspd_pct: 0.06 },
+  var_062: { aspd_pct: 0.06 },
+  var_115: { crit_rate: 0.16, crit_dmg: 0.35 },
+  var_195: { crit_rate: 0.25, crit_dmg: 0.60 },
+  var_194: { hp: 1000, hp_pct: 0.20 },
+  var_215: { hp_pct: 0.10, def_pct: 0.10, atk_pct: 0.10, dmg_amp: 0.10, damage_reduction: 0.10 },
+  var_107: { def: 20 },
+  var_109: { atk_pct: 0.05 },
+  var_013: { dmg_amp: 0.25 },
+  var_126: { dmg_amp: 0.43 },
+  var_191: { atk_pct: 0.12 },
+  var_196: { atk_pct: 0.25 },
+  var_119: { aspd_pct: 0.24 }
+};
+
+const VAR_ITEM_ENHANCERS = {
+  var_070: { itemName: "伏巒甲", stats: { def: 200 }, label: "+200 防禦" },
+  var_071: { itemName: "執銳佩", stats: { mana: 6 }, label: "+6 回氣/s" },
+  var_080: { itemName: "流雲冠", stats: { hp_pct: 0.20 }, label: "+20% 氣血" },
+  var_081: { itemName: "高天冠", stats: { hp_pct: 0.20 }, label: "+20% 氣血" },
+  var_087: { itemName: "庚明環", stats: { dmg_amp: 0.48 }, label: "+48% 增傷" }
+};
+
+const VAR_COMBAT_SUMMARIES = {
+  var_001: "全隊 +16% 吸血",
+  var_002: "每非唯一聯結 +4% 增傷",
+  var_003: "前排僅2人時各 +800血/+100防",
+  var_008: "後排 -20%血/+20%增傷",
+  var_009: "鄰格友軍各 +14 防禦",
+  var_012: "無裝備弈子 +70 防禦",
+  var_013: "8秒後全隊 +25% 增傷",
+  var_015: "孤立雙鄰 +10%攻速/+30防",
+  var_019: "孤立站位 25% 最大氣血護盾",
+  var_051: "全隊 +1 回氣/s",
+  var_052: "全隊 +18% 會心率",
+  var_053: "全隊 +6% 攻速",
+  var_061: "單兵/殘局 +75%增傷/+20%吸血",
+  var_062: "全隊 +6% 攻速",
+  var_063: "全隊 +1 回氣/s",
+  var_067: "全隊 +27% 吸血",
+  var_069: "全隊 +18% 會心率",
+  var_070: "伏巒甲額外 +200 防禦",
+  var_071: "執銳佩額外 +6 回氣/s",
+  var_080: "流雲冠額外 +20% 氣血",
+  var_081: "高天冠額外 +20% 氣血",
+  var_087: "庚明環額外 +48% 增傷",
+  var_090: "每件裝備 +270血/+27攻",
+  var_094: "穿雲 +5%攻速/+5%攻擊",
+  var_095: "聚傷雙重施法(第2次50%)",
+  var_097: "奇謀二三排雙效且全效+50%",
+  var_098: "每3費弈子全隊 +4%攻/+160血",
+  var_107: "全隊 +20防(半血以下+120)",
+  var_109: "全隊 +5%攻擊(可疊至6層)",
+  var_110: "同弈子前+2000血/後+160攻",
+  var_112: "後排 -20%血/+32%增傷",
+  var_113: "鄰格友軍各 +22 防禦",
+  var_115: "全隊 +16%會心/+35%爆傷",
+  var_117: "5費弈子 +12%氣血/+12%攻速",
+  var_119: "每3秒+8%攻速(以3層+24%計)",
+  var_120: "全隊 +5%攻(1費雙倍+10%)",
+  var_122: "孤立站位 40% 最大氣血護盾",
+  var_123: "場上有5費時1~4費 +10%減傷",
+  var_126: "8秒後全隊 +43% 增傷",
+  var_127: "孤立雙鄰 +15%攻速/+50防",
+  var_128: "全隊 +40防(依等級再+5/級)",
+  var_129: "每非唯一聯結 +6.5% 增傷",
+  var_161: "汴京行弈子 +5% 減傷",
+  var_162: "浪淘沙弈子 +5% 增傷",
+  var_191: "8秒後全隊 +12% 攻擊",
+  var_192: "每非唯一聯結 +4%傷/+12防",
+  var_194: "全隊 +1000血/+20%氣血",
+  var_195: "全隊 +25%會心/+60%爆傷",
+  var_196: "滿層 +25%攻 +12%無視防禦",
+  var_213: "9級起江無浪助陣(10級斬殺)",
+  var_215: "全隊 +10%血防攻/增傷/減傷",
+  var_222: "全隊 +40% 吸血",
+  var_241: "每件裝備 +480血/+48攻"
+};
+
+const SIM_COMBAT_VAR_EXTRA_IDS = new Set([
+  "var_070", "var_071", "var_076", "var_077", "var_078",
+  "var_080", "var_081", "var_087", "var_117", "var_187"
+]);
+const SIM_EXCLUDED_VAR_IDS = new Set(["var_025", "var_250"]);
+
+export function isSimulatorCombatVariable(v) {
+  if (!v || !v.var_id) return false;
+  if (SIM_EXCLUDED_VAR_IDS.has(v.var_id)) return false;
+  return v.category === "戰力" || !!VAR_SYNERGY_EXPANSIONS[v.var_id] || SIM_COMBAT_VAR_EXTRA_IDS.has(v.var_id);
+}
+
+export function getSelectedSimVariables() {
+  const ids = Array.isArray(state.sim.variables) ? state.sim.variables.slice(0, MAX_SIM_VARIABLES) : [];
+  return ids.map(id => state.maps.varById.get(id)).filter(Boolean);
+}
+
+export function hasSimVariableMath(v) {
+  if (!v || !v.var_id) return false;
+  return !!(VAR_SYNERGY_EXPANSIONS[v.var_id] || VAR_COMBAT_SUMMARIES[v.var_id]);
+}
+
+export function getSimVariableEffectSummary(v) {
+  if (!v) return "";
+  if (VAR_SYNERGY_EXPANSIONS[v.var_id]) {
+    return `${VAR_SYNERGY_EXPANSIONS[v.var_id]}聯結 +1`;
+  }
+  return VAR_COMBAT_SUMMARIES[v.var_id] || "";
+}
+
+function getHexNeighbors(row, col) {
+  // Rows 0 and 2 have .odd-shift (shifted right by +0.5 hex)
+  const sameRow = [[row, col - 1], [row, col + 1]];
+  const adjCols = (row % 2 === 0) ? [col, col + 1] : [col - 1, col];
+  const out = [...sameRow];
+  for (const nr of [row - 1, row + 1]) {
+    if (nr < 0 || nr >= 4) continue;
+    for (const nc of adjCols) out.push([nr, nc]);
+  }
+  return out.filter(([r, c]) => r >= 0 && r < 4 && c >= 0 && c < 7);
+}
+
+export function buildSimBoardContext(activeSynergies) {
+  const team = state.sim.team || [];
+  const slotByCoord = new Map();
+  const unitIdCounts = new Map();
+  let frontRowCount = 0;
+  let threeCostCount = 0;
+  let hasFiveCost = false;
+
+  for (const slot of team) {
+    slotByCoord.set(`${slot.row},${slot.col}`, slot);
+    unitIdCounts.set(slot.unit_id, (unitIdCounts.get(slot.unit_id) || 0) + 1);
+    if (slot.row === 0) frontRowCount++;
+    const u = state.maps.unitById.get(slot.unit_id);
+    if (u) {
+      if (Number(u.cost) === 3) threeCostCount++;
+      if (Number(u.cost) === 5) hasFiveCost = true;
+    }
+  }
+
+  const neighborSlotsById = new Map();
+  for (const slot of team) {
+    const adj = [];
+    for (const [nr, nc] of getHexNeighbors(slot.row, slot.col)) {
+      const nb = slotByCoord.get(`${nr},${nc}`);
+      if (nb && nb.slotId !== slot.slotId) adj.push(nb);
+    }
+    neighborSlotsById.set(slot.slotId, adj);
+  }
+
+  const isLonelyPairById = new Map();
+  for (const slot of team) {
+    const adj = neighborSlotsById.get(slot.slotId) || [];
+    if (adj.length === 1) {
+      const partnerAdj = neighborSlotsById.get(adj[0].slotId) || [];
+      isLonelyPairById.set(slot.slotId, partnerAdj.length === 1);
+    } else {
+      isLonelyPairById.set(slot.slotId, false);
+    }
+  }
+
+  let activeNonUniqueSynCount = 0;
+  let qimouInfo = null;
+  for (const synInfo of (activeSynergies || [])) {
+    if (!synInfo || !synInfo.activeTier) continue;
+    if (inferSynergyType(synInfo.syn) !== "專屬") activeNonUniqueSynCount++;
+    if (synInfo.syn.name === "奇謀") qimouInfo = synInfo;
+  }
+
+  return {
+    teamSize: team.length,
+    frontRowCount,
+    unitIdCounts,
+    threeCostCount,
+    hasFiveCost,
+    neighborSlotsById,
+    isLonelyPairById,
+    activeNonUniqueSynCount,
+    qimouInfo,
+    selectedVars: getSelectedSimVariables()
+  };
+}
 
 // === Equipment Craft & Vector Helpers + Comp Metadata Precomputation ===
 export function getItemCraftComponents(item) {
@@ -356,6 +564,7 @@ export function computeActiveSynergies() {
   const uniqueUnitIds = new Set(state.sim.team.map(s => s.unit_id));
   const counts = new Map();
   const emblemCounts = new Map();
+  const varCounts = new Map();
 
   for (const uid of uniqueUnitIds) {
     const u = state.maps.unitById.get(uid);
@@ -370,6 +579,14 @@ export function computeActiveSynergies() {
     for (const { synName } of grantedSynergies) {
       counts.set(synName, (counts.get(synName) || 0) + 1);
       emblemCounts.set(synName, (emblemCounts.get(synName) || 0) + 1);
+    }
+  }
+
+  for (const v of getSelectedSimVariables()) {
+    const synName = VAR_SYNERGY_EXPANSIONS[v.var_id];
+    if (synName && state.maps.synByName.has(synName)) {
+      counts.set(synName, (counts.get(synName) || 0) + 1);
+      varCounts.set(synName, (varCounts.get(synName) || 0) + 1);
     }
   }
 
@@ -389,6 +606,7 @@ export function computeActiveSynergies() {
       syn,
       count,
       emblemCount: emblemCounts.get(synName) || 0,
+      varCount: varCounts.get(synName) || 0,
       tiers,
       activeTier,
       nextTier,
@@ -415,7 +633,7 @@ export function computeActiveSynergies() {
   return result;
 }
 
-export function computeSlotStats(slot, activeSynergies) {
+export function computeSlotStats(slot, activeSynergies, boardCtxInput) {
   const u = state.maps.unitById.get(slot.unit_id);
   const star = slot.star || 1;
   const baseHp = valAtStar(u.stats.hp, star);
@@ -428,12 +646,15 @@ export function computeSlotStats(slot, activeSynergies) {
   const baseMaxMana = u.skill && u.skill.mana ? valAtStar(u.skill.mana.max, star) : 0;
 
   const emblemInfo = getSlotEffectiveSynergies(slot);
+  const boardCtx = boardCtxInput || buildSimBoardContext(activeSynergies);
 
   const bucket = {
     item: {},
     synergy: {},
     exclusive: {},
-    specialTriggers: []
+    variable: {},
+    specialTriggers: [],
+    varNotes: []
   };
 
   const addTo = (b, k, v) => {
@@ -490,13 +711,214 @@ export function computeSlotStats(slot, activeSynergies) {
     }
   }
 
-  const sumKey = (k) => (bucket.item[k] || 0) + (bucket.synergy[k] || 0) + (bucket.exclusive[k] || 0);
+  // 3. Selected In-Game Variables (max 3 per game)
+  const adjNeighbors = boardCtx.neighborSlotsById.get(slot.slotId) || [];
+  const adjCount = adjNeighbors.length;
+  const isLonelyPair = !!boardCtx.isLonelyPairById.get(slot.slotId);
+  const itemCount = equippedItems.length;
+  const unitCost = Number(u.cost) || 1;
+  const isDuplicateUnit = (boardCtx.unitIdCounts.get(slot.unit_id) || 0) >= 2;
+  const eqItemNames = new Set(equippedItems.map(it => it.name));
+
+  for (const v of boardCtx.selectedVars) {
+    const vid = v.var_id;
+
+    // A. Team-wide flat/percentage aura
+    const flatAura = VAR_TEAM_FLAT_AURA[vid];
+    if (flatAura) {
+      for (const [k, val] of Object.entries(flatAura)) addTo(bucket.variable, k, val);
+    }
+
+    // B. Item-specific enhancer variables
+    const itemEnh = VAR_ITEM_ENHANCERS[vid];
+    if (itemEnh && eqItemNames.has(itemEnh.itemName)) {
+      for (const [k, val] of Object.entries(itemEnh.stats)) addTo(bucket.variable, k, val);
+      bucket.varNotes.push(`${v.name}：已觸發【${itemEnh.itemName}】${itemEnh.label}`);
+    }
+
+    // C. Conditional / Dynamic Board-State variables
+    switch (vid) {
+      case "var_002":
+        if (boardCtx.activeNonUniqueSynCount > 0) {
+          addTo(bucket.variable, "dmg_amp", 0.04 * boardCtx.activeNonUniqueSynCount);
+        }
+        break;
+      case "var_129":
+        if (boardCtx.activeNonUniqueSynCount > 0) {
+          addTo(bucket.variable, "dmg_amp", 0.065 * boardCtx.activeNonUniqueSynCount);
+        }
+        break;
+      case "var_192":
+        if (boardCtx.activeNonUniqueSynCount > 0) {
+          addTo(bucket.variable, "dmg_amp", 0.04 * boardCtx.activeNonUniqueSynCount);
+          addTo(bucket.variable, "def", 12 * boardCtx.activeNonUniqueSynCount);
+        }
+        break;
+      case "var_003": // 唯有彼此
+        if (slot.row === 0 && boardCtx.frontRowCount === 2) {
+          addTo(bucket.variable, "hp", 800);
+          addTo(bucket.variable, "def", 100);
+          bucket.varNotes.push("唯有彼此：第一排僅2人，+800 氣血 / +100 防禦");
+        }
+        break;
+      case "var_008": // 專業輸出
+        if (slot.row >= 2) {
+          addTo(bucket.variable, "hp_pct", -0.20);
+          addTo(bucket.variable, "dmg_amp", 0.20);
+          bucket.varNotes.push("專業輸出：後排氣血-20%，+20% 增傷");
+        }
+        break;
+      case "var_112": // 專業輸出・粹
+        if (slot.row >= 2) {
+          addTo(bucket.variable, "hp_pct", -0.20);
+          addTo(bucket.variable, "dmg_amp", 0.32);
+          bucket.varNotes.push("專業輸出・粹：後排氣血-20%，+32% 增傷");
+        }
+        break;
+      case "var_009": // 守望相助
+        if (adjCount > 0) {
+          addTo(bucket.variable, "def", 14 * adjCount);
+          bucket.varNotes.push(`守望相助：${adjCount} 名鄰格友軍 +${14 * adjCount} 防禦`);
+        }
+        break;
+      case "var_113": // 守望相助・粹
+        if (adjCount > 0) {
+          addTo(bucket.variable, "def", 22 * adjCount);
+          bucket.varNotes.push(`守望相助・粹：${adjCount} 名鄰格友軍 +${22 * adjCount} 防禦`);
+        }
+        break;
+      case "var_012": // 赤手空拳
+        if (itemCount === 0) {
+          addTo(bucket.variable, "def", 70);
+          bucket.varNotes.push("赤手空拳：未穿戴裝備 +70 防禦");
+        }
+        break;
+      case "var_015": // 如虎添翼
+        if (isLonelyPair) {
+          addTo(bucket.variable, "aspd_pct", 0.10);
+          addTo(bucket.variable, "def", 30);
+          bucket.varNotes.push("如虎添翼：單獨相鄰 +10% 攻速 / +30 防禦");
+        }
+        break;
+      case "var_127": // 如虎添翼・粹
+        if (isLonelyPair) {
+          addTo(bucket.variable, "aspd_pct", 0.15);
+          addTo(bucket.variable, "def", 50);
+          bucket.varNotes.push("如虎添翼・粹：單獨相鄰 +15% 攻速 / +50 防禦");
+        }
+        break;
+      case "var_019": // 一腔孤勇
+        if (adjCount === 0) bucket.varNotes.push("一腔孤勇：開戰獲 25% 最大氣血護盾（10秒）");
+        break;
+      case "var_122": // 一腔孤勇・粹
+        if (adjCount === 0) bucket.varNotes.push("一腔孤勇・粹：開戰獲 40% 最大氣血護盾（10秒）");
+        break;
+      case "var_061": // 全村希望
+        if (boardCtx.teamSize === 1) {
+          addTo(bucket.variable, "dmg_amp", 0.75);
+          addTo(bucket.variable, "lifesteal", 0.20);
+          bucket.varNotes.push("全村希望：單兵生效 +75% 增傷 / +20% 吸血");
+        } else {
+          bucket.varNotes.push("全村希望：最後存活時獲 +75% 增傷 / +20% 吸血");
+        }
+        break;
+      case "var_090": // 群英薈萃
+        if (itemCount > 0) {
+          addTo(bucket.variable, "hp", 270 * itemCount);
+          addTo(bucket.variable, "atk", 27 * itemCount);
+          bucket.varNotes.push(`群英薈萃：${itemCount} 件裝備 +${270 * itemCount} 血 / +${27 * itemCount} 攻`);
+        }
+        break;
+      case "var_241": // 披堅執銳
+        if (itemCount > 0) {
+          addTo(bucket.variable, "hp", 480 * itemCount);
+          addTo(bucket.variable, "atk", 48 * itemCount);
+          bucket.varNotes.push(`披堅執銳：${itemCount} 件裝備 +${480 * itemCount} 血 / +${48 * itemCount} 攻`);
+        }
+        break;
+      case "var_094": // 連戰連捷
+        if (emblemInfo.effectiveSynergies.has("穿雲")) {
+          addTo(bucket.variable, "aspd_pct", 0.05);
+          addTo(bucket.variable, "atk_pct", 0.05);
+          bucket.varNotes.push("連戰連捷：穿雲基礎 +5% 攻速/攻擊（擊敗可再疊20層）");
+        }
+        break;
+      case "var_097": // 兼濟天下
+        if (boardCtx.qimouInfo && boardCtx.qimouInfo.activeTier) {
+          const qt = boardCtx.qimouInfo.activeTier;
+          const hasQimou = emblemInfo.effectiveSynergies.has("奇謀");
+          const mult = hasQimou ? 1.0 : boardCtx.qimouInfo.nonSynergyRatio;
+          if (mult > 0) {
+            for (const [k, val] of Object.entries(qt.stat_bonus || {})) {
+              if (typeof val === "number" && val !== 0) addTo(bucket.variable, k, val * 0.5 * mult);
+            }
+            if (slot.row === 1 || slot.row === 2) {
+              bucket.varNotes.push("兼濟天下：二三排兼得雙效且奇謀全效果 +50%");
+            }
+          }
+        }
+        break;
+      case "var_098": // 天道殺機
+        if (boardCtx.threeCostCount > 0) {
+          addTo(bucket.variable, "atk_pct", 0.04 * boardCtx.threeCostCount);
+          addTo(bucket.variable, "hp", 160 * boardCtx.threeCostCount);
+        }
+        break;
+      case "var_110": // 並蒂雙生
+        if (isDuplicateUnit) {
+          if (slot.row < 2) {
+            addTo(bucket.variable, "hp", 2000);
+            bucket.varNotes.push("並蒂雙生：前兩排同名 +2000 氣血");
+          } else {
+            addTo(bucket.variable, "atk", 160);
+            bucket.varNotes.push("並蒂雙生：後兩排同名 +160 攻擊");
+          }
+        }
+        break;
+      case "var_117": // 宗師風範
+        if (unitCost === 5) {
+          addTo(bucket.variable, "hp_pct", 0.12);
+          addTo(bucket.variable, "aspd_pct", 0.12);
+          bucket.varNotes.push("宗師風範：5費弈子 +12% 氣血 / +12% 攻速");
+        }
+        break;
+      case "var_120": // 戰意激增
+        addTo(bucket.variable, "atk_pct", unitCost === 1 ? 0.10 : 0.05);
+        break;
+      case "var_123": // 宗師庇護
+        if (boardCtx.hasFiveCost && unitCost >= 1 && unitCost <= 4) {
+          addTo(bucket.variable, "damage_reduction", 0.10);
+          bucket.varNotes.push("宗師庇護：場上有5費，1~4費 +10% 減傷");
+        }
+        break;
+      case "var_128": { // 身經百戰: 基礎40防 + 依基礎人口上限推算升級次數
+        const lvlUps = Math.max(0, (Number(state.sim.basePopCap) || 10) - 3);
+        addTo(bucket.variable, "def", 40 + lvlUps * 5);
+        break;
+      }
+      case "var_161": // 故土相依
+        if (emblemInfo.effectiveSynergies.has("汴京行")) {
+          addTo(bucket.variable, "damage_reduction", 0.05);
+        }
+        break;
+      case "var_162": // 互相幫扶
+        if (emblemInfo.effectiveSynergies.has("浪淘沙")) {
+          addTo(bucket.variable, "dmg_amp", 0.05);
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  const sumKey = (k) => (bucket.item[k] || 0) + (bucket.synergy[k] || 0) + (bucket.exclusive[k] || 0) + (bucket.variable[k] || 0);
 
   const flatHp = sumKey("hp");
   const hpPct = sumKey("hp_pct");
   const flatAtk = sumKey("atk");
   const atkPct = sumKey("atk_pct");
   const flatDef = sumKey("def");
+  const defPct = sumKey("def_pct");
   const aspdPct = sumKey("aspd_pct");
   const critRateBonus = sumKey("crit_rate");
   const critDmgBonus = sumKey("crit_dmg");
@@ -511,7 +933,7 @@ export function computeSlotStats(slot, activeSynergies) {
   // Exact required formulas
   const finalHp = Math.max(1, Math.round((baseHp + flatHp) * (1 + hpPct)));
   const finalAtk = Math.max(1, Math.round((baseAtk + flatAtk) * (1 + atkPct)));
-  const finalDef = Math.max(0, Math.round(baseDef + flatDef));
+  const finalDef = Math.max(0, Math.round((baseDef + flatDef) * (1 + defPct)));
   const finalAspd = Math.min(5.0, Math.max(0.1, baseAspd * (1 + aspdPct)));
   const finalCritRate = Math.min(1.0, Math.max(0, baseCritRate + critRateBonus));
   const finalCritMult = Math.max(1.0, baseCritDmg + critDmgBonus);
@@ -548,7 +970,7 @@ export function computeSlotStats(slot, activeSynergies) {
 }
 
 // === Summon Units Engine (千機並驅 / 容鳶 / 張萬師) ===
-function computeSummonFinalStats(spec, activeSynergies) {
+function computeSummonFinalStats(spec, activeSynergies, boardCtxInput) {
   const star = spec.star || 1;
   const baseHp = valAtStar(spec.hp, star);
   const baseAtk = valAtStar(spec.atk, star);
@@ -594,6 +1016,29 @@ function computeSummonFinalStats(spec, activeSynergies) {
     }
   }
 
+  // Apply team-wide variable auras to summons as well
+  const boardCtx = boardCtxInput || buildSimBoardContext(activeSynergies);
+  for (const v of boardCtx.selectedVars) {
+    const flatAura = VAR_TEAM_FLAT_AURA[v.var_id];
+    if (flatAura) {
+      for (const [k, val] of Object.entries(flatAura)) addBonus(k, val);
+    }
+    if (v.var_id === "var_002" && boardCtx.activeNonUniqueSynCount > 0) {
+      addBonus("dmg_amp", 0.04 * boardCtx.activeNonUniqueSynCount);
+    } else if (v.var_id === "var_129" && boardCtx.activeNonUniqueSynCount > 0) {
+      addBonus("dmg_amp", 0.065 * boardCtx.activeNonUniqueSynCount);
+    } else if (v.var_id === "var_192" && boardCtx.activeNonUniqueSynCount > 0) {
+      addBonus("dmg_amp", 0.04 * boardCtx.activeNonUniqueSynCount);
+      addBonus("def", 12 * boardCtx.activeNonUniqueSynCount);
+    } else if (v.var_id === "var_098" && boardCtx.threeCostCount > 0) {
+      addBonus("atk_pct", 0.04 * boardCtx.threeCostCount);
+      addBonus("hp", 160 * boardCtx.threeCostCount);
+    } else if (v.var_id === "var_128") {
+      const lvlUps = Math.max(0, (Number(state.sim.basePopCap) || 10) - 3);
+      addBonus("def", 40 + lvlUps * 5);
+    }
+  }
+
   const finalHp = Math.max(1, Math.round((baseHp + (bonus.hp || 0)) * (1 + (bonus.hp_pct || 0))));
   const finalAtk = Math.max(1, Math.round((baseAtk + (bonus.atk || 0)) * (1 + (bonus.atk_pct || 0))));
   const finalDef = Math.max(0, Math.round((baseDef + (bonus.def || 0)) * (1 + (bonus.def_pct || 0))));
@@ -629,9 +1074,10 @@ function computeSummonFinalStats(spec, activeSynergies) {
   };
 }
 
-export function computeSummonUnits(activeSynergies, computedSlots) {
+export function computeSummonUnits(activeSynergies, computedSlots, boardCtxInput) {
   const summons = [];
   const slots = computedSlots || [];
+  const boardCtx = boardCtxInput || buildSimBoardContext(activeSynergies);
 
   // 1. 千機並驅 (syn_003): 木螂 / 木牛 / 金人太簇
   const qianjiInfo = (activeSynergies || []).find(s => s.syn.name === "千機並驅" && s.activeTier && s.activeTier.count >= 3);
@@ -665,7 +1111,7 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
         icon: synIcon,
         sourceLabel: srcLabel,
         note: "千機機關造物，繼承千機總俠階成長與屬性增幅"
-      }, activeSynergies));
+      }, activeSynergies, boardCtx));
     }
 
     if (tierCount >= 5) {
@@ -683,7 +1129,7 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
         icon: synIcon,
         sourceLabel: srcLabel,
         note: "5 千機並驅召喚，高氣血防禦前排機關"
-      }, activeSynergies));
+      }, activeSynergies, boardCtx));
     }
 
     if (tierCount >= 7) {
@@ -704,7 +1150,7 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
         note: tierCount >= 9
           ? "9 千機並驅強化：普攻可造成暈眩，技能造成大量固定值傷害"
           : "7 千機並驅召喚高階大型機關，大幅提升全隊輸出與承傷"
-      }, activeSynergies));
+      }, activeSynergies, boardCtx));
     }
   }
 
@@ -732,7 +1178,7 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
       popCost: 1,
       placeable: true,
       preferFront: true
-    }, activeSynergies));
+    }, activeSynergies, boardCtx));
   }
 
   // 3. 張萬師 (unit_057 / 劍姬，舞起來！): 召喚桃靨劍姬（繼承張萬師裝備；不可擺位）
@@ -760,14 +1206,14 @@ export function computeSummonUnits(activeSynergies, computedSlots) {
       note: `攻擊 ${trigHits} 次後召喚登場，完整繼承張萬師穿戴裝備屬性（戰鬥中觸發，不佔棋盤格）`,
       popCost: 0,
       placeable: false
-    }, activeSynergies));
+    }, activeSynergies, boardCtx));
   }
 
   return summons;
 }
 
-export function syncSummonPlacements(activeSynergies, computedSlots) {
-  const summons = computeSummonUnits(activeSynergies, computedSlots);
+export function syncSummonPlacements(activeSynergies, computedSlots, boardCtxInput) {
+  const summons = computeSummonUnits(activeSynergies, computedSlots, boardCtxInput);
   if (!state.sim.summonPlacements || typeof state.sim.summonPlacements !== "object") {
     state.sim.summonPlacements = {};
   }

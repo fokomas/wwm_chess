@@ -1,6 +1,8 @@
 import {
   state,
   ITEM_CATEGORIES,
+  MAX_SIM_VARIABLES,
+  VAR_TIERS,
   buildItemHoverTitle,
   collectItemStatEntries,
   doesTriggerMatchUnit,
@@ -14,12 +16,14 @@ import {
   renderItemIcon,
   renderSynIcon,
   renderUnitIcon,
+  renderVarIcon,
   roleShort,
   sanitizeUrl,
   showToast,
   valAtStar
 } from "./state.js";
 import {
+  buildSimBoardContext,
   computeActiveSynergies,
   computePopulationState,
   computeSlotStats,
@@ -27,7 +31,11 @@ import {
   findEmptyHexForUnit,
   getItemGrantedSynergy,
   getItemPopBonus,
+  getSelectedSimVariables,
+  getSimVariableEffectSummary,
   getUnitCopyLimitState,
+  hasSimVariableMath,
+  isSimulatorCombatVariable,
   scoreItemForUnit,
   syncSummonPlacements
 } from "./calc.js";
@@ -403,6 +411,7 @@ export function showTierTooltip(spec, x, y) {
   const tierSubs = { T0: "版本答案 / 必搶", T1: "核心主力 / 極強", T2: "合格過渡 / 拼圖", T3: "特定條件可用" };
   let iconHtml = "";
   let metaLine = "";
+  let extraDescHtml = "";
 
   if (persp.entity_type === "item") {
     const it = state.maps.itemById.get(entId);
@@ -413,6 +422,16 @@ export function showTierTooltip(spec, x, y) {
     const u = state.maps.unitById.get(entId);
     iconHtml = renderUnitIcon(u || { unit_id: entId, name: entry.name, icon: entry.icon, cost: 1 }, "sm");
     metaLine = u ? `${u.cost}費 · ${(u.synergies || []).join(" / ")} · 耗藍 ${u.mana_cost ?? "-"}` : "弈子";
+  } else if (persp.entity_type === "variable") {
+    const v = state.maps.varById.get(entId);
+    const r = entry.rarity || (v && v.rarity) || "藍";
+    const c = entry.category || (v && v.category) || "";
+    const timing = (v && v.trigger_timing) ? ` · ${v.trigger_timing}` : "";
+    iconHtml = renderVarIcon(v || { var_id: entId, icon: entry.icon, name: entry.name, rarity: r }, "sm");
+    metaLine = `${r}階 · ${c}${timing}`;
+    if (v && v.desc) {
+      extraDescHtml = `<div style="font-size:11.5px;color:var(--text-sub);line-height:1.5;margin-bottom:6px;padding:5px 7px;border-radius:6px;background:var(--surface-inset);border:1px solid var(--border-soft);">${escapeHtml(v.desc)}</div>`;
+    }
   } else {
     const s = state.maps.synById.get(entId);
     iconHtml = renderSynIcon(s || entry.name, "sm");
@@ -421,6 +440,9 @@ export function showTierTooltip(spec, x, y) {
   }
 
   const bestArr = Array.isArray(entry.best_with) ? entry.best_with : [];
+  const footerText = persp.entity_type === "variable"
+    ? "點擊前往變數圖鑑查看（手機端點擊開啟完整詳情）"
+    : "點擊卡片前往圖鑑詳情 · 點「＋模擬器」直接加入";
   tip.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
       ${iconHtml}
@@ -432,12 +454,13 @@ export function showTierTooltip(spec, x, y) {
         <div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(metaLine)}</div>
       </div>
     </div>
+    ${extraDescHtml}
     <div style="font-size:11.5px;color:var(--text-main);line-height:1.5;margin-bottom:6px;">
       <strong style="color:var(--gold);">${escapeHtml(tierSubs[tierKey] || tierKey)} · 點評：</strong>${escapeHtml(entry.reason || "")}
     </div>
     ${entry.scenario ? `<div style="font-size:11px;color:var(--jade-text);margin-bottom:4px;"><strong>適用場景：</strong>${escapeHtml(entry.scenario)}</div>` : ""}
-    ${bestArr.length ? `<div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;"><strong>最佳搭檔：</strong>${bestArr.map(x => escapeHtml(x)).join("、")}</div>` : ""}
-    <div style="font-size:10px;color:var(--text-muted);border-top:1px solid var(--border-soft);padding-top:4px;margin-top:4px;">點擊卡片前往圖鑑詳情 · 點「＋模擬器」直接加入</div>
+    ${bestArr.length ? `<div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;"><strong>最佳適配：</strong>${bestArr.map(x => escapeHtml(x)).join("、")}</div>` : ""}
+    <div style="font-size:10px;color:var(--text-muted);border-top:1px solid var(--border-soft);padding-top:4px;margin-top:4px;">${footerText}</div>
   `;
   tip.classList.add("visible");
   positionEquipTooltip(x, y);
@@ -542,6 +565,26 @@ export function renderMobileSimSheet() {
     </div>`;
 }
 
+export function showSimVarTooltip(varId, x, y) {
+  const tip = document.getElementById("globalEquipTooltip");
+  const v = varId ? state.maps.varById.get(varId) : null;
+  if (!tip || !v) return;
+  const effSummary = getSimVariableEffectSummary(v);
+  tip.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      ${renderVarIcon(v, "sm")}
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:700;font-size:13px;color:var(--gold-bright);">${escapeHtml(v.name)}</div>
+        <div style="font-size:10.5px;color:var(--text-muted);">${escapeHtml(v.rarity)}階 · ${escapeHtml(v.category)}${v.trigger_timing ? ` · ${escapeHtml(v.trigger_timing)}` : ""}</div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-main);line-height:1.5;margin-bottom:6px;">${escapeHtml(v.desc || "")}</div>
+    ${effSummary ? `<div style="font-size:11px;color:var(--jade-text);"><strong>模擬器計算：</strong>${escapeHtml(effSummary)}</div>` : ""}
+  `;
+  tip.classList.add("visible");
+  positionEquipTooltip(x, y);
+}
+
 // === Main Simulator Renderer ===
 export function renderSimulator() {
   if (state.sim.selectedSlotId && !state.sim.team.some(s => s.slotId === state.sim.selectedSlotId)) {
@@ -551,11 +594,12 @@ export function renderSimulator() {
   }
 
   const activeSyns = computeActiveSynergies();
+  const boardCtx = buildSimBoardContext(activeSyns);
   const computedSlots = state.sim.team.map(slot => ({
     slot,
-    calc: computeSlotStats(slot, activeSyns)
+    calc: computeSlotStats(slot, activeSyns, boardCtx)
   }));
-  const summons = syncSummonPlacements(activeSyns, computedSlots);
+  const summons = syncSummonPlacements(activeSyns, computedSlots, boardCtx);
   const pop = computePopulationState(activeSyns);
 
   const simWorkspace = document.querySelector(".sim-workspace");
@@ -763,10 +807,53 @@ export function renderSimulator() {
             <span style="font-weight:${achieved ? "700" : "500"};">${escapeHtml(info.syn.name)}</span>
             <span class="syn-cnt num">${info.count}<span style="font-weight:400;color:var(--text-muted);">/${escapeHtml(tierList)}</span></span>
             ${info.emblemCount > 0 ? `<span class="syn-emblem-tag num" title="包含代面轉職提供的額外聯結人數">+${info.emblemCount}代面</span>` : ""}
+            ${info.varCount > 0 ? `<span class="syn-var-tag num" title="包含擴編變數提供的額外聯結計數">+${info.varCount}變數</span>` : ""}
             <span class="muted-note" style="font-size:10.5px;">${escapeHtml(achieved ? scopeText : nextNeed)}</span>
           </div>`;
       }).join("");
     }
+  }
+
+  // 2.2 Selected In-Game Variables Bar (Max 3 per game)
+  const varsBar = document.getElementById("simVarsBar");
+  if (varsBar) {
+    const selectedVars = getSelectedSimVariables();
+    const slotCardsHtml = [0, 1, 2].map(idx => {
+      const v = selectedVars[idx] || null;
+      if (!v) {
+        return `
+          <button class="sim-var-slot empty" data-open-var-modal="${idx}" type="button" title="點擊選擇第 ${idx + 1} 個局內變數（最多 3 個）">
+            <span class="sim-var-plus">＋</span>
+            <span class="sim-var-empty-lbl">變數槽 ${idx + 1}</span>
+          </button>`;
+      }
+      const eff = getSimVariableEffectSummary(v);
+      const isActiveMath = hasSimVariableMath(v);
+      return `
+        <div class="sim-var-slot filled rarity-${escapeHtml(v.rarity)}" data-open-var-modal="${idx}" data-tip-sim-var="${escapeHtml(v.var_id)}">
+          ${renderVarIcon(v, "xs")}
+          <div class="sim-var-slot-info">
+            <div class="sim-var-slot-title">
+              <span class="sim-var-slot-name">${escapeHtml(v.name)}</span>
+              <span class="var-tier-pill ${escapeHtml(v.rarity)}" style="font-size:9px;padding:0 5px;">${escapeHtml(v.rarity)}</span>
+            </div>
+            <div class="sim-var-slot-sub ${isActiveMath ? "is-math" : ""}">${escapeHtml(eff || v.category)}</div>
+          </div>
+          <button class="sim-var-remove" data-remove-sim-var="${idx}" type="button" title="移除此變數">✕</button>
+        </div>`;
+    }).join("");
+
+    const jhActive = selectedVars.some(v => v.var_id === "var_213") && pop.maxCap >= 9;
+    varsBar.innerHTML = `
+      <div class="sim-vars-head">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--gold);">◆ 局內戰力變數 <span class="num">(${selectedVars.length}/${MAX_SIM_VARIABLES})</span></span>
+          <span class="muted-note" style="font-size:10.5px;">單局最多 3 個・即時納入全隊數值與聯結計算</span>
+          ${jhActive ? `<span class="stat-pill jade" style="font-size:10px;padding:0 6px;">⚔ 江無浪已助陣（${pop.maxCap >= 10 ? "10人口斬殺態" : "9人口助陣"}）</span>` : ""}
+        </div>
+        ${selectedVars.length > 0 ? `<button class="btn btn-xs" id="btnClearSimVars" type="button">清空變數</button>` : ""}
+      </div>
+      <div class="sim-vars-slots">${slotCardsHtml}</div>`;
   }
 
   // 2.5 Summoned Units / Minions Cards (千機並驅 / 容鳶 / 張萬師)
@@ -967,7 +1054,8 @@ export function renderSimulator() {
         const bdKeys = [
           ["hp", "氣血(固定)", "flat"], ["hp_pct", "氣血%", "pct"],
           ["atk", "攻擊(固定)", "flat"], ["atk_pct", "攻擊%", "pct"],
-          ["def", "防禦", "flat"], ["aspd_pct", "攻速%", "pct"],
+          ["def", "防禦(固定)", "flat"], ["def_pct", "防禦%", "pct"],
+          ["aspd_pct", "攻速%", "pct"],
           ["crit_rate", "會心率", "pct"], ["crit_dmg", "會心倍率", "pct"],
           ["damage_reduction", "傷害減免", "pct"], ["dmg_amp", "傷害加成", "pct"],
           ["lifesteal", "吸血", "pct"], ["mana", "俠氣回復/s", "flat"]
@@ -982,8 +1070,9 @@ export function renderSimulator() {
           const vi = calc.bucket.item[k] || 0;
           const vs = calc.bucket.synergy[k] || 0;
           const ve = calc.bucket.exclusive[k] || 0;
-          if (!vi && !vs && !ve) return "";
-          return `<tr><td>${label}</td><td>${fmtCell(vi, kind)}</td><td>${fmtCell(vs, kind)}</td><td>${fmtCell(ve, kind)}</td></tr>`;
+          const vv = (calc.bucket.variable && calc.bucket.variable[k]) || 0;
+          if (!vi && !vs && !ve && !vv) return "";
+          return `<tr><td>${label}</td><td>${fmtCell(vi, kind)}</td><td>${fmtCell(vs, kind)}</td><td>${fmtCell(ve, kind)}</td><td>${fmtCell(vv, kind)}</td></tr>`;
         }).join("");
 
         drawerEl.innerHTML = `
@@ -1008,17 +1097,20 @@ export function renderSimulator() {
             ${calc.bucket.specialTriggers.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;">${
               calc.bucket.specialTriggers.map(sp => `<span class="exclusive-tag">★ ${escapeHtml(sp.itemName)}：${escapeHtml(formatStatEntry(sp.key, sp.val).text)}</span>`).join("")
             }</div>` : ""}
+            ${(calc.bucket.varNotes && calc.bucket.varNotes.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;">${
+              calc.bucket.varNotes.map(n => `<span class="var-note-tag">◆ ${escapeHtml(n)}</span>`).join("")
+            }</div>` : ""}
             ${(calc.emblemInfo && (calc.emblemInfo.grantedSynergies.length || calc.emblemInfo.duplicateEmblems.length)) ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">${
               calc.emblemInfo.grantedSynergies.map(g => `<span class="emblem-grant-pill">✦ 代面轉職：已獲得【${escapeHtml(g.synName)}】聯結並計入全隊人數</span>`).join("")
             }${
               calc.emblemInfo.duplicateEmblems.map(d => `<span class="emblem-warn-pill">⚠ ${escapeHtml(d.item.name)}：該弈子原本已擁有【${escapeHtml(d.synName)}】，不重複計算人數</span>`).join("")
             }</div>` : ""}
             <details class="breakdown-details">
-              <summary>展開【${escapeHtml(u.name)}】數值來源構成明細（基礎 + 裝備 + 聯結 + 專屬）</summary>
+              <summary>展開【${escapeHtml(u.name)}】數值來源構成明細（基礎 + 裝備 + 聯結 + 專屬 + 變數）</summary>
               <div class="muted-note num" style="margin-top:4px;">
                 基礎(${slot.star}★)：生命 ${formatNum(calc.base.baseHp)} · 攻擊 ${formatNum(calc.base.baseAtk)} · 防禦 ${formatNum(calc.base.baseDef)} · 攻速 ${calc.base.baseAspd} · 會心 ${formatPct(calc.base.baseCritRate)} / ${Math.round(calc.base.baseCritDmg * 100)}%
               </div>
-              ${bdRows ? `<table class="breakdown-table num"><thead><tr><th>屬性</th><th>裝備</th><th>聯結</th><th>專屬觸發</th></tr></thead><tbody>${bdRows}</tbody></table>` : '<div class="muted-note" style="margin-top:4px;">目前無額外數值加成</div>'}
+              ${bdRows ? `<table class="breakdown-table num"><thead><tr><th>屬性</th><th>裝備</th><th>聯結</th><th>專屬觸發</th><th>變數</th></tr></thead><tbody>${bdRows}</tbody></table>` : '<div class="muted-note" style="margin-top:4px;">目前無額外數值加成</div>'}
             </details>
           </div>`;
       } else {
@@ -1027,16 +1119,18 @@ export function renderSimulator() {
     }
   }
 
-  // 4. Right Picker Panel (弈子 / 裝備)
+  // 4. Right Picker Panel (弈子 / 裝備 / 變數)
   document.querySelectorAll(".picker-tab-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.pickerTab === state.sim.pickerTab);
   });
   const drawer = document.getElementById("pickerFilterDrawer");
-  if (drawer) drawer.style.display = state.sim.pickerFilterOpen ? "flex" : "none";
+  if (drawer) drawer.style.display = (state.sim.pickerFilterOpen || state.sim.pickerTab === "variables") ? "flex" : "none";
   const pUnitFilters = document.getElementById("pickerUnitFilters");
   const pItemFilters = document.getElementById("pickerItemFilters");
+  const pVarFilters = document.getElementById("pickerVarFilters");
   if (pUnitFilters) pUnitFilters.style.display = state.sim.pickerTab === "units" ? "flex" : "none";
   if (pItemFilters) pItemFilters.style.display = state.sim.pickerTab === "items" ? "flex" : "none";
+  if (pVarFilters) pVarFilters.style.display = state.sim.pickerTab === "variables" ? "flex" : "none";
 
   const q = normalizeSearch(state.sim.poolSearch.trim());
   const pickerGrid = document.getElementById("simPickerGrid");
@@ -1071,9 +1165,6 @@ export function renderSimulator() {
         const limit = getUnitCopyLimitState(u.unit_id);
         const src = sanitizeUrl(u.icon || `assets/units/${u.unit_id}.webp`);
         const ch = escapeHtml(u.name.charAt(0));
-        const tipText = !limit.canAdd
-          ? `${u.name}（${limit.reason}）`
-          : `${u.name}${dis ? " (" + dis + ")" : ""} · ${u.cost}費 · ${(u.synergies || []).join(" / ")}`;
         return `
           <div class="picker-tile cost-${Number(u.cost) || 1} ${!limit.canAdd ? "is-limit-reached" : ""}" draggable="${limit.canAdd ? "true" : "false"}" data-drag-unit="${escapeHtml(u.unit_id)}" data-pool-add="${escapeHtml(u.unit_id)}" data-tip-unit-card="${escapeHtml(u.unit_id)}">
             ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(u.name)}" loading="lazy" data-fallback-img="1"><span class="icon-fallback" style="display:none;">${ch}</span>` : `<span class="icon-fallback">${ch}</span>`}
@@ -1084,6 +1175,53 @@ export function renderSimulator() {
             <div class="picker-tile-name">${escapeHtml(u.name)}${dis ? `<span style="color:var(--gold-bright);">(${escapeHtml(roleShort(u.quality))})</span>` : ""}</div>
           </div>`;
       }).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合條件的弈子</div>';
+    } else if (state.sim.pickerTab === "variables") {
+      if (pVarFilters) {
+        const rBtns = VAR_TIERS.map(r => {
+          const active = state.sim.pickerVarRarity === r ? "active" : "";
+          const cls = r ? ` var-chip-${escapeHtml(r)}` : "";
+          return `<button class="filter-chip${cls} ${active}" data-picker-var-rarity="${escapeHtml(r)}" type="button">${escapeHtml(r ? r + "階" : "全部稀有度")}</button>`;
+        }).join("");
+        pVarFilters.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;">${rBtns}</div>`;
+      }
+
+      const selectedSet = new Set(state.sim.variables || []);
+      const filteredVars = state.variables
+        .filter(v => {
+          if (!isSimulatorCombatVariable(v)) return false;
+          if (state.sim.pickerVarRarity && v.rarity !== state.sim.pickerVarRarity) return false;
+          if (q) {
+            const hay = normalizeSearch([v.name, v.rarity, v.category, v.desc, ...(v.best_for_synergies || []), ...(v.sub_tags || [])].join(" "));
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .slice()
+        .sort((a, b) => {
+          const aSel = selectedSet.has(a.var_id) ? 1 : 0;
+          const bSel = selectedSet.has(b.var_id) ? 1 : 0;
+          if (bSel !== aSel) return bSel - aSel;
+          const aMath = hasSimVariableMath(a) ? 1 : 0;
+          const bMath = hasSimVariableMath(b) ? 1 : 0;
+          if (bMath !== aMath) return bMath - aMath;
+          return a.var_id.localeCompare(b.var_id);
+        });
+
+      if (poolMeta) poolMeta.textContent = `${filteredVars.length} 戰力變數 (${selectedSet.size}/${MAX_SIM_VARIABLES})`;
+      if (dropHint) dropHint.textContent = "僅顯示戰力相關變數，點擊直接加入／移除（單局最多 3 個）";
+
+      pickerGrid.innerHTML = filteredVars.map(v => {
+        const isSel = selectedSet.has(v.var_id);
+        const src = sanitizeUrl(v.icon || `assets/variables/${v.var_id}.webp`);
+        const ch = escapeHtml(v.name.charAt(0));
+        return `
+          <div class="picker-tile picker-var-tile rarity-${escapeHtml(v.rarity)} ${isSel ? "is-var-selected" : ""}" data-picker-var="${escapeHtml(v.var_id)}" data-tip-sim-var="${escapeHtml(v.var_id)}">
+            ${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(v.name)}" loading="lazy" data-fallback-img="1"><span class="icon-fallback" style="display:none;">${ch}</span>` : `<span class="icon-fallback">${ch}</span>`}
+            <span class="picker-tile-badge var-badge-${escapeHtml(v.rarity)}">${escapeHtml(v.rarity)}</span>
+            ${isSel ? '<span class="picker-tile-placed" style="background:var(--jade);color:#061214;">已選</span>' : ""}
+            <div class="picker-tile-name">${escapeHtml(v.name)}</div>
+          </div>`;
+      }).join("") || '<div class="empty-state" style="grid-column:1/-1;">無符合條件的戰力變數</div>';
     } else {
       const catTabs = ["全部"].concat(ITEM_CATEGORIES);
       if (pItemFilters) {
@@ -1202,6 +1340,144 @@ export function renderEquipModal() {
   }).join("");
 }
 
+// === Variable Picker Modal & Actions (Max 3 per game) ===
+export function openVarModal(slotIdx) {
+  state.sim.varModal.open = true;
+  state.sim.varModal.slotIdx = Math.max(0, Math.min(MAX_SIM_VARIABLES - 1, Number(slotIdx) || 0));
+  state.sim.varModal.search = "";
+  const inp = document.getElementById("modalVarSearch");
+  if (inp) inp.value = "";
+  const modal = document.getElementById("varModal");
+  if (modal) modal.classList.add("open");
+  renderVarModal();
+}
+
+export function closeVarModal() {
+  state.sim.varModal.open = false;
+  const modal = document.getElementById("varModal");
+  if (modal) modal.classList.remove("open");
+}
+
+export function renderVarModal() {
+  if (!state.sim.varModal.open) return;
+  const idx = state.sim.varModal.slotIdx;
+  const curList = state.sim.variables || [];
+  const curId = curList[idx] || null;
+  const curVar = curId ? state.maps.varById.get(curId) : null;
+  const titleEl = document.getElementById("varModalTitle");
+  if (titleEl) titleEl.textContent = `選擇第 ${idx + 1} 格變數（上限 ${MAX_SIM_VARIABLES} 個）${curVar ? " · 目前：" + curVar.name : ""}`;
+
+  const rmBtn = document.getElementById("btnModalRemoveVar");
+  if (rmBtn) rmBtn.style.display = curVar ? "inline-flex" : "none";
+
+  const rarityWrap = document.getElementById("varModalRarityTabs");
+  if (rarityWrap) {
+    rarityWrap.innerHTML = VAR_TIERS.map(r => {
+      const cls = r ? ` var-chip-${escapeHtml(r)}` : "";
+      const active = state.sim.varModal.rarity === r ? "active" : "";
+      return `<button class="filter-chip${cls} ${active}" data-var-modal-rarity="${escapeHtml(r)}" type="button">${escapeHtml(r ? r + "階" : "全部稀有度")}</button>`;
+    }).join("");
+  }
+
+  const q = normalizeSearch((state.sim.varModal.search || "").trim());
+  const selectedSet = new Set(curList);
+  const filtered = state.variables
+    .filter(v => {
+      if (!isSimulatorCombatVariable(v)) return false;
+      if (state.sim.varModal.rarity && v.rarity !== state.sim.varModal.rarity) return false;
+      if (q) {
+        const hay = normalizeSearch([v.name, v.rarity, v.category, v.desc, ...(v.best_for_synergies || []), ...(v.sub_tags || [])].join(" "));
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .slice()
+    .sort((a, b) => {
+      const aMath = hasSimVariableMath(a) ? 1 : 0;
+      const bMath = hasSimVariableMath(b) ? 1 : 0;
+      if (bMath !== aMath) return bMath - aMath;
+      return a.var_id.localeCompare(b.var_id);
+    });
+
+  const grid = document.getElementById("modalVarGrid");
+  if (!grid) return;
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">沒有符合條件的戰力變數</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(v => {
+    const isSel = selectedSet.has(v.var_id);
+    const eff = getSimVariableEffectSummary(v);
+    return `
+      <div class="modal-item-tile modal-var-tile rarity-${escapeHtml(v.rarity)} ${isSel ? "is-var-selected" : ""}" data-pick-var-modal="${escapeHtml(v.var_id)}" title="${escapeHtml(v.desc)}">
+        ${renderVarIcon(v, "md")}
+        <div style="font-weight:700;font-size:12px;color:var(--text-main);line-height:1.25;">${escapeHtml(v.name)}</div>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;">
+          <span class="var-tier-pill ${escapeHtml(v.rarity)}" style="font-size:9.5px;padding:0 5px;">${escapeHtml(v.rarity)}階</span>
+        </div>
+        ${eff ? `<span class="var-modal-eff">${escapeHtml(eff)}</span>` : `<span class="muted-note" style="font-size:10px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(v.desc)}</span>`}
+        ${isSel ? '<span class="slot-excl-star" style="top:5px;right:6px;font-size:10px;color:var(--jade-text);" title="已在槽位中">✓</span>' : ""}
+      </div>`;
+  }).join("");
+}
+
+export function addSimVariable(varId, targetSlotIdx) {
+  const v = state.maps.varById.get(varId);
+  if (!v) return false;
+  if (!Array.isArray(state.sim.variables)) state.sim.variables = [];
+  const existingIdx = state.sim.variables.indexOf(varId);
+
+  if (targetSlotIdx == null) {
+    // Toggle from right picker
+    if (existingIdx !== -1) {
+      state.sim.variables.splice(existingIdx, 1);
+      renderSimulator();
+      showToast(`已移除變數【${v.name}】。`);
+      return true;
+    }
+    if (state.sim.variables.length >= MAX_SIM_VARIABLES) {
+      showToast(`一局最多只能使用 ${MAX_SIM_VARIABLES} 個變數，請先移除一個再加入。`, "error");
+      return false;
+    }
+    state.sim.variables.push(varId);
+    renderSimulator();
+    showToast(`已加入變數【${v.name}】(${state.sim.variables.length}/${MAX_SIM_VARIABLES})`, "success");
+    return true;
+  }
+
+  // Replace or place at specific slotIdx from modal
+  if (existingIdx !== -1 && existingIdx !== targetSlotIdx) {
+    state.sim.variables.splice(existingIdx, 1);
+  }
+  if (targetSlotIdx < state.sim.variables.length) {
+    state.sim.variables[targetSlotIdx] = varId;
+  } else if (state.sim.variables.length < MAX_SIM_VARIABLES) {
+    state.sim.variables.push(varId);
+  }
+  renderSimulator();
+  showToast(`已套用變數【${v.name}】(${state.sim.variables.length}/${MAX_SIM_VARIABLES})`, "success");
+  return true;
+}
+
+export function removeSimVariable(slotIdx) {
+  if (!Array.isArray(state.sim.variables)) return;
+  if (slotIdx >= 0 && slotIdx < state.sim.variables.length) {
+    const removed = state.maps.varById.get(state.sim.variables[slotIdx]);
+    state.sim.variables.splice(slotIdx, 1);
+    hideEquipTooltip();
+    renderSimulator();
+    if (removed) showToast(`已移除變數【${removed.name}】。`);
+  }
+}
+
+export function clearSimVariables() {
+  state.sim.variables = [];
+  hideEquipTooltip();
+  renderSimulator();
+  showToast("已清空所有局內變數。");
+}
+
 // === Team Actions & One-Click Loaders ===
 export function addUnitToTeam(unitId) {
   const u = state.maps.unitById.get(unitId);
@@ -1249,8 +1525,13 @@ export function copyTeamSummary() {
   const pop = computePopulationState(activeSyns);
   const synLines = activeSyns
     .filter(s => s.activeTier)
-    .map(s => `${s.syn.name}(${s.count}/${s.activeTier.count}${s.emblemCount ? `, +${s.emblemCount}代面` : ""})`)
+    .map(s => `${s.syn.name}(${s.count}/${s.activeTier.count}${s.emblemCount ? `, +${s.emblemCount}代面` : ""}${s.varCount ? `, +${s.varCount}變數` : ""})`)
     .join("、") || "無啟用聯結";
+
+  const selectedVars = getSelectedSimVariables();
+  const varLine = selectedVars.length
+    ? `局內變數 (${selectedVars.length}/${MAX_SIM_VARIABLES})：` + selectedVars.map(v => `${v.name}(${v.rarity})`).join("、")
+    : "";
 
   let totalDps = 0, totalEhp = 0, totalHp = 0;
   const ordered = state.sim.team.slice().sort((a, b) => (a.row * 10 + a.col) - (b.row * 10 + b.col));
@@ -1280,6 +1561,7 @@ export function copyTeamSummary() {
   const title = (state.sim.lineupName || "自訂陣容").trim();
   const text = [
     `【燕雲十六聲 · 江湖弈｜${title}】(${pop.current}/${pop.maxCap})`,
+    ...(varLine ? [varLine] : []),
     `啟用聯結：${synLines}`,
     `隊伍總計：總秒傷 ${formatNum(totalDps)} ｜ 總EHP ${formatNum(totalEhp)} ｜ 總生命 ${formatNum(totalHp)}`,
     ...unitLines,
@@ -1539,11 +1821,16 @@ export function initBuilderDragAndDrop() {
 }
 
 export function initTooltipDelegation() {
-  const tipSelector = "[data-tip-item], [data-tip-tier], [data-tip-unit-card]";
+  const tipSelector = "[data-tip-item], [data-tip-tier], [data-tip-unit-card], [data-tip-sim-var]";
   document.addEventListener("mouseover", (e) => {
     const tipTarget = e.target.closest("[data-tip-item]");
     if (tipTarget) {
       showEquipTooltip(tipTarget.dataset.tipItem, tipTarget.dataset.tipUnit || "", e.clientX, e.clientY);
+      return;
+    }
+    const simVarTarget = e.target.closest("[data-tip-sim-var]");
+    if (simVarTarget) {
+      showSimVarTooltip(simVarTarget.dataset.tipSimVar, e.clientX, e.clientY);
       return;
     }
     const tierTipTarget = e.target.closest("[data-tip-tier]");
@@ -1573,4 +1860,62 @@ export function initTooltipDelegation() {
       hideEquipTooltip();
     }
   }, true);
+}
+
+export function loadComboIntoSimulator(comboId, switchTabFn) {
+  const cb = state.maps.comboById.get(comboId);
+  if (!cb) return;
+  const unitPieces = (cb.pieces || []).filter(p => p.type === "unit" && state.maps.unitById.has(p.id));
+  const itemPieces = (cb.pieces || []).filter(p => (p.type === "item" || p.type === "emblem") && state.maps.itemById.has(p.id));
+  const varPieces = (cb.pieces || []).filter(p => p.type === "variable" && isSimulatorCombatVariable(state.maps.varById.get(p.id)));
+
+  if (varPieces.length > 0) {
+    state.sim.variables = varPieces.slice(0, MAX_SIM_VARIABLES).map(p => p.id);
+  }
+
+  let addedSlot = null;
+  for (const up of unitPieces) {
+    let existing = state.sim.team.find(s => s.unit_id === up.id);
+    if (!existing) {
+      if (addUnitToTeam(up.id)) {
+        existing = state.sim.team[state.sim.team.length - 1];
+      }
+    }
+    if (existing && !addedSlot) addedSlot = existing;
+  }
+
+  let equippedCount = 0;
+  if (addedSlot) {
+    state.sim.selectedSlotId = addedSlot.slotId;
+    for (const ip of itemPieces) {
+      if (addedSlot.items.includes(ip.id)) continue;
+      const emptyIdx = addedSlot.items.findIndex(x => !x);
+      if (emptyIdx !== -1) {
+        addedSlot.items[emptyIdx] = ip.id;
+        equippedCount++;
+      }
+    }
+  } else if (itemPieces.length > 0 && state.sim.selectedSlotId) {
+    const selSlot = state.sim.team.find(s => s.slotId === state.sim.selectedSlotId);
+    if (selSlot) {
+      for (const ip of itemPieces) {
+        const emptyIdx = selSlot.items.findIndex(x => !x);
+        if (emptyIdx !== -1) {
+          selSlot.items[emptyIdx] = ip.id;
+          equippedCount++;
+        }
+      }
+    }
+  }
+
+  if (typeof switchTabFn === "function") switchTabFn("simulator");
+  renderSimulator();
+  const varSuffix = varPieces.length > 0 ? `、${Math.min(MAX_SIM_VARIABLES, varPieces.length)} 個變數` : "";
+  if (addedSlot) {
+    showToast(`已將【${cb.title}】核心弈子、${equippedCount} 件裝備${varSuffix}帶入模擬器！`, "success");
+  } else if (equippedCount > 0 || varPieces.length > 0) {
+    showToast(`已套用【${cb.title}】${equippedCount ? equippedCount + " 件裝備" : ""}${varSuffix}！`, "success");
+  } else {
+    showToast(`已切換至模擬器：請先放上欲測試的弈子，再穿戴【${cb.title}】所需裝備。`);
+  }
 }

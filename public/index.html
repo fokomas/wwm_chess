@@ -20,7 +20,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">燕雲十六聲 · 江湖弈資料庫與模擬器</h1>
-          <button class="version-pill num" id="btnReleaseNotes" type="button" title="查看版本更新日誌">v0.1.1</button>
+          <button class="version-pill num" id="btnReleaseNotes" type="button" title="查看版本更新日誌">v0.2.0</button>
         </div>
         <div class="brand-sub">
           <span class="count-pill num" id="headerCountPill">0 弈子 · 0 聯結 · 0 裝備</span>
@@ -53,6 +53,10 @@
       <button class="tab-btn" data-tab="tierlist" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><path d="M7 20V10"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg>
         <span id="tierTabLabel">強度榜 (0)</span>
+      </button>
+      <button class="tab-btn" data-tab="combos" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span id="combosTabLabel">特強組合 (0)</span>
       </button>
     </nav>
 
@@ -167,10 +171,10 @@
       </div>
       <div class="filter-row" style="justify-content:space-between;">
         <div class="chip-group" id="varTierChips">
-          <span class="chip-label">階級</span>
+          <span class="chip-label">稀有度</span>
         </div>
         <div class="chip-group" id="varCatChips">
-          <span class="chip-label">分類</span>
+          <span class="chip-label">類型</span>
         </div>
         <span class="panel-meta num" id="varsMeta">0 筆變數</span>
       </div>
@@ -219,6 +223,7 @@
           </div>
 
           <div class="syn-strip-bar" id="simSynergiesWrap"></div>
+          <div class="sim-vars-bar" id="simVarsBar"></div>
         </div>
 
         <!-- Clean Calm Stats Readout -->
@@ -282,11 +287,12 @@
         </details>
       </div>
 
-      <!-- Right: Picker Panel (弈子 / 裝備) -->
+      <!-- Right: Picker Panel (弈子 / 裝備 / 變數) -->
       <aside class="sim-picker-panel" id="simPickerPanel">
         <div class="picker-tabs">
           <button class="picker-tab-btn active" data-picker-tab="units" type="button">弈子</button>
           <button class="picker-tab-btn" data-picker-tab="items" type="button">裝備</button>
+          <button class="picker-tab-btn" data-picker-tab="variables" type="button">變數</button>
           <span class="muted-note num" id="poolMeta" style="margin-left:auto;padding-bottom:8px;">0</span>
         </div>
 
@@ -322,6 +328,7 @@
               </select>
             </div>
             <div id="pickerItemFilters" style="display:none;gap:5px;flex-wrap:wrap;"></div>
+            <div id="pickerVarFilters" style="display:none;flex-direction:column;gap:5px;"></div>
           </div>
 
           <div id="pickerDropHint" class="muted-note" style="font-size:11px;"></div>
@@ -397,7 +404,35 @@
         <span class="panel-meta num" id="tierCountBadge">0 項</span>
       </div>
     </div>
+    <div id="tierVarFilters" class="tier-var-filters" style="display:none;"></div>
     <div class="tier-ladder" id="tierLadder"></div>
+  </section>
+
+  <!-- TAB 5: SUPER COMBOS FINDER -->
+  <section id="tab-combos" class="tab-view">
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="comp-cat-bar" id="comboCatChips"></div>
+      </div>
+      <div class="filter-row">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="comboSearch" class="input" type="text" placeholder="輸入任意弈子、裝備、變數、代面或聯結名稱反查特強 Combo（如：青 / 沉罪護手 / 辟邪 / 兼濟天下 / 暗行）...">
+        </div>
+        <button id="btnClearComboFilters" class="btn" type="button">清除篩選</button>
+        <span class="panel-meta num" id="combosMeta">0 / 0 組</span>
+      </div>
+      <div class="filter-row" style="justify-content:space-between;">
+        <div class="chip-group" id="comboTierChips">
+          <span class="chip-label">強度等級</span>
+        </div>
+        <div class="chip-group" id="comboPieceChips">
+          <span class="chip-label">組成元素</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="combos-grid" id="combosGrid"></div>
   </section>
 </main>
 
@@ -440,6 +475,27 @@
   </div>
 </div>
 
+<!-- Variable Picker Modal (Max 3 per game) -->
+<div class="modal-backdrop" id="varModal">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="varModalTitle">
+    <div class="panel-head">
+      <div>
+        <h3 class="panel-title" id="varModalTitle">選擇局內戰力變數（單局上限 3 個）</h3>
+        <div class="muted-note" id="varModalSub">僅列出影響戰鬥屬性、聯結計數或技能機制的戰力相關變數</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-danger btn-xs" id="btnModalRemoveVar" type="button">移除此槽變數</button>
+        <button class="btn btn-xs" id="btnCloseVarModal" type="button">關閉 ✕</button>
+      </div>
+    </div>
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border-soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <div class="chip-group" id="varModalRarityTabs"></div>
+      <input id="modalVarSearch" class="input" style="flex:1;min-width:200px;" type="text" placeholder="搜尋戰力變數名稱、效果或聯結（如：汲取 / 擴編 / 靈蘊 / 鐵壁）...">
+    </div>
+    <div class="modal-body" id="modalVarGrid"></div>
+  </div>
+</div>
+
 <!-- Mobile Fixed Bottom Navigation Bar (< 768px) -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav" role="tablist" aria-label="手機版主導航列">
   <button class="mob-nav-btn active" data-tab="units" type="button">
@@ -466,6 +522,10 @@
   <button class="mob-nav-btn" data-tab="tierlist" type="button">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><path d="M7 20V10"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg>
     <span>強度榜</span>
+  </button>
+  <button class="mob-nav-btn" data-tab="combos" type="button">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>組合</span>
   </button>
 </nav>
 

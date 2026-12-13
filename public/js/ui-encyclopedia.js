@@ -21,6 +21,7 @@ import {
   renderSourceBadge,
   renderSynIcon,
   renderUnitIcon,
+  renderVarIcon,
   roleShort,
   valAtStar
 } from "./state.js";
@@ -698,18 +699,29 @@ export function renderItemDetailPanel() {
 
 // === Tab 1C: Variables / Augments Encyclopedia ===
 export function renderVariablesTab() {
+  const tierCounts = new Map();
+  const catCounts = new Map();
+  for (const v of state.variables) {
+    const r = v.rarity || v.tier || "";
+    if (r) tierCounts.set(r, (tierCounts.get(r) || 0) + 1);
+    if (v.category) catCounts.set(v.category, (catCounts.get(v.category) || 0) + 1);
+  }
+
   const tierWrap = document.getElementById("varTierChips");
   if (tierWrap) {
-    tierWrap.innerHTML = '<span class="chip-label">階級</span>' + VAR_TIERS.map(t => {
+    tierWrap.innerHTML = '<span class="chip-label">稀有度</span>' + VAR_TIERS.map(t => {
       const active = state.varEncy.tier === t ? "active" : "";
-      return `<button class="filter-chip ${active}" data-var-tier="${escapeHtml(t)}" type="button">${escapeHtml(t ? t + "階" : "全部")}</button>`;
+      const cnt = t ? (tierCounts.get(t) || 0) : state.variables.length;
+      const clsExtra = t ? ` var-chip-${escapeHtml(t)}` : "";
+      return `<button class="filter-chip${clsExtra} ${active}" data-var-tier="${escapeHtml(t)}" type="button">${escapeHtml(t ? t + "階" : "全部")} <span class="num" style="opacity:0.75;">(${cnt})</span></button>`;
     }).join("");
   }
   const catWrap = document.getElementById("varCatChips");
   if (catWrap) {
-    catWrap.innerHTML = '<span class="chip-label">分類</span>' + VAR_CATEGORIES.map(c => {
+    catWrap.innerHTML = '<span class="chip-label">類型</span>' + VAR_CATEGORIES.map(c => {
       const active = state.varEncy.category === c ? "active" : "";
-      return `<button class="filter-chip ${active}" data-var-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部")}</button>`;
+      const cnt = c ? (catCounts.get(c) || 0) : state.variables.length;
+      return `<button class="filter-chip ${active}" data-var-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部")} <span class="num" style="opacity:0.75;">(${cnt})</span></button>`;
     }).join("");
   }
 
@@ -718,29 +730,27 @@ export function renderVariablesTab() {
   if (!bodyEl) return;
 
   if (state.variables.length === 0) {
-    if (metaEl) metaEl.textContent = "0 筆變數（收錄中）";
-    bodyEl.innerHTML = `
-      <div class="var-coming-soon">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-          <div>
-            <span class="stat-pill gold" style="margin-bottom:6px;">預留擴展模組</span>
-            <h3 style="margin:4px 0 0;font-family:var(--font-serif);font-size:21px;color:var(--gold-bright);">變數圖鑑資料收錄中（Coming Soon）</h3>
-          </div>
-        </div>
-        <div style="font-size:13px;color:var(--text-sub);line-height:1.6;">
-          本頁專門用於收錄《燕雲十六聲》江湖弈的「局內變數／奇遇／強化符文（Augments）」。上方篩選器框架已預先串接完成（支援「銀／金／彩」階級、「經濟／戰力／轉職／特殊規則」分類、適配聯結與關鍵字搜尋），後續隨版本更新開放檢索！
-        </div>
-      </div>`;
+    if (metaEl) metaEl.textContent = "0 筆變數";
+    bodyEl.innerHTML = '<div class="panel empty-state">尚未載入局內變數資料，請確認 data/variables.json 連線狀態。</div>';
     return;
   }
 
   const q = normalizeSearch(state.varEncy.search.trim());
   const filtered = state.variables.filter(v => {
-    if (state.varEncy.tier && v.tier !== state.varEncy.tier) return false;
+    const rarity = v.rarity || v.tier || "";
+    if (state.varEncy.tier && rarity !== state.varEncy.tier) return false;
     if (state.varEncy.category && v.category !== state.varEncy.category) return false;
     if (state.varEncy.synergy && !(v.best_for_synergies || []).includes(state.varEncy.synergy)) return false;
     if (q) {
-      const hay = normalizeSearch([v.name, v.tier, v.category, v.desc, ...(v.best_for_synergies || [])].join(" "));
+      const hay = normalizeSearch([
+        v.name,
+        rarity,
+        v.category,
+        v.desc,
+        v.trigger_timing || "",
+        ...(v.sub_tags || []),
+        ...(v.best_for_synergies || [])
+      ].join(" "));
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -748,40 +758,120 @@ export function renderVariablesTab() {
 
   if (metaEl) metaEl.textContent = `${filtered.length} / ${state.variables.length} 筆變數`;
   if (filtered.length === 0) {
-    bodyEl.innerHTML = '<div class="panel empty-state">沒有符合篩選條件的變數或強化符文</div>';
+    bodyEl.innerHTML = '<div class="panel empty-state">沒有符合篩選條件的變數或強化符文，可點「清除篩選」重設。</div>';
     return;
   }
 
   bodyEl.innerHTML = `
     <div class="var-grid">
       ${filtered.map(v => {
-        const tierCls = v.tier ? `var-tier-${escapeHtml(v.tier)}` : "";
-        const synsHtml = (v.best_for_synergies || []).map(sn =>
-          `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`
+        const rarity = v.rarity || v.tier || "";
+        const tierCls = rarity ? `var-tier-${escapeHtml(rarity)}` : "";
+        const catCls = v.category === "戰力"
+          ? "crimson"
+          : (v.category === "經驗" ? "jade" : (v.category === "經濟" ? "gold" : "muted"));
+        const subTagsHtml = (v.sub_tags || []).slice(0, 3).map(tg =>
+          `<span class="var-subtag">${escapeHtml(tg)}</span>`
         ).join("");
+        const synsHtml = (v.best_for_synergies || []).map(sn => {
+          if (sn === "通用") {
+            return `<span class="syn-chip muted-syn">通用陣容</span>`;
+          }
+          return `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`;
+        }).join("");
         return `
-          <article class="var-card ${tierCls}">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-              <h3 style="margin:0;font-family:var(--font-serif);font-size:17px;color:var(--text-main);">${escapeHtml(v.name || v.var_id)}</h3>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                ${v.tier ? `<span class="var-tier-pill ${escapeHtml(v.tier)}">${escapeHtml(v.tier)}</span>` : ""}
-                ${v.category ? `<span class="stat-pill muted">${escapeHtml(v.category)}</span>` : ""}
+          <article class="var-card ${tierCls}" data-var-card="${escapeHtml(v.var_id)}">
+            <div class="var-card-head">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                ${renderVarIcon(v, "sm")}
+                <div style="min-width:0;">
+                  <h3 class="var-card-title">${escapeHtml(v.name || "")}</h3>
+                  ${v.trigger_timing ? `<div class="var-card-meta-row"><span class="var-timing-pill">${escapeHtml(v.trigger_timing)}</span></div>` : ""}
+                </div>
+              </div>
+              <div class="var-card-badges">
+                ${rarity ? `<span class="var-tier-pill ${escapeHtml(rarity)}">${escapeHtml(rarity)}階</span>` : ""}
+                ${v.category ? `<span class="stat-pill ${catCls}">${escapeHtml(v.category)}</span>` : ""}
               </div>
             </div>
-            <div style="font-size:12.5px;color:var(--text-sub);line-height:1.55;white-space:pre-line;">${escapeHtml(v.desc || "")}</div>
-            ${synsHtml ? `<div class="syn-chips" style="margin-top:auto;padding-top:4px;">${synsHtml}</div>` : ""}
+            <div class="var-card-desc">${escapeHtml(v.desc || "")}</div>
+            ${subTagsHtml ? `<div class="var-subtags">${subTagsHtml}</div>` : ""}
+            ${synsHtml ? `<div class="syn-chips var-card-syns">${synsHtml}</div>` : ""}
           </article>`;
       }).join("")}
     </div>`;
 }
 
+export function renderVariableDetailHtml(v, tierSpec) {
+  if (!v) return '<div class="empty-state">找不到該變數資料</div>';
+  const rarity = v.rarity || v.tier || "";
+  let tierEntry = null;
+  let tierKey = "";
+  if (tierSpec) {
+    const [perspId, tk, entId] = tierSpec.split("|");
+    const persp = state.maps.tierPerspById.get(perspId);
+    if (persp && persp.tiers && Array.isArray(persp.tiers[tk])) {
+      tierEntry = persp.tiers[tk].find(e => e.id === entId) || null;
+      tierKey = tk;
+    }
+  }
+  const synsHtml = (v.best_for_synergies || []).map(sn => {
+    if (sn === "通用") return `<span class="syn-chip">通用陣容</span>`;
+    return `<span class="syn-chip lit clickable" data-jump-syn="${escapeHtml(sn)}">${renderSynIcon(sn, "xs")}${escapeHtml(sn)}</span>`;
+  }).join("");
+
+  return `
+    <div class="inspector-section">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        ${renderVarIcon(v, "lg")}
+        <div style="min-width:0;flex:1;">
+          <h3 style="margin:0;font-family:var(--font-serif);font-size:19px;color:var(--gold-bright);">${escapeHtml(v.name)}</h3>
+          <div style="margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${rarity ? `<span class="var-tier-pill ${escapeHtml(rarity)}">${escapeHtml(rarity)}階</span>` : ""}
+            ${v.category ? `<span class="stat-pill gold">${escapeHtml(v.category)}</span>` : ""}
+            ${v.trigger_timing ? `<span class="var-timing-pill">${escapeHtml(v.trigger_timing)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="inspector-section">
+      <h4 class="inspector-sec-title">完整效果原文</h4>
+      <div style="font-size:13.5px;color:var(--text-main);line-height:1.65;white-space:pre-line;">${escapeHtml(v.desc || "")}</div>
+      ${(v.sub_tags && v.sub_tags.length) ? `
+        <div class="var-subtags" style="margin-top:10px;">
+          ${v.sub_tags.map(tg => `<span class="var-subtag">${escapeHtml(tg)}</span>`).join("")}
+        </div>` : ""}
+    </div>
+    ${tierEntry ? `
+    <div class="inspector-section" style="border-color:rgba(214,178,94,0.45);background:rgba(214,178,94,0.06);">
+      <h4 class="inspector-sec-title"><span>實戰強度榜點評</span><span class="stat-pill gold">${escapeHtml(tierKey)}</span></h4>
+      <div style="font-size:13px;color:var(--text-main);line-height:1.6;margin-bottom:6px;">${escapeHtml(tierEntry.reason || "")}</div>
+      ${tierEntry.scenario ? `<div style="font-size:12px;color:var(--jade-text);margin-bottom:4px;"><strong>選取時機：</strong>${escapeHtml(tierEntry.scenario)}</div>` : ""}
+      ${(tierEntry.best_with && tierEntry.best_with.length) ? `<div style="font-size:12px;color:var(--text-sub);"><strong>適配場景：</strong>${tierEntry.best_with.map(x => escapeHtml(x)).join("、")}</div>` : ""}
+    </div>` : ""}
+    <div class="inspector-section">
+      <h4 class="inspector-sec-title">適配聯結</h4>
+      <div class="syn-chips">${synsHtml}</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;padding-top:4px;">
+      <button class="btn btn-gold" data-jump-var="${escapeHtml(v.var_id)}" type="button">前往變數圖鑑查看 ↗</button>
+    </div>`;
+}
+
 // === Mobile Detail Bottom Sheet ===
-export function openMobileDetailSheet(kind, id) {
+export function openMobileDetailSheet(kind, id, extraSpec) {
   state.mobileSheet = { open: true, kind, id };
   const backdrop = document.getElementById("mobileDetailSheet");
   if (backdrop) backdrop.classList.add("open");
   if (kind === "unit") renderUnitDetailPanel();
   else if (kind === "item") renderItemDetailPanel();
+  else if (kind === "variable") {
+    const v = state.maps.varById.get(id);
+    const mBody = document.getElementById("mobileDetailBody");
+    const mTitle = document.getElementById("mobileDetailTitle");
+    if (mBody) mBody.innerHTML = renderVariableDetailHtml(v, extraSpec);
+    if (mTitle) mTitle.textContent = v ? `${v.name}（${v.rarity || ""}階・${v.category || ""}）` : "變數詳情";
+  }
 }
 
 export function closeMobileDetailSheet() {
