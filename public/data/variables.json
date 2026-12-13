@@ -1,1 +1,4221 @@
-[]
+[
+    {
+        "var_id":  "var_001",
+        "icon":  "assets/variables/var_001.webp",
+        "name":  "汲取",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "氣血吸取",
+                         "續航吸血"
+                     ],
+        "desc":  "己方弈子們獲得16%氣血吸取。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_002",
+        "icon":  "assets/variables/var_002.webp",
+        "name":  "百家之長",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "多聯結"
+                     ],
+        "desc":  "每擁有一個非唯一聯結，友方弈子會獲得4%傷害增幅。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_003",
+        "icon":  "assets/variables/var_003.webp",
+        "name":  "唯有彼此",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "面板加成",
+                         "前排坦度",
+                         "站位條件"
+                     ],
+        "desc":  "若第一排只有2個友方弈子，他們會獲得800點額外氣血、100點防禦。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_004",
+        "icon":  "assets/variables/var_004.webp",
+        "name":  "這把不算",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子補給",
+                         "轉陣重洗"
+                     ],
+        "desc":  "出售棋盤和待上陣區域上的所有弈子，獲得1個1費弈子、1個2費弈子和1個3費弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_005",
+        "icon":  "assets/variables/var_005.webp",
+        "name":  "玩把大的",
+        "rarity":  "藍",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "連勝經濟",
+                         "棋藝經驗",
+                         "風險代價"
+                     ],
+        "desc":  "每次勝利都會額外獲得2個烏鶖幣，1棋藝經驗。但失敗會額外扣除小弈俠1點氣血。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_006",
+        "icon":  "assets/variables/var_006.webp",
+        "name":  "禍福逆轉",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "現在每次勝利時不再獲得獎勵，每次失敗時額外獲得2個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_007",
+        "icon":  "assets/variables/var_007.webp",
+        "name":  "有朋遠來",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子補給",
+                         "湊聯結"
+                     ],
+        "desc":  "獲得任意連結的兩個不同弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_008",
+        "icon":  "assets/variables/var_008.webp",
+        "name":  "專業輸出",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "後排強化",
+                         "站位條件"
+                     ],
+        "desc":  "戰鬥開始時，後排弈子氣血降至80%，獲得20%的傷害增幅。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "穿雲",
+                                   "飛芒",
+                                   "氣海",
+                                   "聚傷"
+                               ]
+    },
+    {
+        "var_id":  "var_009",
+        "icon":  "assets/variables/var_009.webp",
+        "name":  "守望相助",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "防禦光環",
+                         "站位聯動"
+                     ],
+        "desc":  "戰鬥開始時，友方弈子為鄰格友方弈子提供14防禦。此效果可疊加。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_010",
+        "icon":  "assets/variables/var_010.webp",
+        "name":  "振奮人心",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "擊敗回血",
+                         "續航治療"
+                     ],
+        "desc":  "當敵方弈子被擊敗時，距離最近友方弈子回復800氣血。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_011",
+        "icon":  "assets/variables/var_011.webp",
+        "name":  "神兵天降",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "延遲收益"
+                     ],
+        "desc":  "在8個對戰回合後，獲得1個前塵舊物裝備箱。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_012",
+        "icon":  "assets/variables/var_012.webp",
+        "name":  "赤手空拳",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "防禦加成",
+                         "無裝強化"
+                     ],
+        "desc":  "戰鬥開始時，沒有穿戴裝備的友方弈子會獲得70防禦。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_013",
+        "icon":  "assets/variables/var_013.webp",
+        "name":  "後起之秀",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "延遲爆發"
+                     ],
+        "desc":  "戰鬥開始8秒後，友方弈子獲得25%傷害增幅。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_014",
+        "icon":  "assets/variables/var_014.webp",
+        "name":  "改頭換面",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子升費",
+                         "隨機變身"
+                     ],
+        "desc":  "棋盤上的弈子變成提升1費用的隨機弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_015",
+        "icon":  "assets/variables/var_015.webp",
+        "name":  "如虎添翼",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "攻擊速度",
+                         "防禦加成",
+                         "站位條件"
+                     ],
+        "desc":  "戰鬥開始時，單獨相鄰的兩個弈子提升10%攻擊速度和30防禦。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_016",
+        "icon":  "assets/variables/var_016.webp",
+        "name":  "破陣削甲",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "敵方減防",
+                         "破甲輔助"
+                     ],
+        "desc":  "戰鬥開始時，敵方前兩排弈子每2秒降低8防禦。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "穿雲",
+                                   "飛芒",
+                                   "烈刀",
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_017",
+        "icon":  "assets/variables/var_017.webp",
+        "name":  "自我調理",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "續航回血",
+                         "百分比回復"
+                     ],
+        "desc":  "每3秒，友方弈子恢復其10%已損失氣血。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_018",
+        "icon":  "assets/variables/var_018.webp",
+        "name":  "借力使力",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "受擊反傷",
+                         "前排輸出"
+                     ],
+        "desc":  "友方弈子每受到4次傷害，會對附近的敵方弈子造成20%攻擊的傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "鐵壁",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_019",
+        "icon":  "assets/variables/var_019.webp",
+        "name":  "一腔孤勇",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "護盾保護",
+                         "孤立站位"
+                     ],
+        "desc":  "戰鬥開始時，鄰格內無其他友方的弈子獲得25%最大氣血的護盾，持續10秒。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "戍鎧",
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_020",
+        "icon":  "assets/variables/var_020.webp",
+        "name":  "若有所悟",
+        "rarity":  "藍",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "棋藝經驗"
+                     ],
+        "desc":  "獲得16棋藝經驗。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_021",
+        "icon":  "assets/variables/var_021.webp",
+        "name":  "似曾相識",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "追星獎勵"
+                     ],
+        "desc":  "每將1個在上場戰鬥中參戰的弈子升階時，獲得2次商店免費重置。立刻獲得2個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_022",
+        "icon":  "assets/variables/var_022.webp",
+        "name":  "臻才入局",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子補給",
+                         "前期過渡"
+                     ],
+        "desc":  "獲得2個1費弈子、2個2費弈子和2個3費弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_023",
+        "icon":  "assets/variables/var_023.webp",
+        "name":  "復影",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "後期爆金",
+                         "烏鶖幣"
+                     ],
+        "desc":  "在3名小弈俠被淘汰後，一次性獲得60個烏鶖幣。立刻獲得1個烏鶖幣。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_024",
+        "icon":  "assets/variables/var_024.webp",
+        "name":  "故友之約",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "複製器",
+                         "復影硯"
+                     ],
+        "desc":  "立刻獲得1個復影硯・簡，在5個回合後再獲得一個。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_025",
+        "icon":  "assets/variables/var_025.webp",
+        "name":  "身強力壯",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "回復鎖血",
+                         "小弈俠血量"
+                     ],
+        "desc":  "使小弈俠目前氣血和最大氣血都提升20。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_026",
+        "icon":  "assets/variables/var_026.webp",
+        "name":  "好彩頭",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連勝經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "每對其他小弈俠造成8傷害，就會獲得2個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_027",
+        "icon":  "assets/variables/var_027.webp",
+        "name":  "登九得財",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "升人口",
+                         "延遲爆金"
+                     ],
+        "desc":  "到達9級時，獲得30個烏鶖幣。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_028",
+        "icon":  "assets/variables/var_028.webp",
+        "name":  "高人相助",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "五費弈子",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得12個烏鶖幣以及1個隨機5費弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_029",
+        "icon":  "assets/variables/var_029.webp",
+        "name":  "悶聲發財",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "商店免費重置"
+                     ],
+        "desc":  "若上一回合未購買任何弈子，會獲得2次商店免費重置。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_030",
+        "icon":  "assets/variables/var_030.webp",
+        "name":  "放手一搏",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "延遲爆金",
+                         "賣血換錢"
+                     ],
+        "desc":  "小弈俠將損失20氣血，但在7個戰鬥回合後，一次性獲得30個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_031",
+        "icon":  "assets/variables/var_031.webp",
+        "name":  "逆天改命",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "商店免費重置"
+                     ],
+        "desc":  "獲得10次商店免費重置。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_032",
+        "icon":  "assets/variables/var_032.webp",
+        "name":  "天降橫財",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "即時金幣",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得12個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_033",
+        "icon":  "assets/variables/var_033.webp",
+        "name":  "財悟雙至",
+        "rarity":  "藍",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "即時金幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "獲得12個烏鶖幣以及3棋藝經驗。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_034",
+        "icon":  "assets/variables/var_034.webp",
+        "name":  "奇書現世",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "隨機代面"
+                     ],
+        "desc":  "獲得1個隨機代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_035",
+        "icon":  "assets/variables/var_035.webp",
+        "name":  "重局一印",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "隨機代面",
+                         "重局印"
+                     ],
+        "desc":  "獲得1個隨機代面以及重局印。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_036",
+        "icon":  "assets/variables/var_036.webp",
+        "name":  "臨行饋贈",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "陣亡掉錢",
+                         "烏鶖幣"
+                     ],
+        "desc":  "未穿戴裝備的弈子被擊敗時，有40%機率掉落1個烏鶖幣。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_037",
+        "icon":  "assets/variables/var_037.webp",
+        "name":  "攝星拿月",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "每回合偷牌",
+                         "弈子補給"
+                     ],
+        "desc":  "獲得1個烏鶖幣。每回合從商店偷取一個3費及以下弈子。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_038",
+        "icon":  "assets/variables/var_038.webp",
+        "name":  "擴編・穿雲",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容穿雲連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_039",
+        "icon":  "assets/variables/var_039.webp",
+        "name":  "擴編・聚傷",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容聚傷連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "聚傷"
+                               ]
+    },
+    {
+        "var_id":  "var_040",
+        "icon":  "assets/variables/var_040.webp",
+        "name":  "擴編・氣海",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容氣海連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "氣海"
+                               ]
+    },
+    {
+        "var_id":  "var_041",
+        "icon":  "assets/variables/var_041.webp",
+        "name":  "擴編・奇謀",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容奇謀連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_042",
+        "icon":  "assets/variables/var_042.webp",
+        "name":  "雛燕保護",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "當你使用總俠階少於6或以下的弈子輸掉戰鬥時，獲得額外5個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_043",
+        "icon":  "assets/variables/var_043.webp",
+        "name":  "靈光乍現",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "變數刷新",
+                         "烏鶖幣"
+                     ],
+        "desc":  "超級刷新：刷新出的三個變數，某一個可以額外刷新兩次。獲得5個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_044",
+        "icon":  "assets/variables/var_044.webp",
+        "name":  "擴編・甲士",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容甲士連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_045",
+        "icon":  "assets/variables/var_045.webp",
+        "name":  "擴編・戊鎧",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容戊鎧連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_046",
+        "icon":  "assets/variables/var_046.webp",
+        "name":  "擴編・烈刀",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容烈刀連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_047",
+        "icon":  "assets/variables/var_047.webp",
+        "name":  "擴編・血隱",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容血隱連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "血隱"
+                               ]
+    },
+    {
+        "var_id":  "var_048",
+        "icon":  "assets/variables/var_048.webp",
+        "name":  "擴編・暗行",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容暗行連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_049",
+        "icon":  "assets/variables/var_049.webp",
+        "name":  "擴編・飛芒",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容飛芒連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "飛芒"
+                               ]
+    },
+    {
+        "var_id":  "var_050",
+        "icon":  "assets/variables/var_050.webp",
+        "name":  "很有潛力",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "升階強化",
+                         "低費追三",
+                         "面板加成"
+                     ],
+        "desc":  "所有弈子升階時獲得某項隨機屬性（300氣血、20防禦、25攻擊、13%會心率、16%會心傷害），1費弈子獲得雙倍。",
+        "trigger_timing":  "觸發式成長",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_051",
+        "icon":  "assets/variables/var_051.webp",
+        "name":  "精力充沛",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "俠氣回復",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子每秒額外回復1點俠氣。友方弈子總計消耗300俠氣之後，獲得一個回俠氣初品裝備和一個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "氣海",
+                                   "聚傷",
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_052",
+        "icon":  "assets/variables/var_052.webp",
+        "name":  "會心一擊",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "會心率",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子增加18%會心率。友方弈子總計造成50次會心傷害後，獲得一個會心初品裝備和一個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "仙鄉宴",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_053",
+        "icon":  "assets/variables/var_053.webp",
+        "name":  "唯快不破",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "攻擊速度",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子增加6%攻擊速度。友方弈子總計造成100次傷害後，獲得一個攻擊速度初品裝備和一個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "烈刀",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_054",
+        "icon":  "assets/variables/var_054.webp",
+        "name":  "意外之喜",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "成品裝備",
+                         "裝備補給"
+                     ],
+        "desc":  "獲得兩個隨機成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_055",
+        "icon":  "assets/variables/var_055.webp",
+        "name":  "擴編・鐵壁",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+1",
+                         "轉職"
+                     ],
+        "desc":  "你的陣容鐵壁連結計數額外增加1。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "鐵壁"
+                               ]
+    },
+    {
+        "var_id":  "var_056",
+        "icon":  "assets/variables/var_056.webp",
+        "name":  "一切隨緣",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "隨機變數",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得一個隨機的藍色棋局變數。立刻獲得5個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_057",
+        "icon":  "assets/variables/var_057.webp",
+        "name":  "未來可期",
+        "rarity":  "藍",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "低費追三",
+                         "直升三階"
+                     ],
+        "desc":  "購買的下一個1費弈子直接變成三階。",
+        "trigger_timing":  "觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_058",
+        "icon":  "assets/variables/var_058.webp",
+        "name":  "攻守易勢",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "定位轉換"
+                     ],
+        "desc":  "小十七獲得強化，【禦】定位轉成【戰】定位，不會再為其他山河永固棋子分擔傷害。獲得一個小十七。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "山河永固",
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_059",
+        "icon":  "assets/variables/var_059.webp",
+        "name":  "我亦成風",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "全場攻擊"
+                     ],
+        "desc":  "天涯客丙申獲得強化，傷害能力提升，可攻擊敵方所有弈子。獲得一個丙申。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "千機並驅",
+                                   "氣海"
+                               ]
+    },
+    {
+        "var_id":  "var_060",
+        "icon":  "assets/variables/var_060.webp",
+        "name":  "進退有度",
+        "rarity":  "藍",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "初品裝備",
+                         "淬鋒玉"
+                     ],
+        "desc":  "獲得兩個初品裝備，並且在5個對戰回合後獲得兩個淬鋒玉。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_061",
+        "icon":  "assets/variables/var_061.webp",
+        "name":  "全村希望",
+        "rarity":  "藍",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "殘局收割",
+                         "增傷吸血"
+                     ],
+        "desc":  "戰鬥中，最後一個弈子獲得75%增傷和20%氣血吸取。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_062",
+        "icon":  "assets/variables/var_062.webp",
+        "name":  "唯快不破・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "攻擊速度",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子增加6%攻擊速度。友方弈子總計造成100次傷害後，獲得兩個攻擊速度初品裝備和兩個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "烈刀",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_063",
+        "icon":  "assets/variables/var_063.webp",
+        "name":  "精力充沛・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "俠氣回復",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子每秒額外回復1點俠氣。友方弈子消耗總計300俠氣之後，獲得兩個回俠氣初品裝備和兩個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "氣海",
+                                   "聚傷",
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_064",
+        "icon":  "assets/variables/var_064.webp",
+        "name":  "玩把大的・臻",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "連勝經濟",
+                         "棋藝經驗",
+                         "風險代價"
+                     ],
+        "desc":  "每次勝利都會額外獲得3個烏鶖幣，2棋藝經驗。但失敗會額外扣除小弈俠1點氣血。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_065",
+        "icon":  "assets/variables/var_065.webp",
+        "name":  "禍福逆轉・臻",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "現在每次勝利時不再獲得獎勵，每次失敗時額外獲得4個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_066",
+        "icon":  "assets/variables/var_066.webp",
+        "name":  "雛燕保護・粹",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "當你使用總俠階少於6及以下的弈子輸掉戰鬥時，會獲得額外7個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_067",
+        "icon":  "assets/variables/var_067.webp",
+        "name":  "汲取・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "氣血吸取",
+                         "續航吸血"
+                     ],
+        "desc":  "己方弈子們獲得27%氣血吸取。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_068",
+        "icon":  "assets/variables/var_068.webp",
+        "name":  "臨行饋贈・粹",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "陣亡掉錢",
+                         "金幣"
+                     ],
+        "desc":  "未攜帶裝備的弈子們在陣亡時有40%機率掉落2金幣。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_069",
+        "icon":  "assets/variables/var_069.webp",
+        "name":  "會心一擊・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "會心率",
+                         "裝備任務"
+                     ],
+        "desc":  "全體弈子增加18%會心率。友方弈子總計造成50次會心傷害後，獲得兩個會心初品裝備和兩個淬鋒玉。",
+        "trigger_timing":  "常駐光環 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "仙鄉宴",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_070",
+        "icon":  "assets/variables/var_070.webp",
+        "name":  "寶甲・禦陣",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "防禦加成"
+                     ],
+        "desc":  "獲得一個伏巒甲。伏巒甲：攜帶該裝備的弈子戰鬥開始時獲得額外200防禦。",
+        "trigger_timing":  "立即生效 / 戰鬥開始",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "鐵壁",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_071",
+        "icon":  "assets/variables/var_071.webp",
+        "name":  "玉佩・靈蘊",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "俠氣回復"
+                     ],
+        "desc":  "獲得一個執銳佩。執銳佩：攜帶該裝備的弈子，額外獲得6點俠氣回復。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "氣海",
+                                   "聚傷",
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_072",
+        "icon":  "assets/variables/var_072.webp",
+        "name":  "招兵買馬",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "升階獎勵"
+                     ],
+        "desc":  "當弈子升階總數達到10時，獲得一份獎勵。",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_073",
+        "icon":  "assets/variables/var_073.webp",
+        "name":  "除暴安良",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "擊敗獎勵"
+                     ],
+        "desc":  "當擊敗弈子總數達到20時，獲得一份獎勵。",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_074",
+        "icon":  "assets/variables/var_074.webp",
+        "name":  "銅牆鐵壁",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "氣血門檻"
+                     ],
+        "desc":  "當回合開始時弈子總氣血達到15000時，獲得一份獎勵。",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "山河永固",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_075",
+        "icon":  "assets/variables/var_075.webp",
+        "name":  "鋒芒畢露",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "攻擊門檻"
+                     ],
+        "desc":  "當回合開始時弈子總攻擊達到1500時，獲得一份獎勵。",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "聚傷",
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_076",
+        "icon":  "assets/variables/var_076.webp",
+        "name":  "玉墜・飲血",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "擊殺成長"
+                     ],
+        "desc":  "獲得一個隕砂環。隕砂環：攜帶該裝備的弈子，每次擊敗敵人都會永久提升5攻擊。",
+        "trigger_timing":  "立即生效 / 觸發式成長",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "血隱",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_077",
+        "icon":  "assets/variables/var_077.webp",
+        "name":  "護腕・聚氣",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "疊加攻擊"
+                     ],
+        "desc":  "獲得一個風止腕。風止腕：攜帶該裝備的弈子將會在戰鬥時每秒獲得12攻擊，最多獲得240點。",
+        "trigger_timing":  "立即生效 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "穿雲",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_078",
+        "icon":  "assets/variables/var_078.webp",
+        "name":  "護腕・疾風",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "攻擊速度"
+                     ],
+        "desc":  "獲得一個溯已腕。溯已腕：攜帶該裝備的弈子每次釋放技能後都會提升30%攻擊速度。",
+        "trigger_timing":  "立即生效 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "氣海",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_079",
+        "icon":  "assets/variables/var_079.webp",
+        "name":  "弓玨・劫財",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "打錢裝備",
+                         "會心率"
+                     ],
+        "desc":  "獲得一個滿月玦。滿月玦：攜帶該裝備的弈子每次會心傷害有10%機率掉落1個烏鶖幣，每回合可觸發一次。",
+        "trigger_timing":  "立即生效 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "穿雲",
+                                   "仙鄉宴"
+                               ]
+    },
+    {
+        "var_id":  "var_080",
+        "icon":  "assets/variables/var_080.webp",
+        "name":  "玄冠・鐵壁",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "最大氣血",
+                         "暴傷減免"
+                     ],
+        "desc":  "獲得一個流雲冠。流雲冠額外提供20%最大氣血，同時攜帶高天冠和流雲冠的弈子會額外減少60%自身受到的會心傷害。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "戍鎧",
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_081",
+        "icon":  "assets/variables/var_081.webp",
+        "name":  "玄冠・金鐘",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "最大氣血",
+                         "暴傷減免"
+                     ],
+        "desc":  "獲得一個高天冠。高天冠額外提供20%最大氣血，同時攜帶高天冠和流雲冠的弈子會額外減少60%自身受到的會心傷害。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "戍鎧",
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_082",
+        "icon":  "assets/variables/var_082.webp",
+        "name":  "勝敗皆緣",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "弈子補給"
+                     ],
+        "desc":  "獲得一個3費以下【御】定位或【戰】定位的弈子，並且獲得該弈子同道聯結（如甲士）的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "鐵壁",
+                                   "戍鎧",
+                                   "烈刀",
+                                   "血隱"
+                               ]
+    },
+    {
+        "var_id":  "var_083",
+        "icon":  "assets/variables/var_083.webp",
+        "name":  "散盡家財",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "定位轉換",
+                         "氣血吸取"
+                     ],
+        "desc":  "道主獲得強化，弈子定位禦轉成定位戰，獲得氣血吸取，可造成防禦擊碎。獲得一個道主。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "汴京行",
+                                   "鐵壁"
+                               ]
+    },
+    {
+        "var_id":  "var_084",
+        "icon":  "assets/variables/var_084.webp",
+        "name":  "生財有道",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "定位轉換",
+                         "跳後排"
+                     ],
+        "desc":  "白狼主獲得強化，定位戰轉成定位影，開戰後可直接躍向敵方後排弈子。獲得一個白狼主。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "浪淘沙",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_085",
+        "icon":  "assets/variables/var_085.webp",
+        "name":  "步戰統領",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "定位轉換",
+                         "技能替換"
+                     ],
+        "desc":  "醉拳客獲得強化，弈子定位禦轉成定位戰，技能將被替換為醉拳。獲得一個醉拳客。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "浪淘沙",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_086",
+        "icon":  "assets/variables/var_086.webp",
+        "name":  "紫氣東來",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "隨機變數",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得一個隨機紫色變數，立刻獲得5個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_087",
+        "icon":  "assets/variables/var_087.webp",
+        "name":  "玉墜・破軍",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "強化裝備",
+                         "傷害增幅"
+                     ],
+        "desc":  "獲得一個庚明環。庚明環：對抗所有弈子都會獲得48%傷害增幅。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_088",
+        "icon":  "assets/variables/var_088.webp",
+        "name":  "形醉意醒",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "隨機箱"
+                     ],
+        "desc":  "獲得一個前塵舊物隨機箱。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_089",
+        "icon":  "assets/variables/var_089.webp",
+        "name":  "中流砥柱",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "利息轉戰力",
+                         "永久氣血"
+                     ],
+        "desc":  "每獲得1利息會永久提升友方弈子25氣血。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_090",
+        "icon":  "assets/variables/var_090.webp",
+        "name":  "群英薈萃",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "裝備數量加成",
+                         "面板加成"
+                     ],
+        "desc":  "穿戴裝備的弈子會按照穿戴數量提升270氣血和27攻擊。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "風雲際會"
+                               ]
+    },
+    {
+        "var_id":  "var_091",
+        "icon":  "assets/variables/var_091.webp",
+        "name":  "神兵現世",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "勝敗收益",
+                         "烏鶖幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "與小弈俠的戰鬥中，若獲勝則獲得2個烏鶖幣，失敗則獲得3棋藝經驗。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_092",
+        "icon":  "assets/variables/var_092.webp",
+        "name":  "富甲一方",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "存錢爆卡",
+                         "五費弈子",
+                         "四費弈子"
+                     ],
+        "desc":  "當回合開始時，若烏鶖幣數大於60，則獲得三個隨機的五費弈子和三個隨機的四費弈子（僅一次）。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_093",
+        "icon":  "assets/variables/var_093.webp",
+        "name":  "全副武裝",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "利息上限",
+                         "延遲爆金"
+                     ],
+        "desc":  "本局利息提升至6，當獲得的利息總數大於30時，獲得20個烏鶖幣。",
+        "trigger_timing":  "常駐規則 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_094",
+        "icon":  "assets/variables/var_094.webp",
+        "name":  "連戰連捷",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "擊殺疊層",
+                         "攻擊速度"
+                     ],
+        "desc":  "友方穿雲弈子獲得5%攻擊速度和5%攻擊。每參與一次擊敗還會額外永久獲得1%攻擊速度和1%攻擊。最多可獲得20次。",
+        "trigger_timing":  "常駐光環 / 觸發式成長",
+        "best_for_synergies":  [
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_095",
+        "icon":  "assets/variables/var_095.webp",
+        "name":  "雙重秘術",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "雙重施法"
+                     ],
+        "desc":  "友方聚傷弈子可以進行2次技能釋放，第二次技能造成50%傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "聚傷"
+                               ]
+    },
+    {
+        "var_id":  "var_096",
+        "icon":  "assets/variables/var_096.webp",
+        "name":  "內力激盪",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "攻擊速度",
+                         "耗氣提速"
+                     ],
+        "desc":  "友方氣海弈子每消耗30點俠氣，就會獲得15%攻擊速度。本回合戰鬥結束前持續生效。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "氣海"
+                               ]
+    },
+    {
+        "var_id":  "var_097",
+        "icon":  "assets/variables/var_097.webp",
+        "name":  "兼濟天下",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "全排雙效"
+                     ],
+        "desc":  "奇謀連結啟動後，二三排的弈子同時獲得兩種效果，且所有效果提升50%。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_098",
+        "icon":  "assets/variables/var_098.webp",
+        "name":  "天道殺機",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "三費陣容",
+                         "面板加成"
+                     ],
+        "desc":  "每上陣一個三費弈子都會提升所有弈子4%攻擊和160氣血。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_099",
+        "icon":  "assets/variables/var_099.webp",
+        "name":  "貪狼噬月",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "三費弈子",
+                         "弈子補給"
+                     ],
+        "desc":  "獲得4個三費弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_100",
+        "icon":  "assets/variables/var_100.webp",
+        "name":  "銷鋒鏑",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "獻祭裝備",
+                         "全隊面板"
+                     ],
+        "desc":  "立刻以及每個階段開始，從裝備欄中隨機永久失去一件成品裝備，友方弈子獲得所有失去裝備的40%基礎屬性",
+        "trigger_timing":  "階段開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_101",
+        "icon":  "assets/variables/var_101.webp",
+        "name":  "同門利助",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "偵查對手",
+                         "傷害增幅"
+                     ],
+        "desc":  "你可以看到下一個對手。如果你擁有任何一個和對手相同的弈子，則會讓友方弈子提升15%傷害；若擁有兩個，則可讓友方弈子提升55%傷害。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_102",
+        "icon":  "assets/variables/var_102.webp",
+        "name":  "力拔山兮",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "受擊回血",
+                         "治療反傷"
+                     ],
+        "desc":  "友方甲士弈子每被普攻10次，回復8%最大氣血。甲士弈子接受治療時會使得鄰格敵人受到50%治療量的傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_103",
+        "icon":  "assets/variables/var_103.webp",
+        "name":  "峻貨郎大甩賣",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "免費白嫖",
+                         "商店規則"
+                     ],
+        "desc":  "每回合開始時的商店刷新，會隨機使某個弈子的售價為0。偶爾會在商店裡刷到矩子的信件（10級後不再刷到）。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_104",
+        "icon":  "assets/variables/var_104.webp",
+        "name":  "天工開物・火",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "天工系列",
+                         "攻擊加成",
+                         "燃燒"
+                     ],
+        "desc":  "獲得【天工開物・火】，攜帶者提升70%攻擊，且普通攻擊和技能傷害會附加燃燒效果。集齊三個【天工系列】變數，獲得道具【天工開物・極】。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_105",
+        "icon":  "assets/variables/var_105.webp",
+        "name":  "天工開物・毒",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "天工系列",
+                         "攻擊速度",
+                         "中毒"
+                     ],
+        "desc":  "獲得【天工開物・毒】，攜帶者提升50%攻擊速度，且普通攻擊和技能傷害會附加中毒效果。集齊三個【天工系列】變數，獲得道具【天工開物・極】。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_106",
+        "icon":  "assets/variables/var_106.webp",
+        "name":  "天工開物・水",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "天工系列",
+                         "氣血吸取",
+                         "遲緩"
+                     ],
+        "desc":  "獲得【天工開物・水】，攜帶者提升60%氣血吸取，且普通攻擊和技能傷害會附加遲緩效果。集齊三個【天工系列】變數，獲得道具【天工開物・極】。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_107",
+        "icon":  "assets/variables/var_107.webp",
+        "name":  "絕境反擊",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "防禦加成",
+                         "殘血反制"
+                     ],
+        "desc":  "友方弈子獲得20防禦。在氣血降至50%以下時，獲得防禦提升至120，持續至戰鬥結束。",
+        "trigger_timing":  "常駐光環 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_108",
+        "icon":  "assets/variables/var_108.webp",
+        "name":  "藥毒同源",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "持續回復",
+                         "治療反傷"
+                     ],
+        "desc":  "友方弈子受到治療時，對鄰格敵方造成相當於治療值50%的傷害。友方弈子每5秒回復4%最大氣血。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "血隱",
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_109",
+        "icon":  "assets/variables/var_109.webp",
+        "name":  "氣勢如虹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "逐回合疊攻",
+                         "攻擊加成"
+                     ],
+        "desc":  "友方弈子提升5%攻擊，弈子們初始擁有1層此效果，每回合增加一層，最多可疊加至6層。",
+        "trigger_timing":  "每回合 / 常駐成長",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_110",
+        "icon":  "assets/variables/var_110.webp",
+        "name":  "並蒂雙生",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "雙子同陣",
+                         "護盾",
+                         "追三複製"
+                     ],
+        "desc":  "上陣相同弈子時，若處於前兩排，提升2000氣血；若處於後兩排，提升160攻擊。其中一個弈子被擊敗時，另一個弈子獲得持續12秒的40%氣血護盾。弈子升到三階時，獲得該弈子的1個兩階。",
+        "trigger_timing":  "常駐光環 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_111",
+        "icon":  "assets/variables/var_111.webp",
+        "name":  "五音啟太平",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "蹊蹺道具",
+                         "屬性賦予"
+                     ],
+        "desc":  "每回合會隨機獲得一個蹊蹺，蹊蹺將賦予弈子增益屬性。每個弈子最多使用5個蹊蹺。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_112",
+        "icon":  "assets/variables/var_112.webp",
+        "name":  "專業輸出・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "後排強化",
+                         "站位條件"
+                     ],
+        "desc":  "戰鬥開始時，後排弈子氣血降至80%，會獲得32%的傷害增幅。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "穿雲",
+                                   "飛芒",
+                                   "氣海",
+                                   "聚傷"
+                               ]
+    },
+    {
+        "var_id":  "var_113",
+        "icon":  "assets/variables/var_113.webp",
+        "name":  "守望相助・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "防禦光環",
+                         "站位聯動"
+                     ],
+        "desc":  "戰鬥開始時，友方弈子為鄰格友方弈子提供22防禦。此效果可疊加。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_114",
+        "icon":  "assets/variables/var_114.webp",
+        "name":  "振奮人心・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "擊敗回血",
+                         "續航治療"
+                     ],
+        "desc":  "當敵方弈子被擊敗時，距離最近的友方弈子回復1400氣血。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_115",
+        "icon":  "assets/variables/var_115.webp",
+        "name":  "刀刀見血",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "會心率",
+                         "會心傷害"
+                     ],
+        "desc":  "友方弈子獲得16%會心率和35%會心傷害。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "仙鄉宴",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_116",
+        "icon":  "assets/variables/var_116.webp",
+        "name":  "摧枯拉朽",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "普攻爆發",
+                         "週期增傷"
+                     ],
+        "desc":  "友方弈子第5次普通攻擊會造成300%攻擊的額外傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "穿雲",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_117",
+        "icon":  "assets/variables/var_117.webp",
+        "name":  "宗師風範",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "每回合經驗",
+                         "五費強化"
+                     ],
+        "desc":  "每次小弈俠戰鬥回合開始時，獲得2棋藝經驗。5費友方弈子獲得12%氣血和12%攻擊速度。",
+        "trigger_timing":  "每回合 / 常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_118",
+        "icon":  "assets/variables/var_118.webp",
+        "name":  "同仇敵愾",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "陣亡遺澤",
+                         "聯結聯動"
+                     ],
+        "desc":  "每當一名友方弈子被擊敗，至少與其共享一個聯結的友方弈子會提升5%攻擊、12防禦。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_119",
+        "icon":  "assets/variables/var_119.webp",
+        "name":  "疾風驟雨",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "攻擊速度",
+                         "隨時間提速"
+                     ],
+        "desc":  "戰鬥開始後每3秒，友方弈子提升8%攻擊速度。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "穿雲",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_120",
+        "icon":  "assets/variables/var_120.webp",
+        "name":  "戰意激增",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "永久疊攻",
+                         "低費追三"
+                     ],
+        "desc":  "友方弈子提升5%攻擊。每場對戰結束後，該增益提升1%。1費弈子獲得雙倍。",
+        "trigger_timing":  "常駐成長",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_121",
+        "icon":  "assets/variables/var_121.webp",
+        "name":  "借力使力・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "受擊反傷",
+                         "前排輸出"
+                     ],
+        "desc":  "友方弈子每受到4次傷害，會對附近的敵方弈子造成35%攻擊的傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "鐵壁",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_122",
+        "icon":  "assets/variables/var_122.webp",
+        "name":  "一腔孤勇・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "護盾保護",
+                         "孤立站位"
+                     ],
+        "desc":  "戰鬥開始時，鄰格內無其他友方的弈子獲得相當於其40%最大氣血的護盾值，持續10秒。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "戍鎧",
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_123",
+        "icon":  "assets/variables/var_123.webp",
+        "name":  "宗師庇護",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "五費弈子",
+                         "傷害減免"
+                     ],
+        "desc":  "獲得2個非禦定位的5費弈子。若上陣5費弈子，則1至4費友方弈子獲得10%傷害減免。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_124",
+        "icon":  "assets/variables/var_124.webp",
+        "name":  "手下敗將",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "每回合白嫖",
+                         "擊殺獲卡"
+                     ],
+        "desc":  "每回合，獲得在上一回合中第一個擊敗的1階弈子。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_125",
+        "icon":  "assets/variables/var_125.webp",
+        "name":  "威壓之陣",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "全體暈眩",
+                         "團戰控制"
+                     ],
+        "desc":  "戰鬥開始8秒後，暈眩所有敵方弈子1.5秒。將在20秒、32秒、44秒重複觸發一次。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_126",
+        "icon":  "assets/variables/var_126.webp",
+        "name":  "後起之秀・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "延遲爆發"
+                     ],
+        "desc":  "戰鬥開始8秒後，友方弈子獲得43%傷害增幅。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_127",
+        "icon":  "assets/variables/var_127.webp",
+        "name":  "如虎添翼・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "攻擊速度",
+                         "防禦加成",
+                         "站位條件"
+                     ],
+        "desc":  "戰鬥開始時，單獨相鄰的兩個弈子獲得15%攻擊速度和50點防禦。",
+        "trigger_timing":  "戰鬥開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_128",
+        "icon":  "assets/variables/var_128.webp",
+        "name":  "身經百戰",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "防禦加成",
+                         "升人口成長"
+                     ],
+        "desc":  "友方弈子獲得40點防禦，每次提升棋藝等級會再提升5點防禦。",
+        "trigger_timing":  "常駐成長",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_129",
+        "icon":  "assets/variables/var_129.webp",
+        "name":  "百家之長・粹",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "多聯結"
+                     ],
+        "desc":  "每擁有一個非唯一聯結，友方弈子會獲得6.5%傷害增幅。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_130",
+        "icon":  "assets/variables/var_130.webp",
+        "name":  "醍醐灌頂",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "棋藝經驗"
+                     ],
+        "desc":  "立即獲得7棋藝經驗，接下來的3個回合開始，每回合獲得7棋藝經驗。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_131",
+        "icon":  "assets/variables/var_131.webp",
+        "name":  "繳交壓祟錢",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "存錢投資",
+                         "延遲爆金"
+                     ],
+        "desc":  "失去所有烏鶖幣。在4輪對戰回合後，獲得失去的烏鶖幣以及額外60個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_132",
+        "icon":  "assets/variables/var_132.webp",
+        "name":  "添人添財",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "複製器",
+                         "復影硯",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得2個復影硯・簡和5個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_133",
+        "icon":  "assets/variables/var_133.webp",
+        "name":  "揮金如土",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "零利息體系",
+                         "每回合金幣"
+                     ],
+        "desc":  "本局不再獲得利息，但會在每個對戰回合開始時獲得3個烏鶖幣。立即獲得3個烏鶖幣。",
+        "trigger_timing":  "常駐規則 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_134",
+        "icon":  "assets/variables/var_134.webp",
+        "name":  "招賢納士",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "復影硯・彩"
+                     ],
+        "desc":  "獲得8次商店免費重置。在4-5回合和6-2回合，獲得一個復影硯・彩。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_135",
+        "icon":  "assets/variables/var_135.webp",
+        "name":  "千金買骨",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "四費兩星",
+                         "烏鶖幣"
+                     ],
+        "desc":  "購買的下一個4費弈子將直接升到兩階。立即獲得5個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_136",
+        "icon":  "assets/variables/var_136.webp",
+        "name":  "空空如也",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "每回合經驗",
+                         "空備戰席"
+                     ],
+        "desc":  "如果在一個對戰回合結束時，待上陣區域沒有任何弈子，獲得4棋藝經驗。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_137",
+        "icon":  "assets/variables/var_137.webp",
+        "name":  "啥都來點",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "綜合補給",
+                         "烏鶖幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "獲得7個烏鶖幣、1個兩階1費弈子、1個2費弈子、2個3費弈子、1棋藝經驗和1次商店免費重置。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_138",
+        "icon":  "assets/variables/var_138.webp",
+        "name":  "這把不算・粹",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "隨機代面",
+                         "刷牌經濟",
+                         "轉陣重洗"
+                     ],
+        "desc":  "出售棋盤和待上陣區域上的所有弈子，獲得2個隨機代面和11商店免費重置。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_139",
+        "icon":  "assets/variables/var_139.webp",
+        "name":  "高人相助・粹",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "五費弈子",
+                         "初品裝備"
+                     ],
+        "desc":  "獲得2個隨機5費弈子和2件隨機初品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_140",
+        "icon":  "assets/variables/var_140.webp",
+        "name":  "厚積薄發",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "8級爆發"
+                     ],
+        "desc":  "棋藝等級到達8級時，獲得24次商店免費刷新。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_141",
+        "icon":  "assets/variables/var_141.webp",
+        "name":  "穩紮穩打",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "刷牌經濟",
+                         "階段收益"
+                     ],
+        "desc":  "立即及每個階段開始時，獲得4棋藝經驗和2次商店免費重置。",
+        "trigger_timing":  "立即生效 / 階段開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_142",
+        "icon":  "assets/variables/var_142.webp",
+        "name":  "天降橫財・粹",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "即時金幣",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得21個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_143",
+        "icon":  "assets/variables/var_143.webp",
+        "name":  "精銳齊出",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "三費弈子"
+                     ],
+        "desc":  "獲得1個3費除【禦】定位外弈子，以及一個與其同道聯結相同（如甲士）的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_144",
+        "icon":  "assets/variables/var_144.webp",
+        "name":  "滿載而歸",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "初品裝備",
+                         "淬鋒玉",
+                         "重局印"
+                     ],
+        "desc":  "獲得2件隨機初品裝備以及1個淬鋒玉、4個烏鶖幣和1個重局印。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_145",
+        "icon":  "assets/variables/var_145.webp",
+        "name":  "步步高升",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口獎勵",
+                         "高費兩星",
+                         "成品裝備"
+                     ],
+        "desc":  "棋藝等級到達7級，獲得一個隨機成品裝備。棋藝等級到達9級，獲得1個兩階5費弈子。立刻獲得1個兩階2費弈子。",
+        "trigger_timing":  "立即生效 / 等級里程碑",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_146",
+        "icon":  "assets/variables/var_146.webp",
+        "name":  "重金求將",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子補給",
+                         "高價值"
+                     ],
+        "desc":  "獲得價值12個烏鶖幣的隨機弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_147",
+        "icon":  "assets/variables/var_147.webp",
+        "name":  "敗亦不餒",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "商店免費重置"
+                     ],
+        "desc":  "輸掉戰鬥之後，獲得2個烏鶖幣和1次商店免費重置。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_148",
+        "icon":  "assets/variables/var_148.webp",
+        "name":  "氣勁外放",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "週期護盾",
+                         "破盾傷害"
+                     ],
+        "desc":  "友方戍鎧弈子每4秒獲得5%氣血護盾，每次護盾破碎時對鄰格造成5%最大氣血的傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_149",
+        "icon":  "assets/variables/var_149.webp",
+        "name":  "破而後立",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "陣亡疊層",
+                         "氣血吸取"
+                     ],
+        "desc":  "友方烈刀弈子每次被擊敗都會獲得永久5攻擊和200氣血，每個弈子最多獲得5次。疊滿後會獲得20%氣血吸取。",
+        "trigger_timing":  "常駐成長",
+        "best_for_synergies":  [
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_150",
+        "icon":  "assets/variables/var_150.webp",
+        "name":  "嗜血狂攻",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "吸血轉傷",
+                         "擊敗回血"
+                     ],
+        "desc":  "友方血隱弈子不再能獲得氣血吸取的治療，轉而將治療量轉變為額外傷害。擊敗敵方時，參與擊敗的所有血隱弈子獲得15%最大氣血治療。",
+        "trigger_timing":  "常駐強化 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "血隱"
+                               ]
+    },
+    {
+        "var_id":  "var_151",
+        "icon":  "assets/variables/var_151.webp",
+        "name":  "劍氣縱橫",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "會心濺射"
+                     ],
+        "desc":  "友方暗行弈子普通攻擊造成會心傷害時，會對鄰格一個敵人造成本次傷害80%的傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_152",
+        "icon":  "assets/variables/var_152.webp",
+        "name":  "追風奪命",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "斬殺",
+                         "速勝經濟"
+                     ],
+        "desc":  "友方飛芒弈子會處決低於10%氣血的敵人，並且20秒內完成戰鬥可獲得2個烏鶖幣。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒"
+                               ]
+    },
+    {
+        "var_id":  "var_153",
+        "icon":  "assets/variables/var_153.webp",
+        "name":  "春風得意",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "士氣經濟",
+                         "弈子補給"
+                     ],
+        "desc":  "邊關月：達到2連勝及以上時，額外獲得一定士氣，每當獲得10點士氣值，都會獲得2個烏鶖幣。獲得迷驛舟。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "邊關月"
+                               ]
+    },
+    {
+        "var_id":  "var_154",
+        "icon":  "assets/variables/var_154.webp",
+        "name":  "薪盡火傳",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "召喚物自爆",
+                         "弈子補給"
+                     ],
+        "desc":  "千機並驅：機關造物被擊敗時會對鄰格敵人造成20%最大氣血傷害。獲得蒼。",
+        "trigger_timing":  "立即生效 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "千機並驅"
+                               ]
+    },
+    {
+        "var_id":  "var_155",
+        "icon":  "assets/variables/var_155.webp",
+        "name":  "飛輪效應",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "棘輪加速",
+                         "弈子補給"
+                     ],
+        "desc":  "天工造物：每回合獲得的棘輪數量加1。獲得鐵心蜈。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "天工造物"
+                               ]
+    },
+    {
+        "var_id":  "var_156",
+        "icon":  "assets/variables/var_156.webp",
+        "name":  "千錘百煉",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "改造增幅",
+                         "弈子補給"
+                     ],
+        "desc":  "易體：每個低階強化提供額外2%氣血、防禦、攻擊屬性，每個高階強化則額外提供7%。獲得司南劍客。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "易體"
+                               ]
+    },
+    {
+        "var_id":  "var_157",
+        "icon":  "assets/variables/var_157.webp",
+        "name":  "愈戰愈勇",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "永久氣血",
+                         "生命普攻"
+                     ],
+        "desc":  "友方鐵壁弈子每次參與擊敗都會永久增加50最大氣血。鐵壁普攻附帶5%最大氣血傷害。",
+        "trigger_timing":  "常駐成長 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "鐵壁"
+                               ]
+    },
+    {
+        "var_id":  "var_158",
+        "icon":  "assets/variables/var_158.webp",
+        "name":  "梨花歸客",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "每回合獲卡",
+                         "弈子補給"
+                     ],
+        "desc":  "仙鄉宴：仙鄉宴聯結啟用後，每回合開始自動獲得1個隨機費用的仙鄉宴弈子。獲得袁金剛和賀然。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "仙鄉宴"
+                               ]
+    },
+    {
+        "var_id":  "var_159",
+        "icon":  "assets/variables/var_159.webp",
+        "name":  "金蟬脫殼",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "歡愉加速",
+                         "復生強化"
+                     ],
+        "desc":  "滅世之歡：弈子被擊敗獲得的歡愉點數額外增加1，復生的滅世之歡弈子與召喚的弈子屬性提升20%。獲得舞馬人和寄棺主。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "滅世之歡"
+                               ]
+    },
+    {
+        "var_id":  "var_160",
+        "icon":  "assets/variables/var_160.webp",
+        "name":  "封椿北望",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "收復產錢",
+                         "弈子補給"
+                     ],
+        "desc":  "山河永固：獲得已收復格子數量的烏鶖幣，每收復一個新格子可以在小弈俠對戰結束後獲得1個烏鶖幣。獲得小十七和皮影師。",
+        "trigger_timing":  "立即生效 / 觸發式",
+        "best_for_synergies":  [
+                                   "山河永固"
+                               ]
+    },
+    {
+        "var_id":  "var_161",
+        "icon":  "assets/variables/var_161.webp",
+        "name":  "故土相依",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "傷害減免",
+                         "小弈俠血量"
+                     ],
+        "desc":  "汴京行弈子獲得5%傷害減免。並且小弈俠獲得20點最大氣血。獲得河伯。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "汴京行"
+                               ]
+    },
+    {
+        "var_id":  "var_162",
+        "icon":  "assets/variables/var_162.webp",
+        "name":  "互相幫扶",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "疊層上限",
+                         "傷害增幅"
+                     ],
+        "desc":  "浪淘沙弈子獲得5%傷害增幅，浪淘沙的疊層上限提高至15層。獲得白狼主和無顏。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_163",
+        "icon":  "assets/variables/var_163.webp",
+        "name":  "雙雄會",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "聯結專屬",
+                         "雙魁首",
+                         "弈子補給"
+                     ],
+        "desc":  "風雲際會：可使用魁星子額外選擇一個魁首。獲得段存義和衛陵鴉。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "風雲際會"
+                               ]
+    },
+    {
+        "var_id":  "var_164",
+        "icon":  "assets/variables/var_164.webp",
+        "name":  "宗師・暗影",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個暗行的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "暗行"
+                               ]
+    },
+    {
+        "var_id":  "var_165",
+        "icon":  "assets/variables/var_165.webp",
+        "name":  "宗師・神射",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個飛芒的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "飛芒"
+                               ]
+    },
+    {
+        "var_id":  "var_166",
+        "icon":  "assets/variables/var_166.webp",
+        "name":  "宗師・神射粹",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個穿雲的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_167",
+        "icon":  "assets/variables/var_167.webp",
+        "name":  "宗師・奇門",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個聚傷的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "聚傷"
+                               ]
+    },
+    {
+        "var_id":  "var_168",
+        "icon":  "assets/variables/var_168.webp",
+        "name":  "宗師・靈陣",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個氣海的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "氣海"
+                               ]
+    },
+    {
+        "var_id":  "var_169",
+        "icon":  "assets/variables/var_169.webp",
+        "name":  "宗師・醫者",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個奇謀的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "奇謀"
+                               ]
+    },
+    {
+        "var_id":  "var_170",
+        "icon":  "assets/variables/var_170.webp",
+        "name":  "窮奇術",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個易體的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "易體"
+                               ]
+    },
+    {
+        "var_id":  "var_171",
+        "icon":  "assets/variables/var_171.webp",
+        "name":  "宗師・堅盾",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個鐵壁的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "鐵壁"
+                               ]
+    },
+    {
+        "var_id":  "var_172",
+        "icon":  "assets/variables/var_172.webp",
+        "name":  "宗師・堅盾粹",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個甲士的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_173",
+        "icon":  "assets/variables/var_173.webp",
+        "name":  "宗師・堅盾臻",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個戍鎧的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_174",
+        "icon":  "assets/variables/var_174.webp",
+        "name":  "宗師・先鋒",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個烈刀的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_175",
+        "icon":  "assets/variables/var_175.webp",
+        "name":  "宗師・先鋒粹",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個血隱的代面，和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "血隱"
+                               ]
+    },
+    {
+        "var_id":  "var_176",
+        "icon":  "assets/variables/var_176.webp",
+        "name":  "朔風",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個山河永固的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "山河永固"
+                               ]
+    },
+    {
+        "var_id":  "var_177",
+        "icon":  "assets/variables/var_177.webp",
+        "name":  "汴京舊夢",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個汴京行的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "汴京行"
+                               ]
+    },
+    {
+        "var_id":  "var_178",
+        "icon":  "assets/variables/var_178.webp",
+        "name":  "市井暗流",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個浪淘沙的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_179",
+        "icon":  "assets/variables/var_179.webp",
+        "name":  "武林同道",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個風雲際會的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "風雲際會"
+                               ]
+    },
+    {
+        "var_id":  "var_180",
+        "icon":  "assets/variables/var_180.webp",
+        "name":  "月圓",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個邊關月的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "邊關月"
+                               ]
+    },
+    {
+        "var_id":  "var_181",
+        "icon":  "assets/variables/var_181.webp",
+        "name":  "山間墨",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個千機並驅的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "千機並驅"
+                               ]
+    },
+    {
+        "var_id":  "var_182",
+        "icon":  "assets/variables/var_182.webp",
+        "name":  "書山有路",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "買經驗獎勵"
+                     ],
+        "desc":  "購買40小弈俠棋藝經驗後，獲得一個代面隨機箱，至多可獲得兩次。",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_183",
+        "icon":  "assets/variables/var_183.webp",
+        "name":  "長老快開門",
+        "rarity":  "紫",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "擊殺產經驗",
+                         "擊殺產錢"
+                     ],
+        "desc":  "選擇變數後的3個回合，每個被擊敗的敵方弈子將提供1點棋藝經驗和2個烏鶖幣。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_184",
+        "icon":  "assets/variables/var_184.webp",
+        "name":  "身分靠自己",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "聯結+2",
+                         "轉職"
+                     ],
+        "desc":  "隨機獲得2個任意連結的計數。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_185",
+        "icon":  "assets/variables/var_185.webp",
+        "name":  "仙蹤",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面"
+                     ],
+        "desc":  "獲得一個仙鄉宴的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "仙鄉宴"
+                               ]
+    },
+    {
+        "var_id":  "var_186",
+        "icon":  "assets/variables/var_186.webp",
+        "name":  "細水長流",
+        "rarity":  "紫",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "回復鎖血",
+                         "每秒回血"
+                     ],
+        "desc":  "每回合小弈俠回復2點氣血。友方弈子每秒獲得2%最大氣血回復。",
+        "trigger_timing":  "每回合 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_187",
+        "icon":  "assets/variables/var_187.webp",
+        "name":  "酒醉的拳拳",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "攻擊速度",
+                         "狂瀾酒罈"
+                     ],
+        "desc":  "獲得前塵舊物：狂瀾的酒罈。裝備的弈子進入醉酒狀態，攻擊速度增加40%，普攻機率降低20%傷害或增加200%傷害。",
+        "trigger_timing":  "立即生效 / 常駐強化",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "烈刀",
+                                   "仙鄉宴"
+                               ]
+    },
+    {
+        "var_id":  "var_188",
+        "icon":  "assets/variables/var_188.webp",
+        "name":  "墨門半成品",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "實驗裝備",
+                         "高風險高回報"
+                     ],
+        "desc":  "隨機獲得一件墨門弟子發明的實驗性裝備，很強但副作用都不小喔。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_189",
+        "icon":  "assets/variables/var_189.webp",
+        "name":  "六合之印",
+        "rarity":  "紫",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "隨機代面",
+                         "多聯結"
+                     ],
+        "desc":  "小弈俠啟動6個不重複、非唯一連結並且對戰3個回合後，獲得3個隨機代面。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_190",
+        "icon":  "assets/variables/var_190.webp",
+        "name":  "鐵子來請客",
+        "rarity":  "紫",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "即時金幣",
+                         "烏鶖幣"
+                     ],
+        "desc":  "自身獲得30個烏鶖幣，但是本著仗義疏財的作風，其他所有小弈俠會獲得5個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_191",
+        "icon":  "assets/variables/var_191.webp",
+        "name":  "後發制人",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "裝備補給",
+                         "延遲加攻"
+                     ],
+        "desc":  "獲得一件隨機【禦】定位的裝備。在戰鬥開始8秒後，友方弈子會提升12%攻擊。",
+        "trigger_timing":  "立即生效 / 戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_192",
+        "icon":  "assets/variables/var_192.webp",
+        "name":  "集大成者",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "傷害增幅",
+                         "防禦加成",
+                         "多聯結"
+                     ],
+        "desc":  "每擁有一個非唯一聯結，友方會獲得4%傷害增幅和12點防禦。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_193",
+        "icon":  "assets/variables/var_193.webp",
+        "name":  "衰兵必勝",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "賣血轉戰力",
+                         "最大氣血",
+                         "攻擊速度"
+                     ],
+        "desc":  "每損失1點小弈俠氣血，你的出戰弈子獲得15點最大氣血和0.3%攻擊速度。",
+        "trigger_timing":  "常駐成長",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_194",
+        "icon":  "assets/variables/var_194.webp",
+        "name":  "氣血充盈",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "面板加成",
+                         "最大氣血"
+                     ],
+        "desc":  "友方弈子獲得1000氣血和20%最大氣血。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "山河永固",
+                                   "甲士"
+                               ]
+    },
+    {
+        "var_id":  "var_195",
+        "icon":  "assets/variables/var_195.webp",
+        "name":  "刀刀見血・粹",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "會心率",
+                         "會心傷害"
+                     ],
+        "desc":  "友方弈子獲得25%會心率和60%會心傷害。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "暗行",
+                                   "仙鄉宴",
+                                   "穿雲"
+                               ]
+    },
+    {
+        "var_id":  "var_196",
+        "icon":  "assets/variables/var_196.webp",
+        "name":  "戰意沸騰",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "隨時間疊攻",
+                         "無視防禦"
+                     ],
+        "desc":  "戰鬥開始時，友方弈子每秒提升2.5%攻擊，最多疊加10層。在最大層數時，普通攻擊額外造成無視防禦的12%攻擊傷害。",
+        "trigger_timing":  "戰鬥中觸發",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "穿雲",
+                                   "烈刀"
+                               ]
+    },
+    {
+        "var_id":  "var_197",
+        "icon":  "assets/variables/var_197.webp",
+        "name":  "吉星高照",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "商店免費重置"
+                     ],
+        "desc":  "每次重置商店時，都有50%機率獲得1次商店免費重置。",
+        "trigger_timing":  "觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_198",
+        "icon":  "assets/variables/var_198.webp",
+        "name":  "登高望遠",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口獎勵",
+                         "刷牌經濟"
+                     ],
+        "desc":  "升級時，獲得目前棋藝等級數加1的商店免費重置。立刻獲得2個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 升人口觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_199",
+        "icon":  "assets/variables/var_199.webp",
+        "name":  "羽化登仙",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "極速10人口",
+                         "商店免費重置",
+                         "棋藝經驗"
+                     ],
+        "desc":  "達到9級時，立刻升至10級並獲得8次商店免費重置。立刻獲得6棋藝經驗。",
+        "trigger_timing":  "立即生效 / 等級里程碑",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_200",
+        "icon":  "assets/variables/var_200.webp",
+        "name":  "豪擲千金",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "存錢刷牌",
+                         "烏鶖幣",
+                         "商店免費重置"
+                     ],
+        "desc":  "回合結束時，若擁有30個以上烏鶖幣，每擁有10個烏鶖幣就會獲得1次商店免費重置（最多60個烏鶖幣）。立刻獲得26個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_201",
+        "icon":  "assets/variables/var_201.webp",
+        "name":  "潛心修煉",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "零利息體系",
+                         "每回合經驗",
+                         "升人口"
+                     ],
+        "desc":  "本局不再獲得利息，且在後續回合開始時，獲得4棋藝經驗。立刻獲得13個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_202",
+        "icon":  "assets/variables/var_202.webp",
+        "name":  "錢可通神",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "利息上限",
+                         "即時金幣"
+                     ],
+        "desc":  "最大利息提升至7個烏鶖幣。立刻獲得25個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 常駐規則",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_203",
+        "icon":  "assets/variables/var_203.webp",
+        "name":  "求賢若渴",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "復影硯・彩",
+                         "刷牌經濟"
+                     ],
+        "desc":  "獲得1個復影硯・彩、18次商店免費重置和3個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_204",
+        "icon":  "assets/variables/var_204.webp",
+        "name":  "名師指路",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "棋藝經驗"
+                     ],
+        "desc":  "購買棋藝經驗的時候，額外獲得2棋藝經驗。立刻獲得10棋藝經驗。",
+        "trigger_timing":  "立即生效 / 常駐規則",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_205",
+        "icon":  "assets/variables/var_205.webp",
+        "name":  "日進斗金",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "每回合金幣",
+                         "穩定經濟"
+                     ],
+        "desc":  "立刻並在後續每回合獲得7個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_206",
+        "icon":  "assets/variables/var_206.webp",
+        "name":  "天工開物",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "週期裝備"
+                     ],
+        "desc":  "立刻及後續每8個對戰回合後獲得1個前塵舊物箱。",
+        "trigger_timing":  "立即生效 / 週期觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_207",
+        "icon":  "assets/variables/var_207.webp",
+        "name":  "高朋滿座",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口獎勵",
+                         "兩階弈子"
+                     ],
+        "desc":  "每次升級時獲得1個兩階弈子和1個烏鶖幣。這個弈子的費用是棋藝等級減4。",
+        "trigger_timing":  "升人口觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_208",
+        "icon":  "assets/variables/var_208.webp",
+        "name":  "天賜良機",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "高價值隨機",
+                         "綜合獎勵"
+                     ],
+        "desc":  "獲得1個高價值的隨機獎勵。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_209",
+        "icon":  "assets/variables/var_209.webp",
+        "name":  "神兵寶庫",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "初品裝備",
+                         "連供裝備"
+                     ],
+        "desc":  "立刻及接下來的5個回合開始時，獲得1個隨機初品裝備。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_210",
+        "icon":  "assets/variables/var_210.webp",
+        "name":  "市井奇人",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "低費追三",
+                         "三階1費",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得1個隨機三階1費弈子以及8個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_211",
+        "icon":  "assets/variables/var_211.webp",
+        "name":  "門庭若市",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "每回合免費刷新"
+                     ],
+        "desc":  "立刻獲得16次商店免費重置，並在後續每回合獲得3次商店免費刷新。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_212",
+        "icon":  "assets/variables/var_212.webp",
+        "name":  "絕境神兵",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "低血保底"
+                     ],
+        "desc":  "獲得1個隨機前塵舊物。當小弈俠氣血降至40時，再獲得1個隨機前塵舊物。",
+        "trigger_timing":  "立即生效 / 觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_213",
+        "icon":  "assets/variables/var_213.webp",
+        "name":  "江海無浪",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "高人口助陣",
+                         "斬殺",
+                         "奇遇"
+                     ],
+        "desc":  "小弈俠棋藝等級達到9級時觸發，可上陣人數達到9時，江無浪前來助陣。當可上陣人數達到10及以上時，江無浪劍氣範圍擴大且傷害提升，並附帶斬殺效果。",
+        "trigger_timing":  "等級里程碑",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_214",
+        "icon":  "assets/variables/var_214.webp",
+        "name":  "遺刀故人",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "奇遇",
+                         "連敗經濟",
+                         "小弈俠護盾"
+                     ],
+        "desc":  "對戰回合失敗時額外獲得5個烏鶖幣。當小弈俠氣血低於40時，友方弈子獲得0-300的額外傷害浮動。每次對戰回合勝利時，小弈俠獲得3點護盾。",
+        "trigger_timing":  "每回合 / 觸發式",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_215",
+        "icon":  "assets/variables/var_215.webp",
+        "name":  "搖紅之佑",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "回復鎖血",
+                         "免死一次",
+                         "全屬性光環"
+                     ],
+        "desc":  "選擇棋局變數後生效，當小弈俠氣血為0時，免疫一次死亡。立即獲得50個烏鶖幣，並且在隨後的所有回合裡，所有弈子獲得10%的氣血、防禦、攻擊、傷害增幅和傷害減免。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_216",
+        "icon":  "assets/variables/var_216.webp",
+        "name":  "趙大哥的關懷",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "奇遇",
+                         "承傷助戰",
+                         "每回合金幣"
+                     ],
+        "desc":  "弈子累計承受30000點傷害後，趙大哥每回合會送來2個烏鶖幣。每回合當所有弈子受到5000點傷害時，趙大哥會幫助你（傷害與玩法階段相關）。",
+        "trigger_timing":  "戰鬥中觸發 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "甲士",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_217",
+        "icon":  "assets/variables/var_217.webp",
+        "name":  "重金求將・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "弈子補給",
+                         "高價值"
+                     ],
+        "desc":  "獲得價值30個烏鶖幣的隨機弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_218",
+        "icon":  "assets/variables/var_218.webp",
+        "name":  "奇書現世・臻",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "隨機代面"
+                     ],
+        "desc":  "獲得3個隨機代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_219",
+        "icon":  "assets/variables/var_219.webp",
+        "name":  "這把不算・臻",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉陣重洗",
+                         "成品裝備",
+                         "隨機代面"
+                     ],
+        "desc":  "出售棋盤和待上陣區域上的所有弈子，獲得2個隨機四費弈子、2個成品裝備、2個隨機代面和16次商店免費刷新。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_220",
+        "icon":  "assets/variables/var_220.webp",
+        "name":  "精銳齊出・臻",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "四費弈子"
+                     ],
+        "desc":  "獲得1個4費除【禦】定位外弈子，以及一個與其同道聯結相同（如甲士）的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_221",
+        "icon":  "assets/variables/var_221.webp",
+        "name":  "勝敗皆緣・臻",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "四費弈子"
+                     ],
+        "desc":  "獲得1個4費【禦】定位或【戰】定位的弈子，並且獲得該弈子同道聯結相同（如甲士）的代面。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "甲士",
+                                   "鐵壁",
+                                   "戍鎧",
+                                   "烈刀",
+                                   "血隱"
+                               ]
+    },
+    {
+        "var_id":  "var_222",
+        "icon":  "assets/variables/var_222.webp",
+        "name":  "汲取・臻",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "氣血吸取",
+                         "續航吸血"
+                     ],
+        "desc":  "己方弈子們獲得40%氣血吸取。",
+        "trigger_timing":  "常駐光環",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_223",
+        "icon":  "assets/variables/var_223.webp",
+        "name":  "鋒芒畢露・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "攻擊門檻"
+                     ],
+        "desc":  "懸賞：當弈子總攻擊達到1500時，獲得一份獎勵",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "飛芒",
+                                   "聚傷",
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_224",
+        "icon":  "assets/variables/var_224.webp",
+        "name":  "滿載而歸・臻",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "初品裝備",
+                         "淬鋒玉",
+                         "重局印"
+                     ],
+        "desc":  "獲得4件隨機初品裝備以及3個淬鋒玉、10個烏鶖幣和1個重局印。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_225",
+        "icon":  "assets/variables/var_225.webp",
+        "name":  "神兵現世・臻",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "勝敗收益",
+                         "烏鶖幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "與小弈俠的戰鬥中，若獲勝則獲得4個烏鶖幣，失敗則獲得5棋藝經驗。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_226",
+        "icon":  "assets/variables/var_226.webp",
+        "name":  "穩紮穩打・臻",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "刷牌經濟",
+                         "階段收益"
+                     ],
+        "desc":  "立即及每個階段開始時，獲得10棋藝經驗和4次商店免費重置。",
+        "trigger_timing":  "立即生效 / 階段開始",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_227",
+        "icon":  "assets/variables/var_227.webp",
+        "name":  "貪狼噬月・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "三費弈子",
+                         "兩星三費"
+                     ],
+        "desc":  "獲得2個一星三費弈子，2個兩星三費弈子。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_228",
+        "icon":  "assets/variables/var_228.webp",
+        "name":  "醍醐灌頂・臻",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "升人口",
+                         "棋藝經驗"
+                     ],
+        "desc":  "立即獲得15棋藝經驗，接下來的4個回合開始，每回合獲得10棋藝經驗。",
+        "trigger_timing":  "立即生效 / 每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_229",
+        "icon":  "assets/variables/var_229.webp",
+        "name":  "繳交壓祟錢・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "存錢投資",
+                         "延遲爆金"
+                     ],
+        "desc":  "失去所有烏鶖幣。在4輪對戰回合後，獲得失去的烏鶖幣以及額外90個烏鶖幣。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_230",
+        "icon":  "assets/variables/var_230.webp",
+        "name":  "厚積薄發・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "8級爆發"
+                     ],
+        "desc":  "棋藝等級到達8級時，獲得42次商店免費刷新。",
+        "trigger_timing":  "延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_231",
+        "icon":  "assets/variables/var_231.webp",
+        "name":  "啥都來點",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "綜合補給",
+                         "烏鶖幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "獲得10個烏鶖幣、1個兩階1費弈子、1個兩階2費弈子、3個3費弈子、4棋藝經驗和5次商店免費刷新。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_232",
+        "icon":  "assets/variables/var_232.webp",
+        "name":  "招兵買馬・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "升階獎勵"
+                     ],
+        "desc":  "懸賞：當弈子升階總數達到10時，獲得一份獎勵",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_233",
+        "icon":  "assets/variables/var_233.webp",
+        "name":  "除暴安良・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "擊敗獎勵"
+                     ],
+        "desc":  "懸賞：當擊敗弈子總數達到20時，獲得一份獎勵",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_234",
+        "icon":  "assets/variables/var_234.webp",
+        "name":  "銅牆鐵壁・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "懸賞任務",
+                         "氣血門檻"
+                     ],
+        "desc":  "懸賞：當弈子總氣血達到15000時，獲得一份獎勵",
+        "trigger_timing":  "任務獎勵",
+        "best_for_synergies":  [
+                                   "鐵壁",
+                                   "山河永固",
+                                   "戍鎧"
+                               ]
+    },
+    {
+        "var_id":  "var_235",
+        "icon":  "assets/variables/var_235.webp",
+        "name":  "墨門真傳",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個千機並驅的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "千機並驅"
+                               ]
+    },
+    {
+        "var_id":  "var_236",
+        "icon":  "assets/variables/var_236.webp",
+        "name":  "窮奇秘術",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個易體的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "易體"
+                               ]
+    },
+    {
+        "var_id":  "var_237",
+        "icon":  "assets/variables/var_237.webp",
+        "name":  "財悟雙至・臻",
+        "rarity":  "橙",
+        "category":  "經驗",
+        "sub_tags":  [
+                         "即時金幣",
+                         "棋藝經驗"
+                     ],
+        "desc":  "獲得31個烏鶖幣以及10棋藝經驗。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_238",
+        "icon":  "assets/variables/var_238.webp",
+        "name":  "高人相助・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "五費弈子",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得三個一星五費弈子和一件成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_239",
+        "icon":  "assets/variables/var_239.webp",
+        "name":  "故友之約・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "複製器",
+                         "復影硯・彩",
+                         "五費弈子"
+                     ],
+        "desc":  "立刻獲得1個隨機三費弈子和2個復影硯・簡。5回合後額外獲得1個復影硯・彩和1個隨機五費弈子。",
+        "trigger_timing":  "立即生效 / 延遲觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_240",
+        "icon":  "assets/variables/var_240.webp",
+        "name":  "雛燕保護・臻",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "連敗經濟",
+                         "烏鶖幣"
+                     ],
+        "desc":  "當你使用總俠階少於8及以下的弈子輸掉戰鬥時，會獲得額外8個烏鶖幣。",
+        "trigger_timing":  "每回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_241",
+        "icon":  "assets/variables/var_241.webp",
+        "name":  "披堅執銳",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "前塵舊物",
+                         "裝備數量加成"
+                     ],
+        "desc":  "獲得一個前塵舊物隨機箱，攜帶裝備的弈子會按照攜帶數量提升480氣血和48攻擊。",
+        "trigger_timing":  "立即生效 / 常駐光環",
+        "best_for_synergies":  [
+                                   "風雲際會"
+                               ]
+    },
+    {
+        "var_id":  "var_242",
+        "icon":  "assets/variables/var_242.webp",
+        "name":  "幽雲志",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個山河永固的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "山河永固"
+                               ]
+    },
+    {
+        "var_id":  "var_243",
+        "icon":  "assets/variables/var_243.webp",
+        "name":  "汴京志",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個汴京行的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "汴京行"
+                               ]
+    },
+    {
+        "var_id":  "var_244",
+        "icon":  "assets/variables/var_244.webp",
+        "name":  "暗潮生",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個浪淘沙的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "浪淘沙"
+                               ]
+    },
+    {
+        "var_id":  "var_245",
+        "icon":  "assets/variables/var_245.webp",
+        "name":  "四海客",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個風雲際會的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "風雲際會"
+                               ]
+    },
+    {
+        "var_id":  "var_246",
+        "icon":  "assets/variables/var_246.webp",
+        "name":  "追月魂",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個邊關月的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "邊關月"
+                               ]
+    },
+    {
+        "var_id":  "var_247",
+        "icon":  "assets/variables/var_247.webp",
+        "name":  "金甌無缺",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "奇遇",
+                         "捐贈獎勵"
+                     ],
+        "desc":  "標記一個備戰席格子，該格子上的弈子會被盈盈貼畫並在回合結束時捐贈，當捐贈進度達到一定價值時會獲得隨機獎勵。",
+        "trigger_timing":  "每回合 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_248",
+        "icon":  "assets/variables/var_248.webp",
+        "name":  "浮戲參辰",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "奇遇",
+                         "神秘任務",
+                         "週期隨機效果"
+                     ],
+        "desc":  "完成神秘人士的任務後，在下一個回合獲得一個神秘人士給予的隨機效果，之後每4個回合獲得一次隨機效果。",
+        "trigger_timing":  "任務獎勵 / 週期觸發",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_249",
+        "icon":  "assets/variables/var_249.webp",
+        "name":  "八珍",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "奇遇",
+                         "商店搜碗",
+                         "全屬性成長"
+                     ],
+        "desc":  "每次重置商店時，有機會在商店裡刷出一個碗。每個碗提升全部弈子2%氣血、防禦、攻擊屬性。集齊清河八大碗後可獲得一次高價值獎勵。",
+        "trigger_timing":  "刷牌觸發 / 任務獎勵",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_250",
+        "icon":  "assets/variables/var_250.webp",
+        "name":  "同進同退",
+        "rarity":  "橙",
+        "category":  "戰力",
+        "sub_tags":  [
+                         "弈子專屬",
+                         "週期獲卡"
+                     ],
+        "desc":  "獲得一個隨機的弈子專屬強化變數，並且每兩個回合都會獲得對應的強化弈子。",
+        "trigger_timing":  "立即生效 / 每兩回合",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_251",
+        "icon":  "assets/variables/var_251.webp",
+        "name":  "點石成金",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "刷牌經濟",
+                         "單回合無限免費刷"
+                     ],
+        "desc":  "進入下一次戰鬥前，重置商店是免費的。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_252",
+        "icon":  "assets/variables/var_252.webp",
+        "name":  "大浪淘沙",
+        "rarity":  "橙",
+        "category":  "經濟",
+        "sub_tags":  [
+                         "隨機變數",
+                         "烏鶖幣"
+                     ],
+        "desc":  "獲得一個隨機橙色變數，並獲得10個烏鶖幣。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "通用"
+                               ]
+    },
+    {
+        "var_id":  "var_253",
+        "icon":  "assets/variables/var_253.webp",
+        "name":  "仙緣",
+        "rarity":  "橙",
+        "category":  "裝備/代面",
+        "sub_tags":  [
+                         "轉職",
+                         "代面",
+                         "成品裝備"
+                     ],
+        "desc":  "獲得一個仙鄉宴的代面，和一件隨機的成品裝備。",
+        "trigger_timing":  "立即生效",
+        "best_for_synergies":  [
+                                   "仙鄉宴"
+                               ]
+    }
+]

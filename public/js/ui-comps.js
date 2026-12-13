@@ -1,13 +1,18 @@
 import {
   state,
+  COMBO_CATEGORIES,
+  COMBO_PIECE_TYPES,
+  COMBO_TIERS,
   COMP_CATEGORIES,
   TIER_META_LABELS,
+  VAR_CATEGORIES,
   escapeHtml,
   normalizeSearch,
   renderItemIcon,
   renderSourceBadge,
   renderSynIcon,
   renderUnitIcon,
+  renderVarIcon,
   sanitizeUrl
 } from "./state.js";
 import { getUnitCopyLimitState } from "./calc.js";
@@ -207,11 +212,14 @@ export function renderTierList() {
   switcher.innerHTML = groups.map(g => {
     const gPersps = persps.filter(p => p.group === g.group_id);
     if (!gPersps.length) return "";
-    const btns = gPersps.map(p => `
-      <button class="tier-persp-btn ${p.perspective_id === activePersp.perspective_id ? "active" : ""}"
+    const btns = gPersps.map(p => {
+      const varTint = (p.entity_type === "variable" && p.rarity) ? ` is-var-${escapeHtml(p.rarity)}` : "";
+      return `
+      <button class="tier-persp-btn${varTint} ${p.perspective_id === activePersp.perspective_id ? "active" : ""}"
               data-tier-persp="${escapeHtml(p.perspective_id)}" type="button">
         ${escapeHtml(p.short_label || p.title)}
-      </button>`).join("");
+      </button>`;
+    }).join("");
     return `
       <div class="tier-group-row">
         <span class="tier-group-label">${escapeHtml(g.label)}</span>
@@ -222,6 +230,41 @@ export function renderTierList() {
   titleEl.textContent = activePersp.title || activePersp.short_label;
   descEl.innerHTML = `${escapeHtml(activePersp.description || "")} ${renderSourceBadge(state.tierLists.meta && state.tierLists.meta.source_type)}`;
 
+  const isVarPersp = activePersp.entity_type === "variable";
+  const varFilterEl = document.getElementById("tierVarFilters");
+  if (varFilterEl) {
+    if (!isVarPersp) {
+      varFilterEl.style.display = "none";
+      varFilterEl.innerHTML = "";
+    } else {
+      const catCounts = new Map();
+      let perspTotal = 0;
+      for (const tk of ["T0", "T1", "T2", "T3"]) {
+        const list = (activePersp.tiers && Array.isArray(activePersp.tiers[tk])) ? activePersp.tiers[tk] : [];
+        for (const entry of list) {
+          const vObj = state.maps.varById.get(entry.id);
+          const c = entry.category || (vObj && vObj.category) || "";
+          perspTotal++;
+          if (c) catCounts.set(c, (catCounts.get(c) || 0) + 1);
+        }
+      }
+      const catBtns = VAR_CATEGORIES.map(c => {
+        const cnt = c ? (catCounts.get(c) || 0) : perspTotal;
+        if (c && cnt === 0) return "";
+        const active = state.tier.categoryFilter === c ? "active" : "";
+        return `<button class="filter-chip ${active}" data-tier-var-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部混合（戰力＋經濟）")} <span class="num" style="opacity:0.78;">(${cnt})</span></button>`;
+      }).join("");
+      const rarityLabel = activePersp.rarity ? `<span class="var-tier-pill ${escapeHtml(activePersp.rarity)}">${escapeHtml(activePersp.rarity)}階三選一</span>` : "";
+      varFilterEl.style.display = "flex";
+      varFilterEl.innerHTML = `
+        <div class="tier-var-filter-row">
+          ${rarityLabel}
+          <span class="chip-label" style="margin:0;">類型篩選</span>
+          <div class="chip-group">${catBtns}</div>
+        </div>`;
+    }
+  }
+
   const q = normalizeSearch((state.tier.search || "").trim());
   const tierOrder = ["T0", "T1", "T2", "T3"];
   let shownCount = 0;
@@ -231,11 +274,20 @@ export function renderTierList() {
     const rawList = (activePersp.tiers && Array.isArray(activePersp.tiers[tk])) ? activePersp.tiers[tk] : [];
     totalCount += rawList.length;
     const filtered = rawList.filter(entry => {
+      const vObj = isVarPersp ? state.maps.varById.get(entry.id) : null;
+      if (isVarPersp) {
+        const entryCat = entry.category || (vObj && vObj.category) || "";
+        if (state.tier.categoryFilter && entryCat !== state.tier.categoryFilter) return false;
+      }
       if (!q) return true;
       const hay = [
         entry.name,
         entry.reason,
         entry.scenario,
+        entry.rarity || "",
+        entry.category || "",
+        vObj ? vObj.desc : "",
+        ...(vObj && Array.isArray(vObj.sub_tags) ? vObj.sub_tags : []),
         ...(Array.isArray(entry.best_with) ? entry.best_with : [])
       ].join(" ");
       return normalizeSearch(hay).includes(q);
@@ -247,6 +299,7 @@ export function renderTierList() {
           let iconMarkup = "";
           let subTag = "";
           let borderStyle = "";
+          let cardExtraCls = "";
 
           if (activePersp.entity_type === "item") {
             const it = state.maps.itemById.get(entry.id);
@@ -260,6 +313,13 @@ export function renderTierList() {
             subTag = u ? `${u.cost}費 · ${(u.synergies || [])[0] || ""}` : "弈子";
             const costNum = u ? Number(u.cost) : 0;
             if (costNum > 0) borderStyle = `border-color:color-mix(in srgb, var(--cost-${costNum}) 55%, transparent);`;
+          } else if (activePersp.entity_type === "variable") {
+            const v = state.maps.varById.get(entry.id);
+            const r = entry.rarity || (v && v.rarity) || "藍";
+            const c = entry.category || (v && v.category) || "";
+            iconMarkup = renderVarIcon(v || { var_id: entry.id, icon: entry.icon, name: entry.name, rarity: r }, "md");
+            subTag = c === "裝備/代面" ? "裝備・代面" : c;
+            cardExtraCls = ` tier-var-card rarity-${escapeHtml(r)}`;
           } else {
             const s = state.maps.synById.get(entry.id);
             iconMarkup = renderSynIcon(s || entry.name, "md");
@@ -267,22 +327,28 @@ export function renderTierList() {
             subTag = bps ? `${bps}人` : "聯結";
           }
 
-          const unitCopyLimit = activePersp.entity_type === "unit" ? getUnitCopyLimitState(entry.id) : null;
-          const simBtnHtml = (unitCopyLimit && !unitCopyLimit.canAdd)
-            ? `<button class="tier-sim-btn is-disabled" type="button" disabled title="${escapeHtml(unitCopyLimit.reason)}">${escapeHtml(unitCopyLimit.shortLabel)}</button>`
-            : `<button class="tier-sim-btn" data-tier-add-sim="${escapeHtml(activePersp.entity_type)}|${escapeHtml(entry.id)}" type="button" title="加入或聯動模擬器">＋模擬器</button>`;
+          let actionBtnHtml = "";
+          if (activePersp.entity_type === "variable") {
+            const cShort = (entry.category || "") === "戰力" ? "cat-combat" : ((entry.category || "") === "經驗" ? "cat-exp" : ((entry.category || "") === "經濟" ? "cat-econ" : "cat-equip"));
+            actionBtnHtml = `<span class="tier-var-detail-tag ${cShort}">${escapeHtml((entry.category || "") === "裝備/代面" ? "裝備" : (entry.category || "詳情"))}</span>`;
+          } else {
+            const unitCopyLimit = activePersp.entity_type === "unit" ? getUnitCopyLimitState(entry.id) : null;
+            actionBtnHtml = (unitCopyLimit && !unitCopyLimit.canAdd)
+              ? `<button class="tier-sim-btn is-disabled" type="button" disabled title="${escapeHtml(unitCopyLimit.reason)}">${escapeHtml(unitCopyLimit.shortLabel)}</button>`
+              : `<button class="tier-sim-btn" data-tier-add-sim="${escapeHtml(activePersp.entity_type)}|${escapeHtml(entry.id)}" type="button" title="加入或聯動模擬器">＋模擬器</button>`;
+          }
 
           return `
-            <div class="tier-card" style="${borderStyle}"
+            <div class="tier-card${cardExtraCls}" style="${borderStyle}"
                  data-tip-tier="${escapeHtml(activePersp.perspective_id)}|${tk}|${escapeHtml(entry.id)}"
                  data-tier-jump="${escapeHtml(activePersp.entity_type)}|${escapeHtml(entry.id)}">
               ${iconMarkup}
-              <div class="tier-card-name">${escapeHtml(entry.name)}</div>
+              <div class="tier-card-name" title="${escapeHtml(entry.name)}">${escapeHtml(entry.name)}</div>
               <div class="tier-card-sub">${escapeHtml(subTag)}</div>
-              ${simBtnHtml}
+              ${actionBtnHtml}
             </div>`;
         }).join("")
-      : `<span class="muted-note" style="font-size:12px;align-self:center;">（無符合「${escapeHtml(state.tier.search)}」的項目）</span>`;
+      : `<span class="muted-note" style="font-size:12px;align-self:center;">（此檔位無符合當前篩選條件的項目）</span>`;
 
     return `
       <div class="tier-row">
@@ -295,5 +361,175 @@ export function renderTierList() {
       </div>`;
   }).join("");
 
-  countEl.textContent = q ? `${shownCount} / ${totalCount} 項` : `${totalCount} 項`;
+  const hasFilter = !!(q || (isVarPersp && state.tier.categoryFilter));
+  countEl.textContent = hasFilter ? `${shownCount} / ${totalCount} 項` : `${totalCount} 項`;
+}
+
+// === Tab 5: Super Combos Finder ===
+export function renderCombosTab() {
+  const combos = state.combos || [];
+  const catWrap = document.getElementById("comboCatChips");
+  const tierWrap = document.getElementById("comboTierChips");
+  const pieceWrap = document.getElementById("comboPieceChips");
+  const metaEl = document.getElementById("combosMeta");
+  const grid = document.getElementById("combosGrid");
+  if (!grid) return;
+
+  const catCounts = new Map();
+  const tierCounts = new Map();
+  for (const cb of combos) {
+    if (cb.category) catCounts.set(cb.category, (catCounts.get(cb.category) || 0) + 1);
+    if (cb.tier) tierCounts.set(cb.tier, (tierCounts.get(cb.tier) || 0) + 1);
+  }
+
+  if (catWrap) {
+    catWrap.innerHTML = '<span class="chip-label">組合分類</span>' + COMBO_CATEGORIES.map(c => {
+      const cnt = c ? (catCounts.get(c) || 0) : combos.length;
+      const active = state.comboUI.category === c ? "active" : "";
+      return `<button class="comp-cat-btn ${active}" data-combo-cat="${escapeHtml(c)}" type="button">${escapeHtml(c || "全部")} <span class="num" style="opacity:0.8;">(${cnt})</span></button>`;
+    }).join("");
+  }
+
+  if (tierWrap) {
+    tierWrap.innerHTML = '<span class="chip-label">強度等級</span>' + COMBO_TIERS.map(t => {
+      const cnt = t ? (tierCounts.get(t) || 0) : combos.length;
+      const active = state.comboUI.tier === t ? "active" : "";
+      return `<button class="filter-chip ${active}" data-combo-tier="${escapeHtml(t)}" type="button">${escapeHtml(t || "全部")} <span class="num" style="opacity:0.75;">(${cnt})</span></button>`;
+    }).join("");
+  }
+
+  if (pieceWrap) {
+    pieceWrap.innerHTML = '<span class="chip-label">組成元素</span>' + COMBO_PIECE_TYPES.map(pt => {
+      const active = state.comboUI.pieceType === pt.key ? "active" : "";
+      return `<button class="filter-chip ${active}" data-combo-piece="${escapeHtml(pt.key)}" type="button">${escapeHtml(pt.label)}</button>`;
+    }).join("");
+  }
+
+  if (!combos.length) {
+    if (metaEl) metaEl.textContent = "0 組";
+    grid.innerHTML = '<div class="panel empty-state" style="grid-column:1/-1;">尚未載入特強組合資料。</div>';
+    return;
+  }
+
+  const q = normalizeSearch((state.comboUI.search || "").trim());
+  const filtered = combos.filter(cb => {
+    if (state.comboUI.category && cb.category !== state.comboUI.category) return false;
+    if (state.comboUI.tier && cb.tier !== state.comboUI.tier) return false;
+    if (state.comboUI.pieceType) {
+      const hasType = (cb.pieces || []).some(p => p.type === state.comboUI.pieceType);
+      if (!hasType) return false;
+    }
+    if (q) {
+      const pieceExtras = (cb.pieces || []).flatMap(p => {
+        const arr = [p.name, p.type];
+        if (p.type === "variable") {
+          const v = state.maps.varById.get(p.id);
+          if (v) arr.push(v.desc, v.rarity, v.category, ...(v.best_for_synergies || []));
+        } else if (p.type === "item" || p.type === "emblem") {
+          const it = state.maps.itemById.get(p.id);
+          if (it) arr.push(it.passive_desc || "", it.category || "");
+        } else if (p.type === "unit") {
+          const u = state.maps.unitById.get(p.id);
+          if (u) arr.push(...(u.synergies || []), (u.skill && u.skill.name) || "");
+        }
+        return arr;
+      });
+      const hay = normalizeSearch([
+        cb.title, cb.tier, cb.category, cb.summary, cb.synergy_mechanism, cb.play_tips,
+        ...(cb.tags || []), ...pieceExtras
+      ].join(" "));
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (metaEl) metaEl.textContent = `${filtered.length} / ${combos.length} 組`;
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="panel empty-state" style="grid-column:1/-1;">沒有符合篩選條件的特強組合，可點「清除篩選」重新查詢</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(cb => {
+    const tierCls = cb.tier === "神話級" ? "is-mythic" : (cb.tier === "黑科技" ? "is-tech" : "is-t0");
+    const hasSimLoadable = (cb.pieces || []).some(p => p.type === "unit" || p.type === "item" || p.type === "emblem");
+
+    const piecesHtml = (cb.pieces || []).map((p, idx) => {
+      let iconHtml = "";
+      let badgeLabel = "";
+      let dataAttrs = "";
+      let extraTileCls = "";
+
+      if (p.type === "unit") {
+        const u = state.maps.unitById.get(p.id);
+        iconHtml = renderUnitIcon(u || { unit_id: p.id, name: p.name, cost: 4 }, "md");
+        badgeLabel = u ? `${u.cost}費弈子` : "弈子";
+        dataAttrs = `data-jump-unit="${escapeHtml(p.id)}" title="點擊查看弈子詳情"`;
+        extraTileCls = "piece-unit";
+      } else if (p.type === "item" || p.type === "emblem") {
+        const it = state.maps.itemById.get(p.id);
+        iconHtml = renderItemIcon(it || { item_id: p.id, name: p.name, category: p.type === "emblem" ? "轉職代面" : "前塵舊物" }, "md");
+        badgeLabel = p.type === "emblem" ? "代面" : (it && it.category === "前塵舊物" ? "前塵" : "裝備");
+        dataAttrs = `data-jump-item="${escapeHtml(p.id)}" data-tip-item="${escapeHtml(p.id)}" title="點擊查看裝備詳情"`;
+        extraTileCls = p.type === "emblem" ? "piece-emblem" : "piece-item";
+      } else if (p.type === "variable") {
+        const v = state.maps.varById.get(p.id);
+        const r = (v && v.rarity) || "紫";
+        iconHtml = renderVarIcon(v || { var_id: p.id, name: p.name, rarity: r }, "md");
+        badgeLabel = `${r}階變數`;
+        dataAttrs = `data-combo-jump-var="${escapeHtml(p.id)}" title="${escapeHtml(v ? v.desc : p.name)}"`;
+        extraTileCls = `piece-var rarity-${escapeHtml(r)}`;
+      } else {
+        const s = state.maps.synById.get(p.id);
+        iconHtml = renderSynIcon(s || p.name, "md");
+        badgeLabel = "聯結";
+        const synName = s ? s.name : p.name;
+        dataAttrs = `data-jump-syn="${escapeHtml(synName)}" title="點擊查看「${escapeHtml(synName)}」聯結弈子"`;
+        extraTileCls = "piece-syn";
+      }
+
+      const plusHtml = idx > 0 ? '<span class="combo-plus" aria-hidden="true">+</span>' : "";
+      return `
+        ${plusHtml}
+        <div class="combo-piece-tile ${extraTileCls}" ${dataAttrs}>
+          ${iconHtml}
+          <div class="combo-piece-name">${escapeHtml(p.name)}</div>
+          <span class="combo-piece-kind">${escapeHtml(badgeLabel)}</span>
+        </div>`;
+    }).join("");
+
+    const tagsHtml = (cb.tags || []).map(tg =>
+      `<button class="comp-tag-pill" data-combo-tag="${escapeHtml(tg)}" type="button">#${escapeHtml(tg)}</button>`
+    ).join("");
+
+    return `
+      <article class="combo-card ${tierCls}">
+        <div class="combo-card-head">
+          <div style="min-width:0;flex:1;">
+            <div class="combo-badges-row">
+              <span class="combo-tier-badge ${tierCls}">${escapeHtml(cb.tier || "版本T0")}</span>
+              <span class="stat-pill muted">${escapeHtml(cb.category || "聯動")}</span>
+            </div>
+            <h3 class="combo-title">${escapeHtml(cb.title)}</h3>
+          </div>
+          ${hasSimLoadable ? `<button class="btn btn-gold btn-xs" data-load-combo="${escapeHtml(cb.combo_id)}" type="button" style="flex-shrink:0;">⚡ 帶入模擬器</button>` : ""}
+        </div>
+
+        <div class="combo-summary">${escapeHtml(cb.summary || "")}</div>
+
+        <div class="combo-formula-row">${piecesHtml}</div>
+
+        <div class="combo-mech-box">
+          <div class="combo-box-label">⚙ 數值與機制原理解析</div>
+          <div class="combo-box-text">${escapeHtml(cb.synergy_mechanism || "")}</div>
+        </div>
+
+        ${cb.play_tips ? `
+        <div class="combo-tips-box">
+          <div class="combo-box-label">🎯 實戰成陣與站位要點</div>
+          <div class="combo-box-text">${escapeHtml(cb.play_tips)}</div>
+        </div>` : ""}
+
+        ${tagsHtml ? `<div class="comp-tags-row" style="margin-top:auto;">${tagsHtml}</div>` : ""}
+      </article>`;
+  }).join("");
 }

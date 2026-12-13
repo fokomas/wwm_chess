@@ -16,6 +16,7 @@ const DATA_URLS = {
   synergies: "./data/synergies.json",
   tierLists: "./data/tier_lists.json",
   variables: "./data/variables.json",
+  combos: "./data/combos.json",
   recommendations: "./data/recommendations.json"
 };
 
@@ -88,16 +89,17 @@ async function fetchJson(url) {
 export async function initCoreData() {
   showLoadingBanner("正在載入弈子、裝備、聯結與強度榜資料...");
   try {
-    const [items, units, synergies, tierLists, variables] = await Promise.all([
+    const [items, units, synergies, tierLists, variables, combos] = await Promise.all([
       fetchJson(DATA_URLS.items),
       fetchJson(DATA_URLS.units),
       fetchJson(DATA_URLS.synergies),
       fetchJson(DATA_URLS.tierLists),
-      fetchJson(DATA_URLS.variables).catch(() => [])
+      fetchJson(DATA_URLS.variables).catch(() => []),
+      fetchJson(DATA_URLS.combos).catch(() => [])
     ]);
 
     state.loading.coreReady = true;
-    loadData(items, units, synergies, null, tierLists, true, variables);
+    loadData(items, units, synergies, null, tierLists, true, variables, combos);
     hideLoadingBanner();
     return true;
   } catch (err) {
@@ -180,7 +182,7 @@ export function scheduleRecommendationsPrefetch() {
 }
 
 // === Index / Lookup Rebuilding ===
-export function loadData(items, units, synergies, recommendations, tierLists, isInitial, variables) {
+export function loadData(items, units, synergies, recommendations, tierLists, isInitial, variables, combos) {
   state.items = deepClone(items || []);
   state.units = deepClone(units || []);
   state.synergies = deepClone(synergies || []).map(s => ({ ...s, type: inferSynergyType(s) }));
@@ -188,6 +190,8 @@ export function loadData(items, units, synergies, recommendations, tierLists, is
 
   const varSrc = variables !== undefined ? variables : (isInitial ? [] : state.variables);
   state.variables = deepClone(Array.isArray(varSrc) ? varSrc : []);
+  const comboSrc = combos !== undefined ? combos : (isInitial ? [] : state.combos);
+  state.combos = deepClone(Array.isArray(comboSrc) ? comboSrc : []);
 
   if (recommendations) {
     state.recommendations = {
@@ -218,6 +222,7 @@ export function loadData(items, units, synergies, recommendations, tierLists, is
   m.synByName.clear();
   m.synById.clear();
   m.varById.clear();
+  m.comboById.clear();
   m.nameCounts.clear();
   m.buildsInto.clear();
   m.buildsByUnitId.clear();
@@ -304,6 +309,9 @@ export function loadData(items, units, synergies, recommendations, tierLists, is
   for (const v of state.variables) {
     if (v && (v.var_id || v.name)) m.varById.set(v.var_id || v.name, v);
   }
+  for (const cb of state.combos) {
+    if (cb && cb.combo_id) m.comboById.set(cb.combo_id, cb);
+  }
   for (const ub of state.recommendations.unit_builds) {
     if (ub && ub.unit_id) m.buildsByUnitId.set(ub.unit_id, ub.builds || []);
   }
@@ -340,6 +348,7 @@ export function loadData(items, units, synergies, recommendations, tierLists, is
       return true;
     });
     state.sim.benchItems = (state.sim.benchItems || []).filter(itemId => m.itemById.has(itemId));
+    state.sim.variables = (state.sim.variables || []).filter(vid => m.varById.has(vid)).slice(0, 3);
     if (droppedUnits || droppedItems) {
       showToast(`資料更新後已自動移除不存在的項目（${droppedUnits} 弈子、${droppedItems} 裝備）`);
     }
@@ -362,13 +371,16 @@ export function populateSelectOptions() {
   const compCnt = state.recommendations.team_comps.length;
   const perspCnt = state.tierLists.perspectives.length;
   const varCnt = state.variables.length;
+  const comboCnt = state.combos.length;
   const recsLabel = (!state.loading.recsLoaded && state.loading.recsLoading) ? "載入中..." : `${compCnt} 陣容`;
-  const countText = `${state.units.length} 弈子 · ${state.synergies.length} 聯結 · ${state.items.length} 裝備 · ${recsLabel} · ${perspCnt} 榜單`;
+  const countText = `${state.units.length} 弈子 · ${state.synergies.length} 聯結 · ${state.items.length} 裝備 · ${varCnt} 變數 · ${comboCnt} 組合 · ${recsLabel}`;
 
   const pillEl = document.getElementById("headerCountPill");
   if (pillEl) pillEl.textContent = countText;
   const varsLbl = document.getElementById("varsTabLabel");
   if (varsLbl) varsLbl.textContent = varCnt > 0 ? `變數圖鑑 (${varCnt})` : "變數圖鑑";
+  const combosLbl = document.getElementById("combosTabLabel");
+  if (combosLbl) combosLbl.textContent = comboCnt > 0 ? `特強組合 (${comboCnt})` : "特強組合";
   const compsLbl = document.getElementById("compsTabLabel");
   if (compsLbl) {
     compsLbl.textContent = (!state.loading.recsLoaded && state.loading.recsLoading)
@@ -390,7 +402,11 @@ export function populateSelectOptions() {
     compsSynSel.value = state.comps.synergy;
   }
   if (varSynSel) {
-    varSynSel.innerHTML = buildGroupedSynSelectOptions("全部適配聯結");
+    const baseOpts = buildGroupedSynSelectOptions("全部適配聯結");
+    varSynSel.innerHTML = baseOpts.replace(
+      '<option value="">全部適配聯結</option>',
+      '<option value="">全部適配聯結</option><option value="通用">通用（全陣容適用）</option>'
+    );
     varSynSel.value = state.varEncy.synergy;
   }
 

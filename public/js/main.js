@@ -37,27 +37,34 @@ import {
   renderVariablesTab
 } from "./ui-encyclopedia.js";
 import {
+  addSimVariable,
   addUnitToTeam,
   applyBuildToSimulator,
+  clearSimVariables,
   closeEquipModal,
   closeMobileSimSheet,
+  closeVarModal,
   copyTeamSummary,
   deploySummonToBoard,
   equipItemToSlot,
   hideEquipTooltip,
   initBuilderDragAndDrop,
   initTooltipDelegation,
+  loadComboIntoSimulator,
   loadCompIntoSimulator,
   openEquipModal,
   openMobileSimSheet,
+  openVarModal,
+  removeSimVariable,
   removeSlotById,
   removeSummonFromBoard,
   renderEquipModal,
   renderMobileSimSheet,
   renderSimulator,
+  renderVarModal,
   setSlotStar
 } from "./ui-builder.js";
-import { renderComps, renderTierList } from "./ui-comps.js";
+import { renderCombosTab, renderComps, renderTierList } from "./ui-comps.js";
 
 // === Global Render & Tab Switching ===
 export function renderAll() {
@@ -67,6 +74,7 @@ export function renderAll() {
   renderSimulator();
   renderComps();
   renderTierList();
+  renderCombosTab();
 }
 
 export function switchTab(tabName) {
@@ -88,6 +96,7 @@ export function switchTab(tabName) {
   }
   if (tabName === "units") renderUnitDetailPanel();
   if (tabName === "tierlist") renderTierList();
+  if (tabName === "combos") renderCombosTab();
 }
 
 // === Wire Module Callbacks ===
@@ -345,6 +354,76 @@ function bindEvents() {
       renderTierList();
       return;
     }
+    const tierVarCatBtn = t.closest("[data-tier-var-cat]");
+    if (tierVarCatBtn) {
+      state.tier.categoryFilter = tierVarCatBtn.dataset.tierVarCat || "";
+      renderTierList();
+      return;
+    }
+
+    // Tab 5: Super Combos interactions
+    const comboCatBtn = t.closest("[data-combo-cat]");
+    if (comboCatBtn) {
+      state.comboUI.category = comboCatBtn.dataset.comboCat || "";
+      renderCombosTab();
+      return;
+    }
+    const comboTierBtn = t.closest("[data-combo-tier]");
+    if (comboTierBtn) {
+      state.comboUI.tier = comboTierBtn.dataset.comboTier || "";
+      renderCombosTab();
+      return;
+    }
+    const comboPieceBtn = t.closest("[data-combo-piece]");
+    if (comboPieceBtn) {
+      state.comboUI.pieceType = comboPieceBtn.dataset.comboPiece || "";
+      renderCombosTab();
+      return;
+    }
+    const comboTagBtn = t.closest("[data-combo-tag]");
+    if (comboTagBtn) {
+      const tg = comboTagBtn.dataset.comboTag || "";
+      state.comboUI.search = tg;
+      const cs = document.getElementById("comboSearch");
+      if (cs) cs.value = tg;
+      renderCombosTab();
+      return;
+    }
+    if (t.closest("#btnClearComboFilters")) {
+      state.comboUI.search = "";
+      state.comboUI.category = "";
+      state.comboUI.tier = "";
+      state.comboUI.pieceType = "";
+      const cs = document.getElementById("comboSearch");
+      if (cs) cs.value = "";
+      renderCombosTab();
+      return;
+    }
+    const loadComboBtn = t.closest("[data-load-combo]");
+    if (loadComboBtn) {
+      loadComboIntoSimulator(loadComboBtn.dataset.loadCombo, switchTab);
+      return;
+    }
+    const comboJumpVar = t.closest("[data-combo-jump-var]");
+    if (comboJumpVar) {
+      const vid = comboJumpVar.dataset.comboJumpVar;
+      const v = state.maps.varById.get(vid);
+      if (window.innerWidth <= 767) {
+        openMobileDetailSheet("variable", vid, "");
+      } else {
+        state.varEncy.search = v ? v.name : vid;
+        state.varEncy.tier = (v && v.rarity) ? v.rarity : "";
+        state.varEncy.category = "";
+        state.varEncy.synergy = "";
+        const vs = document.getElementById("varSearch");
+        if (vs) vs.value = state.varEncy.search;
+        const vsyn = document.getElementById("varSynSelect");
+        if (vsyn) vsyn.value = "";
+        switchTab("variables");
+        renderVariablesTab();
+      }
+      return;
+    }
 
     const tierAddSimBtn = t.closest("[data-tier-add-sim]");
     if (tierAddSimBtn) {
@@ -412,7 +491,41 @@ function bindEvents() {
           switchTab("units");
           renderUnitsTab();
         }
+      } else if (entType === "variable") {
+        const v = state.maps.varById.get(entId);
+        if (window.innerWidth <= 767) {
+          openMobileDetailSheet("variable", entId, tierJumpBtn.dataset.tipTier || "");
+        } else {
+          state.varEncy.search = v ? v.name : entId;
+          state.varEncy.tier = (v && v.rarity) ? v.rarity : "";
+          state.varEncy.category = "";
+          state.varEncy.synergy = "";
+          const vs = document.getElementById("varSearch");
+          if (vs) vs.value = state.varEncy.search;
+          const vsyn = document.getElementById("varSynSelect");
+          if (vsyn) vsyn.value = "";
+          switchTab("variables");
+          renderVariablesTab();
+        }
       }
+      return;
+    }
+
+    const jumpVarBtn = t.closest("[data-jump-var]");
+    if (jumpVarBtn) {
+      const vid = jumpVarBtn.dataset.jumpVar;
+      const v = state.maps.varById.get(vid);
+      closeMobileDetailSheet();
+      state.varEncy.search = v ? v.name : vid;
+      state.varEncy.tier = (v && v.rarity) ? v.rarity : "";
+      state.varEncy.category = "";
+      state.varEncy.synergy = "";
+      const vs = document.getElementById("varSearch");
+      if (vs) vs.value = state.varEncy.search;
+      const vsyn = document.getElementById("varSynSelect");
+      if (vsyn) vsyn.value = "";
+      switchTab("variables");
+      renderVariablesTab();
       return;
     }
 
@@ -769,9 +882,59 @@ function bindEvents() {
       return;
     }
 
+    // Simulator 3-Variable Bar & Right Picker Variables Tab
+    const removeSimVarBtn = t.closest("[data-remove-sim-var]");
+    if (removeSimVarBtn) {
+      e.stopPropagation();
+      removeSimVariable(Number(removeSimVarBtn.dataset.removeSimVar));
+      return;
+    }
+    const openVarModalBtn = t.closest("[data-open-var-modal]");
+    if (openVarModalBtn) {
+      openVarModal(Number(openVarModalBtn.dataset.openVarModal) || 0);
+      return;
+    }
+    if (t.closest("#btnClearSimVars")) {
+      clearSimVariables();
+      return;
+    }
+    const pickerVarRarityBtn = t.closest("[data-picker-var-rarity]");
+    if (pickerVarRarityBtn) {
+      state.sim.pickerVarRarity = pickerVarRarityBtn.dataset.pickerVarRarity || "";
+      renderSimulator();
+      return;
+    }
+    const pickerVarBtn = t.closest("[data-picker-var]");
+    if (pickerVarBtn) {
+      addSimVariable(pickerVarBtn.dataset.pickerVar, null);
+      return;
+    }
+
     // Modal interactions
     if (t.id === "equipModal" || t.closest("#btnCloseEquipModal")) {
       closeEquipModal();
+      return;
+    }
+    if (t.id === "varModal" || t.closest("#btnCloseVarModal")) {
+      closeVarModal();
+      return;
+    }
+    if (t.closest("#btnModalRemoveVar")) {
+      removeSimVariable(state.sim.varModal.slotIdx);
+      closeVarModal();
+      return;
+    }
+    const varModalRarityBtn = t.closest("[data-var-modal-rarity]");
+    if (varModalRarityBtn) {
+      state.sim.varModal.rarity = varModalRarityBtn.dataset.varModalRarity || "";
+      renderVarModal();
+      return;
+    }
+    const pickVarModalBtn = t.closest("[data-pick-var-modal]");
+    if (pickVarModalBtn) {
+      if (addSimVariable(pickVarModalBtn.dataset.pickVarModal, state.sim.varModal.slotIdx)) {
+        closeVarModal();
+      }
       return;
     }
     if (t.closest("#btnModalUnequip")) {
@@ -831,6 +994,10 @@ function bindEvents() {
     state.tier.search = e.target.value;
     renderTierList();
   });
+  document.getElementById("comboSearch")?.addEventListener("input", (e) => {
+    state.comboUI.search = e.target.value;
+    renderCombosTab();
+  });
 
   document.getElementById("simLineupName")?.addEventListener("input", (e) => {
     state.sim.lineupName = e.target.value;
@@ -855,6 +1022,10 @@ function bindEvents() {
     state.sim.modal.search = e.target.value;
     renderEquipModal();
   });
+  document.getElementById("modalVarSearch")?.addEventListener("input", (e) => {
+    state.sim.varModal.search = e.target.value;
+    renderVarModal();
+  });
   document.getElementById("mobileSimSheetBody")?.addEventListener("input", (e) => {
     if (e.target && e.target.id === "mobSimUnitSearch") {
       state.mobileSimSheet.search = e.target.value;
@@ -870,6 +1041,7 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (state.sim.modal.open) closeEquipModal();
+      if (state.sim.varModal.open) closeVarModal();
       if (state.mobileSheet.open) closeMobileDetailSheet();
       if (state.mobileSimSheet.open) closeMobileSimSheet();
       closeReleaseNotesModal();
@@ -888,6 +1060,7 @@ window.App = {
   renderSimulator,
   renderComps,
   renderTierList,
+  renderCombosTab,
   applyTheme,
   ensureRecommendationsLoaded,
   openReleaseNotesModal
